@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Осанка пациента — Акабане</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#0d0f12;--bg2:#141720;--bg3:#1c2030;
+  --accent:#3db87a;--accent2:#2a9d5c;
+  --danger:#e05252;--warn:#e09c3a;
+  --text1:#e8eaf0;--text2:#8a8fa8;
+  --border:#252a3a;--radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg1);color:var(--text1);
+  height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+/* Header */
+.hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;
+  background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.back{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;
+  padding:4px 8px;border-radius:6px;line-height:1}
+.back:hover{background:var(--bg3);color:var(--text1)}
+.hdr-title{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:.02em}
+.hdr-patient{font-size:12px;color:var(--accent);margin-left:auto;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Loading screen */
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;background:var(--bg1);z-index:30}
+.spinner{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading-text{color:var(--text2);font-size:13px;text-align:center;padding:0 24px}
+.load-retry{margin-top:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text1);
+  padding:9px 20px;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer}
+
+/* Camera area */
+.cam-wrap{flex:1;position:relative;background:#000;overflow:hidden}
+#vid{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#cvs{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+
+/* Guide silhouette */
+#guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;z-index:4;transition:opacity .3s}
+.sil{width:110px;height:230px;border:2px dashed rgba(61,184,122,.35);border-radius:55px 55px 36px 36px}
+
+/* Score circle */
+.score-wrap{position:absolute;top:12px;left:12px;z-index:6}
+.score-circle{width:60px;height:60px;border-radius:50%;background:rgba(13,15,18,.82);
+  border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;backdrop-filter:blur(8px)}
+.score-num{font-family:'Rajdhani',sans-serif;font-size:21px;font-weight:700;line-height:1}
+.score-lbl{font-size:9px;color:var(--text2)}
+
+/* Metric chips */
+.chips{position:absolute;top:12px;right:12px;z-index:6;display:flex;flex-direction:column;gap:5px}
+.chip{background:rgba(13,15,18,.82);border:1px solid var(--border);border-radius:8px;
+  padding:5px 9px;min-width:128px;backdrop-filter:blur(8px)}
+.chip .clbl{font-size:9px;color:var(--text2);margin-bottom:1px}
+.chip .cval{font-size:13px;font-weight:600;color:var(--text1)}
+.chip.good .cval{color:var(--accent)}
+.chip.warn .cval{color:var(--warn)}
+.chip.bad  .cval{color:var(--danger)}
+
+/* Status */
+#status{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);
+  background:rgba(13,15,18,.86);border:1px solid var(--border);border-radius:20px;
+  padding:7px 18px;font-size:12px;color:var(--text2);z-index:6;white-space:nowrap;
+  backdrop-filter:blur(8px)}
+
+/* Controls */
+.ctrl{display:flex;align-items:center;gap:10px;padding:11px 14px;
+  background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0}
+.btn{flex:1;padding:13px;border:none;border-radius:var(--radius);
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:.15s}
+.btn-p{background:var(--accent);color:#fff}
+.btn-p:hover{background:var(--accent2)}
+.btn-p:disabled{opacity:.4;cursor:default}
+.btn-s{background:var(--bg3);color:var(--text1);border:1px solid var(--border)}
+.btn-s:hover{background:var(--border)}
+.btn-cap{flex:0 0 52px;height:52px;border-radius:50%;background:#fff;color:#000;
+  font-size:18px;border:3px solid var(--accent);cursor:pointer;transition:.15s}
+.btn-cap:disabled{opacity:.35;cursor:default}
+.btn-cap:not(:disabled):hover{transform:scale(1.08)}
+
+/* Result panel */
+#result{position:absolute;inset:0;background:var(--bg1);z-index:20;
+  display:flex;flex-direction:column;overflow-y:auto;display:none}
+.res-img{width:100%;max-height:280px;object-fit:cover}
+.res-body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.res-title{font-family:'Rajdhani',sans-serif;font-size:19px;font-weight:700}
+.score-big{display:flex;align-items:center;gap:14px;padding:14px;
+  background:var(--bg2);border-radius:var(--radius);border:1px solid var(--border)}
+.score-big-n{font-family:'Rajdhani',sans-serif;font-size:46px;font-weight:700;line-height:1}
+.score-big-lbl{font-size:11px;color:var(--text2)}
+.score-big-desc{font-size:14px;margin-top:2px}
+.mrow{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;
+  background:var(--bg2);border-radius:var(--radius);border:1px solid var(--border)}
+.mrow-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.mrow-info{flex:1}
+.mrow-name{font-size:11px;color:var(--text2);margin-bottom:3px}
+.mrow-val{font-size:15px;font-weight:600}
+.mbar{height:3px;background:var(--border);border-radius:2px;margin-top:6px}
+.mbar-fill{height:100%;border-radius:2px;transition:width .4s}
+.res-actions{display:flex;gap:10px;padding:0 14px 14px}
+
+/* Notice */
+.notice{padding:10px 14px;background:rgba(224,156,58,.1);border:1px solid rgba(224,156,58,.3);
+  border-radius:var(--radius);font-size:12px;color:var(--warn);line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <button class="back" onclick="history.back()">←</button>
+  <span class="hdr-title">Осанка пациента</span>
+  <span class="hdr-patient" id="patient-lbl"></span>
+</div>
+
+<div class="cam-wrap">
+  <!-- Loading -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <div id="loading-text">Загрузка модели MediaPipe…</div>
+    <button class="load-retry" id="retry-btn" style="display:none" onclick="loadModel()">Повторить</button>
+  </div>
+
+  <video id="vid" playsinline autoplay muted></video>
+  <canvas id="cvs"></canvas>
+
+  <!-- Guide -->
+  <div id="guide"><div class="sil"></div></div>
+
+  <!-- Score -->
+  <div class="score-wrap">
+    <div class="score-circle">
+      <div class="score-num" id="score-n">—</div>
+      <div class="score-lbl">балл</div>
+    </div>
+  </div>
+
+  <!-- Chips -->
+  <div class="chips">
+    <div class="chip" id="ch-sh"><div class="clbl">Плечи</div><div class="cval">—</div></div>
+    <div class="chip" id="ch-hp"><div class="clbl">Таз</div><div class="cval">—</div></div>
+    <div class="chip" id="ch-hd"><div class="clbl">Голова</div><div class="cval">—</div></div>
+    <div class="chip" id="ch-sp"><div class="clbl">Позвоночник</div><div class="cval">—</div></div>
+  </div>
+
+  <!-- Status -->
+  <div id="status">Встаньте лицом к камере в полный рост</div>
+
+  <!-- Result -->
+  <div id="result">
+    <img id="res-img" class="res-img" alt="">
+    <div class="res-body" id="res-body"></div>
+    <div class="res-actions">
+      <button class="btn btn-s" onclick="closeResult()">← Назад</button>
+      <button class="btn btn-p" id="save-btn" onclick="saveResult()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <button class="btn btn-s" id="flip-btn" onclick="flipCam()">🔄 Камера</button>
+  <button class="btn-cap" id="cap-btn" onclick="capture()" disabled title="Снимок">📸</button>
+  <button class="btn btn-p" id="tog-btn" onclick="toggleCam()">▶ Запустить</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../shared/doctor-patient-loader.js"></script>
+<script>
+'use strict';
+
+// ── Supabase ──────────────────────────────────────────
+const SB_URL = 'https://ytalluctuccinghqaotw.supabase.co';
+const SB_KEY = 'sb_publishable_1rbvxxVRGzBVOYUKbMku4w_jEo8dQxd';
+let sb;
+try { sb = window.supabase?.createClient(SB_URL, SB_KEY); } catch(e){}
+
+// ── Patient ───────────────────────────────────────────
+let patId = '', patName = '';
+(function(){
+  const p = new URLSearchParams(location.search);
+  patId   = p.get('patient_id') || localStorage.getItem('akabane_active_patient_id') || '';
+  patName = p.get('patient_name') || localStorage.getItem('akabane_active_patient_name') || '';
+  document.getElementById('patient-lbl').textContent = patName;
+})();
+
+// ── State ─────────────────────────────────────────────
+let poseLandmarker = null, running = false, stream = null;
+let facing = 'user', rafId = null, lastLm = null, lastMet = null;
+let capturedUrl = null, lastVT = -1;
+
+// ── MediaPipe Tasks Vision ────────────────────────────
+const WASM_CDN  = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+async function loadModel(){
+  const retryBtn = document.getElementById('retry-btn');
+  retryBtn.style.display = 'none';
+  setLoading('Загрузка модели MediaPipe…');
+
+  const pkg = window;
+  const FilesetResolver = pkg.FilesetResolver;
+  const PoseLandmarker  = pkg.PoseLandmarker;
+
+  if (!FilesetResolver || !PoseLandmarker){
+    setLoading('❌ Библиотека MediaPipe не загружена. Проверьте соединение.');
+    retryBtn.style.display = '';
+    return;
+  }
+
+  try {
+    const vision = await FilesetResolver.forVisionTasks(WASM_CDN);
+    poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+      baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' },
+      runningMode: 'VIDEO',
+      numPoses: 1,
+      minPoseDetectionConfidence: 0.5,
+      minPosePresenceConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+    hideLoading();
+  } catch(e){
+    console.error(e);
+    setLoading('❌ Ошибка: ' + (e.message || e));
+    retryBtn.style.display = '';
+  }
+}
+
+function setLoading(txt){
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('loading-text').textContent = txt;
+}
+function hideLoading(){ document.getElementById('loading').style.display = 'none'; }
+
+// ── Camera ────────────────────────────────────────────
+async function toggleCam(){
+  running ? stopCam() : await startCam();
+}
+
+async function startCam(){
+  if (!poseLandmarker){ alert('Модель ещё загружается…'); return; }
+  setLoading('Запуск камеры…');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode: facing, width:{ideal:640}, height:{ideal:480} }, audio:false
+    });
+    const vid = document.getElementById('vid');
+    vid.srcObject = stream;
+    await vid.play();
+    const cvs = document.getElementById('cvs');
+    cvs.width  = vid.videoWidth;
+    cvs.height = vid.videoHeight;
+    running = true;
+    hideLoading();
+    document.getElementById('tog-btn').textContent = '⏹ Остановить';
+    document.getElementById('cap-btn').disabled = false;
+    runLoop();
+  } catch(e){
+    hideLoading();
+    alert('Нет доступа к камере: ' + e.message);
+  }
+}
+
+function stopCam(){
+  running = false;
+  if (rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  if (stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; }
+  document.getElementById('vid').srcObject = null;
+  document.getElementById('tog-btn').textContent = '▶ Запустить';
+  document.getElementById('cap-btn').disabled = true;
+  clearCanvas();
+  clearChips();
+  document.getElementById('guide').style.opacity = '1';
+}
+
+async function flipCam(){
+  facing = facing === 'user' ? 'environment' : 'user';
+  if (running){ stopCam(); await startCam(); }
+}
+
+// ── Detection loop ────────────────────────────────────
+function runLoop(){
+  if (!running) return;
+  const vid = document.getElementById('vid');
+  const cvs = document.getElementById('cvs');
+  const ctx = cvs.getContext('2d');
+
+  if (vid.currentTime !== lastVT && vid.readyState >= 2){
+    lastVT = vid.currentTime;
+    const res = poseLandmarker.detectForVideo(vid, Date.now());
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+    if (res.landmarks?.length){
+      const lm = res.landmarks[0];
+      lastLm = lm;
+      drawSkel(ctx, lm, cvs.width, cvs.height);
+      const m = calcMet(lm);
+      lastMet = m;
+      updateChips(m);
+      document.getElementById('guide').style.opacity = '0';
+      document.getElementById('status').textContent = statusTxt(m);
+    } else {
+      lastLm = null; lastMet = null;
+      document.getElementById('guide').style.opacity = '1';
+      document.getElementById('status').textContent = 'Встаньте лицом к камере в полный рост';
+      clearChips();
+    }
+  }
+  rafId = requestAnimationFrame(runLoop);
+}
+
+// ── Skeleton ──────────────────────────────────────────
+const CONN = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+
+function drawSkel(ctx, lm, w, h){
+  // Connections
+  ctx.lineWidth = 2.5;
+  CONN.forEach(([a,b])=>{
+    if (lm[a].visibility < 0.3 || lm[b].visibility < 0.3) return;
+    ctx.beginPath();
+    ctx.moveTo(lm[a].x*w, lm[a].y*h);
+    ctx.lineTo(lm[b].x*w, lm[b].y*h);
+    ctx.strokeStyle = 'rgba(61,184,122,.75)';
+    ctx.stroke();
+  });
+  // Key points
+  [0,7,8,11,12,23,24].forEach(i=>{
+    if (lm[i].visibility < 0.3) return;
+    ctx.beginPath();
+    ctx.arc(lm[i].x*w, lm[i].y*h, 4.5, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(61,184,122,.95)';
+    ctx.fill();
+  });
+  // Midline
+  const ls=lm[11], rs=lm[12], lh=lm[23], rh=lm[24];
+  if ([ls,rs,lh,rh].every(p=>p.visibility>0.3)){
+    const mx = ((ls.x+rs.x)/2 + (lh.x+rh.x)/2)/2;
+    ctx.beginPath();
+    ctx.moveTo(mx*w, 0); ctx.lineTo(mx*w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5,10]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+// ── Metrics ───────────────────────────────────────────
+function calcMet(lm){
+  const ls=lm[11], rs=lm[12], lh=lm[23], rh=lm[24], le=lm[7], re=lm[8], nose=lm[0];
+
+  // Shoulder tilt
+  const shAng = Math.atan2(rs.y - ls.y, rs.x - ls.x) * 180 / Math.PI;
+
+  // Hip tilt
+  const hpAng = Math.atan2(rh.y - lh.y, rh.x - lh.x) * 180 / Math.PI;
+
+  // Head tilt (ear angle, fallback to nose offset)
+  let hdTilt = 0;
+  if (le.visibility > 0.3 && re.visibility > 0.3){
+    hdTilt = Math.atan2(re.y - le.y, re.x - le.x) * 180 / Math.PI;
+  } else if (nose.visibility > 0.3 && ls.visibility > 0.3 && rs.visibility > 0.3){
+    const smx = (ls.x+rs.x)/2, smy = (ls.y+rs.y)/2;
+    hdTilt = Math.atan2(nose.x - smx, smy - nose.y) * 180 / Math.PI;
+  }
+
+  // Spinal lateral deviation (shoulder mid vs hip mid, normalized to body width)
+  let spineDev = 0;
+  if ([ls,rs,lh,rh].every(p=>p.visibility>0.3)){
+    const smx = (ls.x+rs.x)/2, hmx = (lh.x+rh.x)/2;
+    const bw  = Math.abs(ls.x - rs.x);
+    if (bw > 0.01) spineDev = ((smx - hmx) / bw) * 100;
+  }
+
+  // Score (100 − penalties)
+  const pen = [
+    Math.min(Math.abs(shAng) * 4,  25),
+    Math.min(Math.abs(hpAng) * 4,  25),
+    Math.min(Math.abs(hdTilt)* 3,  25),
+    Math.min(Math.abs(spineDev)*.4, 25)
+  ];
+  const score = Math.max(0, Math.round(100 - pen.reduce((a,b)=>a+b, 0)));
+
+  return { shAng, hpAng, hdTilt, spineDev, score };
+}
+
+function lvl(v, t1, t2){ const a=Math.abs(v); return a<=t1?'good':a<=t2?'warn':'bad'; }
+
+function fmtAngle(v){ return (v>0?'+':'')+v.toFixed(1)+'°'; }
+function shTxt(a){ return Math.abs(a)<1 ? '✓ Ровно' : fmtAngle(a)+' '+(a>0?'лев. выше':'пр. выше'); }
+function hpTxt(a){ return Math.abs(a)<1 ? '✓ Ровно' : fmtAngle(a)+' '+(a>0?'лев. выше':'пр. выше'); }
+function hdTxt(a){ return Math.abs(a)<2 ? '✓ Прямо'  : fmtAngle(a)+' '+(a>0?'вправо':'влево'); }
+function spTxt(d){ return Math.abs(d)<5  ? '✓ Ровно'  : d.toFixed(1)+'% '+(d>0?'вправо':'влево'); }
+function statusTxt(m){
+  if (m.score >= 85) return '✓ Осанка хорошая';
+  if (m.score >= 65) return '⚠ Небольшие отклонения';
+  return '⚠ Значительные отклонения';
+}
+
+function updateChips(m){
+  setChip('ch-sh', shTxt(m.shAng),  lvl(m.shAng, 2, 5));
+  setChip('ch-hp', hpTxt(m.hpAng),  lvl(m.hpAng, 2, 5));
+  setChip('ch-hd', hdTxt(m.hdTilt), lvl(m.hdTilt, 3, 7));
+  setChip('ch-sp', spTxt(m.spineDev),lvl(m.spineDev, 5,12));
+  const sc = document.getElementById('score-n');
+  sc.textContent = m.score;
+  sc.style.color = m.score>=85?'var(--accent)':m.score>=65?'var(--warn)':'var(--danger)';
+}
+
+function setChip(id, val, level){
+  const c = document.getElementById(id);
+  c.className = 'chip ' + level;
+  c.querySelector('.cval').textContent = val;
+}
+
+function clearChips(){
+  ['ch-sh','ch-hp','ch-hd','ch-sp'].forEach(id=>{
+    document.getElementById(id).className='chip';
+    document.getElementById(id).querySelector('.cval').textContent='—';
+  });
+  document.getElementById('score-n').textContent='—';
+  document.getElementById('score-n').style.color='';
+}
+
+function clearCanvas(){
+  const c=document.getElementById('cvs');
+  c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+
+// ── Capture ───────────────────────────────────────────
+function capture(){
+  if (!lastMet){ alert('Пациент не обнаружен — встаньте перед камерой'); return; }
+  const vid=document.getElementById('vid'), cvs=document.getElementById('cvs');
+  const out=document.createElement('canvas');
+  out.width=vid.videoWidth; out.height=vid.videoHeight;
+  const ctx=out.getContext('2d');
+  ctx.save(); ctx.scale(-1,1);
+  ctx.drawImage(vid,-out.width,0,out.width,out.height);
+  ctx.restore();
+  ctx.drawImage(cvs,0,0);
+  capturedUrl = out.toDataURL('image/jpeg', .85);
+  showResult();
+}
+
+function showResult(){
+  const m = lastMet;
+  document.getElementById('res-img').src = capturedUrl;
+  const sc = m.score;
+  const col  = sc>=85?'var(--accent)':sc>=65?'var(--warn)':'var(--danger)';
+  const desc = sc>=85?'Осанка хорошая':sc>=65?'Небольшие отклонения':'Нужна коррекция';
+
+  document.getElementById('res-body').innerHTML = `
+    <div class="res-title">Результат анализа</div>
+    <div class="score-big">
+      <div class="score-big-n" style="color:${col}">${sc}</div>
+      <div>
+        <div class="score-big-lbl">Итоговый балл осанки</div>
+        <div class="score-big-desc">${desc}</div>
+      </div>
+    </div>
+    ${mrow('↔','Симметрия плеч', shTxt(m.shAng), lvl(m.shAng,2,5), Math.abs(m.shAng), 10)}
+    ${mrow('↕','Симметрия таза',  hpTxt(m.hpAng), lvl(m.hpAng,2,5), Math.abs(m.hpAng), 10)}
+    ${mrow('↗','Наклон головы',   hdTxt(m.hdTilt),lvl(m.hdTilt,3,7),Math.abs(m.hdTilt),15)}
+    ${mrow('〰','Позвоночник',    spTxt(m.spineDev),lvl(m.spineDev,5,12),Math.abs(m.spineDev),20)}
+    <div class="notice">📌 Снимок сделан спереди. Для полной оценки рекомендуется вид сбоку.</div>
+  `;
+  document.getElementById('save-btn').textContent = 'Сохранить';
+  document.getElementById('save-btn').disabled = false;
+  document.getElementById('result').style.display = 'flex';
+}
+
+function mrow(icon, name, val, level, raw, max){
+  const cols={good:'var(--accent)',warn:'var(--warn)',bad:'var(--danger)'};
+  const pct=Math.min(raw/max*100,100).toFixed(0);
+  return `<div class="mrow">
+    <div class="mrow-icon">${icon}</div>
+    <div class="mrow-info">
+      <div class="mrow-name">${name}</div>
+      <div class="mrow-val" style="color:${cols[level]}">${val}</div>
+      <div class="mbar"><div class="mbar-fill" style="width:${pct}%;background:${cols[level]}"></div></div>
+    </div>
+  </div>`;
+}
+
+function closeResult(){
+  document.getElementById('result').style.display = 'none';
+  capturedUrl = null;
+}
+
+// ── Save ──────────────────────────────────────────────
+async function saveResult(){
+  if (!lastMet) return;
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true; btn.textContent = 'Сохранение…';
+
+  const rec = {
+    id: 'posture_' + Date.now(),
+    type: 'posture',
+    date: new Date().toISOString(),
+    patientId: patId, patientName: patName,
+    metrics: lastMet,
+    score: lastMet.score,
+    imageDataUrl: capturedUrl
+  };
+
+  // localStorage
+  try{
+    const h = JSON.parse(localStorage.getItem('akabane_posture_history')||'[]');
+    h.unshift(rec); if(h.length>100) h.pop();
+    localStorage.setItem('akabane_posture_history', JSON.stringify(h));
+  }catch(e){}
+
+  // Supabase (без большого base64)
+  if (sb && patId && !patId.startsWith('p_')){
+    try{
+      await sb.from('diagnostics').insert({
+        patient_id: patId,
+        result_json: { ...rec, imageDataUrl: null }
+      });
+    }catch(e){}
+  }
+
+  btn.textContent = '✓ Сохранено';
+  setTimeout(closeResult, 1000);
+}
+
+// ── Init ──────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', ()=>{
+  // Динамически грузим скрипт MediaPipe Tasks Vision
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.min.js';
+  s.crossOrigin = 'anonymous';
+  s.onload = loadModel;
+  s.onerror = ()=>{ setLoading('❌ Не удалось загрузить MediaPipe. Нужен интернет.'); document.getElementById('retry-btn').style.display=''; };
+  document.head.appendChild(s);
+});
+</script>
+</body>
+</html>

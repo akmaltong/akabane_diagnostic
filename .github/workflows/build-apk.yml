@@ -67,6 +67,7 @@ jobs:
           cp -r doctor/ cap-web/doctor/
           cp -r crm/ cap-web/crm/
           cp -r patient/ cap-web/patient/
+          cp -r posture/ cap-web/posture/
 
           # Download Supabase JS once for offline use
           curl -sL "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" \

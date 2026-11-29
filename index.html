@@ -84,8 +84,14 @@ p{
 }
 .grid{
   display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.grid-top{
+  display:grid;
   grid-template-columns:1fr 1fr 1fr;
   gap:12px;
+  margin-bottom:12px;
 }
 a{
   display:block;
@@ -109,7 +115,8 @@ a.secondary{
   .hero-brand img{transform:scale(1.3);transform-origin:center 40%}
   .card{padding:20px;border-radius:20px}
   h1{font-size:30px}
-  .grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .grid-top{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -122,10 +129,14 @@ a.secondary{
     <div class="brand">KUNGFU MAN · AKABANE</div>
     <h1>Диагностика Акабане</h1>
     <p>Кабинет специалиста, диагностика, личный кабинет пациента, результаты, рекомендации и связь с врачом.</p>
-    <div class="grid">
+    <div class="grid-top">
       <a href="crm/">CRM</a>
       <a class="secondary" href="doctor/">Диагностика</a>
       <a class="secondary" href="patient/">Кабинет пациента</a>
+    </div>
+    <div class="grid">
+      <a class="secondary" href="posture/" style="border-color:rgba(61,184,122,.4);color:#3db87a">🧍 Осанка</a>
+      <a class="secondary" href="notes/ai-tools-refs.md" style="font-size:12px;padding:12px">📚 AI-ссылки</a>
     </div>
   </div>
 </div>
