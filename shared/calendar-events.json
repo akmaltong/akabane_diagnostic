@@ -240,6 +240,18 @@
   "end": "2026-12-01T15:30:21+05:00"
  },
  {
+  "id": "c4rmce1l68sjcb9i69gmab9k6cp3ebb1ccrm2bb16gp34c1pcgoj4d1n6k@google.com_20261201T1630",
+  "title": "Хушбахтчон",
+  "start": "2026-12-01T16:30:34+05:00",
+  "end": "2026-12-01T18:00:34+05:00"
+ },
+ {
+  "id": "70qmadb465h68bb46kom6b9k6hi6cb9p69im6bb2ckq34cb56csjcd9kck@google.com_20261202T0930",
+  "title": "Темурмалик",
+  "start": "2026-12-02T09:30:20+05:00",
+  "end": "2026-12-02T10:30:20+05:00"
+ },
+ {
   "id": "6lh36o9hcpj3cbb36srj2b9kc4p66b9p6kr3gb9pc9hjeohic4p3ie1pco@google.com_20261202T1000",
   "title": "Музаффарчон",
   "start": "2026-12-02T10:00:29+05:00",
@@ -259,7 +271,7 @@
  },
  {
   "id": "ccr34cb2c4smcb9hcosj4b9k69im2b9pc5gj4b9hckom6cj3ckr66c9o64@google.com_20261204T1830",
-  "title": "Зафарчон",
+  "title": "Зафарчон темурмалик",
   "start": "2026-12-04T18:30:00+05:00",
   "end": "2026-12-04T19:30:00+05:00"
  },
