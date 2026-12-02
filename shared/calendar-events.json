@@ -246,12 +246,6 @@
   "end": "2026-12-01T18:00:34+05:00"
  },
  {
-  "id": "70qmadb465h68bb46kom6b9k6hi6cb9p69im6bb2ckq34cb56csjcd9kck@google.com_20261202T0930",
-  "title": "Темурмалик",
-  "start": "2026-12-02T09:30:20+05:00",
-  "end": "2026-12-02T10:30:20+05:00"
- },
- {
   "id": "6lh36o9hcpj3cbb36srj2b9kc4p66b9p6kr3gb9pc9hjeohic4p3ie1pco@google.com_20261202T1000",
   "title": "Музаффарчон",
   "start": "2026-12-02T10:00:29+05:00",
@@ -262,6 +256,18 @@
   "title": "Мухаммадхон",
   "start": "2026-12-02T18:00:05+05:00",
   "end": "2026-12-02T19:30:05+05:00"
+ },
+ {
+  "id": "6sp66e9h61i3ebb5c8sjcb9k6pimcbb1c9im8b9mcgr62ob26opm2c9h6k@google.com_20261203T1530",
+  "title": "Шевкет",
+  "start": "2026-12-03T15:30:43+05:00",
+  "end": "2026-12-03T17:00:43+05:00"
+ },
+ {
+  "id": "cgomac36c4s66bb2c5i68b9k70s68bb260smab9n6gs34dpi6kr3iob460@google.com_20261203T1930",
+  "title": "МирзоАмир",
+  "start": "2026-12-03T19:30:00+05:00",
+  "end": "2026-12-03T21:00:00+05:00"
  },
  {
   "id": "60qm8dhpcdim4bb1coo36b9k6cpjib9pc9i34b9h6gp3ecj2cgp30o9m68@google.com_20261204T1400",
@@ -282,6 +288,18 @@
   "end": "2026-12-05T17:00:49+05:00"
  },
  {
+  "id": "cgpm2c1j6ti64b9m6ss32b9kckpm2bb26co32b9g6thj8dhpcgp3ed9l6s@google.com_20261205T1730",
+  "title": "Хушбахтаком",
+  "start": "2026-12-05T17:30:49+05:00",
+  "end": "2026-12-05T19:00:49+05:00"
+ },
+ {
+  "id": "74pjicpgccqj4bb3c5j36b9k6kpjgb9o6sr30b9h70om2p35c4qjgcb46o@google.com_20261206T1530",
+  "title": "Шевкет",
+  "start": "2026-12-06T15:30:42+05:00",
+  "end": "2026-12-06T17:00:42+05:00"
+ },
+ {
   "id": "6dimadr4cosj2b9k6kp38b9kc4ojibb265im2bb268q38cppcpgjephn70@google.com_20261207T1400",
   "title": "Мирзо",
   "start": "2026-12-07T14:00:10+05:00",
@@ -292,5 +310,11 @@
   "title": "Мухаммадхон",
   "start": "2026-12-07T18:00:24+05:00",
   "end": "2026-12-07T19:30:24+05:00"
+ },
+ {
+  "id": "6gpm6opm74rjeb9icopm4b9k65i66b9oclhj4b9mcdj6ccpm65gm4dj174@google.com_20261208T1530",
+  "title": "Шевкет",
+  "start": "2026-12-08T15:30:39+05:00",
+  "end": "2026-12-08T17:00:39+05:00"
  }
 ]
