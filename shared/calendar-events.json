@@ -282,12 +282,6 @@
   "end": "2026-12-04T19:30:00+05:00"
  },
  {
-  "id": "c9h38e9g60om2bb170r64b9kc8q62bb2cgpj2b9i6oo6cp316oq32e9i6k@google.com_20261205T1600",
-  "title": "Мухаммадхон",
-  "start": "2026-12-05T16:00:49+05:00",
-  "end": "2026-12-05T17:00:49+05:00"
- },
- {
   "id": "cgpm2c1j6ti64b9m6ss32b9kckpm2bb26co32b9g6thj8dhpcgp3ed9l6s@google.com_20261205T1730",
   "title": "Хушбахтаком",
   "start": "2026-12-05T17:30:49+05:00",
@@ -298,6 +292,12 @@
   "title": "Шевкет",
   "start": "2026-12-06T15:30:42+05:00",
   "end": "2026-12-06T17:00:42+05:00"
+ },
+ {
+  "id": "c9h38e9g60om2bb170r64b9kc8q62bb2cgpj2b9i6oo6cp316oq32e9i6k@google.com_20261206T1800",
+  "title": "Мухаммадхон",
+  "start": "2026-12-06T18:00:49+05:00",
+  "end": "2026-12-06T19:00:49+05:00"
  },
  {
   "id": "6dimadr4cosj2b9k6kp38b9kc4ojibb265im2bb268q38cppcpgjephn70@google.com_20261207T1400",
