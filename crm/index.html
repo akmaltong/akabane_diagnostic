@@ -549,7 +549,7 @@ function tabOverview(p,se,py,dg){
   </div>
   ${ld?`<div class="sec-l">Последняя диагностика</div>${dHtml}<div style="margin-bottom:16px"></div>`:''}
   <div class="sec-l">Заметки</div>
-  <div style="display:flex;gap:8px;margin-bottom:8px"><textarea class="fta" id="nn-text" placeholder="Новая заметка..." style="min-height:48px;flex:1"></textarea><button class="btn btn-go" onclick="addNote('${p.id}')">+ Добавить</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:8px"><textarea class="fta" id="nn-text" placeholder="Новая заметка или анамнез... 🎤 — диктовка голосом" style="min-height:48px;flex:1" oninput="nnDraft['${p.id}']=this.value">${e(nnDraft[p.id]||'')}</textarea><div style="display:flex;flex-direction:column;gap:6px"><button class="btn btn-s" id="nn-mic" title="Диктовать голосом" onclick="toggleDictation('${p.id}')" style="font-size:16px">${dictPid===p.id?'⏹':'🎤'}</button><button class="btn btn-go" onclick="addNote('${p.id}')">+ Добавить</button></div></div><div id="nn-dict-status" style="font-size:11px;color:var(--text3);margin:-4px 0 8px;min-height:14px">${dictPid===p.id?'Слушаю… говорите, текст появится в заметке':''}</div>
   ${p.note?`<div class="notes-blk" style="white-space:pre-wrap">${e(p.note)}</div>`:''}`;
 }
 
@@ -834,12 +834,65 @@ async function delPat(id){
   }catch(er){ntf('Ошибка: '+er.message,'err')}
 }
 async function addNote(id){
+  if(dictPid)stopDictation();
   const t=(document.getElementById('nn-text')?.value||'').trim();if(!t)return ntf('Введите текст заметки','err');
   const p=gp(id);const d=new Date().toLocaleDateString('ru',{day:'2-digit',month:'2-digit',year:'numeric'});
   const note=`${d}: ${t}`+(p.note?'\n\n'+p.note:'');
   const r=await sb.from('patients').update({note,updated_at:new Date().toISOString()}).eq('id',id).select('id');
   if(r.error||!r.data||!r.data.length)return ntf('Не сохранилось','err');
+  delete nnDraft[id];
   ntf('Заметка добавлена');await load(true);
+}
+
+/* ===== ДИКТОВКА ЗАМЕТОК ГОЛОСОМ =====
+   В Android-приложении — системное распознавание речи (AkabaneNative.dictate),
+   в браузере — Web Speech API (Chrome). Текст добавляется в поле заметки, сохранение — кнопкой «+ Добавить». */
+const nnDraft={};let dictPid=null,dictRec=null;
+function dictAppend(pid,text){
+  text=String(text||'').trim();if(!text)return;
+  const cur=(nnDraft[pid]||'').trim();
+  text=text.charAt(0).toUpperCase()+text.slice(1);
+  nnDraft[pid]=cur?(cur+(/[.!?]$/.test(cur)?' ':'. ')+text):text;
+  const ta=document.getElementById('nn-text');if(ta&&selId===pid){ta.value=nnDraft[pid];ta.scrollTop=ta.scrollHeight}
+}
+function dictUI(){
+  const b=document.getElementById('nn-mic'),st=document.getElementById('nn-dict-status');
+  if(b)b.textContent=dictPid?'⏹':'🎤';
+  if(st)st.textContent=dictPid?'Слушаю… говорите, текст появится в заметке':'';
+}
+window.akabaneDictationResult=function(text,err){
+  const pid=dictPid;dictPid=null;dictUI();
+  if(err)return ntf('Диктовка: '+err,'err');
+  if(pid)dictAppend(pid,text);
+};
+function toggleDictation(pid){
+  if(dictPid){stopDictation();return}
+  const ta=document.getElementById('nn-text');if(ta)nnDraft[pid]=ta.value;
+  const n=window.AkabaneNative;
+  if(n&&n.dictate){dictPid=pid;dictUI();try{n.dictate()}catch(er){dictPid=null;dictUI();ntf('Диктовка недоступна','err')}return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return ntf('Диктовка не поддерживается в этом браузере. Откройте в Chrome или используйте микрофон на клавиатуре','err');
+  dictRec=new SR();dictRec.lang='ru-RU';dictRec.continuous=true;dictRec.interimResults=true;
+  const base=()=>nnDraft[pid]||'';let committed=base();
+  dictRec.onresult=ev=>{
+    let interim='';
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      const r=ev.results[i];
+      if(r.isFinal){nnDraft[pid]=committed;dictAppend(pid,r[0].transcript);committed=nnDraft[pid]}
+      else interim+=r[0].transcript;
+    }
+    const ta=document.getElementById('nn-text');
+    if(ta&&selId===pid)ta.value=committed+(interim?(committed?' ':'')+interim:'');
+  };
+  dictRec.onerror=ev=>{if(ev.error==='not-allowed')ntf('Нет разрешения на микрофон','err');else if(ev.error!=='no-speech'&&ev.error!=='aborted')ntf('Диктовка: '+ev.error,'err')};
+  dictRec.onend=()=>{if(dictPid===pid){try{dictRec.start()}catch(_){dictPid=null;dictUI()}}};
+  dictPid=pid;dictUI();
+  try{dictRec.start()}catch(er){dictPid=null;dictUI();ntf('Не удалось включить микрофон','err')}
+}
+function stopDictation(){
+  const r=dictRec;dictPid=null;dictRec=null;
+  if(r){try{r.stop()}catch(_){}}
+  dictUI();
 }
 async function renameP(id){
   const n=prompt('Имя пациента:',pn(id));if(n===null)return;const v=n.trim();if(!v)return ntf('Введите имя','err');

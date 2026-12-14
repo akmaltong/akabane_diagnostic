@@ -378,7 +378,7 @@ function openPatientCabinet(){
   <!-- TEST SCREEN (full-screen overlay) -->
   <div id="test-screen">
     <div id="test-topbar">
-      <div class="icon-btn" onclick="cancelTest()">✕</div>
+      <div class="icon-btn" onclick="abortTest()">✕</div>
       <h2>Диагностика</h2>
       <div id="test-progress-top" style="font-size:13px;color:var(--text3);"></div>
     </div>
@@ -397,9 +397,11 @@ function openPatientCabinet(){
       </div>
     </div>
     <div id="voice-status">🎤 слушаю…</div>
+    <div id="remote-status" style="position:absolute;top:8px;left:14px;font-size:11px;color:#7aadff;opacity:0;transition:opacity .2s">🎛 пульт</div>
     <div id="test-controls">
       <button class="btn btn-primary" id="btn-start" onclick="onStartPoint()">▶ Начать</button>
       <button class="btn btn-secondary" id="btn-feel" onclick="onFeelPoint()" disabled>✅ Ощущение</button>
+      <button class="btn btn-secondary" id="btn-back" onclick="onBackPoint()" disabled title="Перемерить предыдущую точку">↩</button>
       <button class="btn btn-secondary" id="btn-skip" onclick="onSkipPoint()" disabled>⏭</button>
       <button id="voice-btn" onclick="toggleVoice()" title="Голосовые команды">🎤</button>
     </div>
@@ -480,6 +482,14 @@ function openPatientCabinet(){
         <div class="settings-section-title">Notion</div>
         <div class="form-group"><label>Integration Token</label><input type="text" id="s-notion-token" placeholder="secret_..."></div>
         <div class="form-group"><label>Database ID</label><input type="text" id="s-notion-db" placeholder="32-символьный ID базы данных"></div>
+
+        <div class="settings-section-title">Пульт и звук</div>
+        <div class="card" style="margin-bottom:12px">
+          <div style="font-size:13px;color:var(--text2);line-height:1.5">Подключите Bluetooth-пульт от штатива к телефону. Во время диагностики: 1-е нажатие — старт, 2-е — стоп и следующая точка. Два быстрых нажатия — перемерить предыдущую точку.</div>
+          <div id="remote-test" style="margin-top:10px;padding:12px;border:1px dashed var(--border);border-radius:10px;text-align:center;font-size:14px;color:var(--text3)">Нажмите кнопку пульта — здесь появится сигнал</div>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="s-remote-beep" style="width:auto" onchange="AkabaneRemote.saveOpts()"> Звуковой сигнал на старт и стоп</label>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="s-remote-speak" style="width:auto" onchange="AkabaneRemote.saveOpts()"> Называть вслух следующую точку</label>
+        </div>
 
         <button class="btn btn-primary" onclick="saveSettings()" style="margin-top:6px">Сохранить настройки</button>
         <div style="height:20px"></div>
@@ -1048,10 +1058,27 @@ function openHistory() { showPage('history'); }
 // ═══════════════════════════════════════════
 // TEST LOGIC
 // ═══════════════════════════════════════════
+// Порядок обхода: левая рука → правая рука → левая нога → правая нога.
+// Внутри конечности — по пальцам, от большого к мизинцу.
+const ARM_ORDER = ['Лёгкие', 'Толстая кишка', 'Перикард', 'Тройной обогреватель', 'Сердце', 'Тонкая кишка'];
+const LEG_ORDER = ['Селезёнка/Поджелудочная', 'Печень', 'Желудок', 'Жёлчный пузырь', 'Мочевой пузырь', 'Почки'];
+const TEST_BLOCKS = [
+  { label: 'Левая рука',  side: 'Левая',  organs: ARM_ORDER, limb: 'рука' },
+  { label: 'Правая рука', side: 'Правая', organs: ARM_ORDER, limb: 'рука' },
+  { label: 'Левая нога',  side: 'Левая',  organs: LEG_ORDER, limb: 'нога' },
+  { label: 'Правая нога', side: 'Правая', organs: LEG_ORDER, limb: 'нога' }
+];
 function buildTestQueue() {
-  // Порядок Акабане: каждая точка сначала левая сторона, затем правая сторона.
-  // MERIDIANS уже записан попарно: 1-2, 3-4, 5-6 ... 23-24.
-  return [...MERIDIANS];
+  const q = [];
+  for (const b of TEST_BLOCKS) {
+    b.organs.forEach((organ, i) => {
+      const m = MERIDIANS.find(x => x.organ === organ && x.side === b.side);
+      if (m) q.push(Object.assign({}, m, { block: b.label, blockIndex: i + 1, blockSize: b.organs.length }));
+    });
+  }
+  // страховка: если какая-то точка не попала в порядок — добавляем в конец
+  for (const m of MERIDIANS) if (!q.some(x => x.id === m.id)) q.push(Object.assign({}, m, { block: m.side, blockIndex: 0, blockSize: 0 }));
+  return q;
 }
 
 async function startTest() {
@@ -1089,12 +1116,21 @@ async function startTest() {
   document.getElementById('main-scroll').style.display = 'none';
   document.getElementById('topbar').style.display = 'none';
   document.getElementById('bottombar').style.display = 'none';
+  if (window.AkabaneRemote) AkabaneRemote.setTestActive(true);
+  clearProgress();
 
   nextPoint();
 }
 
+function abortTest() {
+  if (sessionResults.length && !confirm('Прервать диагностику? Замеры этой диагностики не сохранятся.')) return;
+  cancelTest();
+}
+
 function cancelTest() {
   stopTimer();
+  clearProgress();
+  if (window.AkabaneRemote) AkabaneRemote.setTestActive(false);
   document.getElementById('test-screen').classList.remove('active');
   document.getElementById('main-scroll').style.display = '';
   document.getElementById('topbar').style.display = '';
@@ -1110,10 +1146,13 @@ function nextPoint() {
   }
 
   const m = testMeridians[currentIndex];
-  document.getElementById('point-name').textContent = m.organ + ' (' + m.side + ')';
-  document.getElementById('point-organ').textContent = m.name + ' — меридиан';
+  document.getElementById('point-name').textContent = (m.block ? m.block + ' · ' : '') + m.organ;
+  document.getElementById('point-organ').textContent = m.name + ' — меридиан (' + m.side.toLowerCase() + ' сторона)';
   document.getElementById('test-progress-top').textContent = (currentIndex+1) + '/' + testMeridians.length;
-  document.getElementById('progress-info').textContent = 'Точка ' + (currentIndex+1) + ' из ' + testMeridians.length;
+  document.getElementById('progress-info').textContent = (m.blockSize ? m.block + ': точка ' + m.blockIndex + ' из ' + m.blockSize + ' · ' : '') + 'всего ' + (currentIndex+1) + ' из ' + testMeridians.length;
+  const backBtn = document.getElementById('btn-back');
+  if (backBtn) backBtn.disabled = sessionResults.length === 0;
+  if (window.AkabaneRemote) AkabaneRemote.onPointShown(m, currentIndex);
   document.getElementById('timer-display').textContent = '0.0';
   document.getElementById('timer-display').classList.remove('running');
 
@@ -1153,8 +1192,10 @@ function stopTimer() {
   timerRunning = false;
 }
 
-function onStartPoint() {
-  timerStart = performance.now();
+function onStartPoint(at) {
+  if (timerRunning) return;
+  timerStart = (typeof at === 'number') ? at : performance.now();
+  if (window.AkabaneRemote) AkabaneRemote.beep('start');
   timerRunning = true;
   document.getElementById('btn-start').disabled = true;
   document.getElementById('btn-feel').disabled = false;
@@ -1165,14 +1206,62 @@ function onStartPoint() {
   }, 50);
 }
 
-function onFeelPoint() {
+function onFeelPoint(at) {
   if (!timerRunning) return;
-  const t = (performance.now() - timerStart) / 1000;
+  const t = Math.max(0, (((typeof at === 'number') ? at : performance.now()) - timerStart) / 1000);
+  if (window.AkabaneRemote) AkabaneRemote.beep('stop');
   stopTimer();
   document.getElementById('timer-display').textContent = t.toFixed(1);
   document.getElementById('timer-display').classList.remove('running');
   const m = testMeridians[currentIndex];
   sessionResults.push({ meridian_id: m.id, reaction_time: t, organ: m.organ, side: m.side });
+  saveProgress();
+  nextPoint();
+}
+
+// Перемер: вернуться к предыдущей точке и убрать её замер
+function onBackPoint() {
+  if (currentIndex <= 0) return;
+  stopTimer();
+  const prev = testMeridians[currentIndex - 1];
+  const i = sessionResults.map(r => r.meridian_id).lastIndexOf(prev.id);
+  if (i !== -1) sessionResults.splice(i, 1);
+  currentIndex -= 2;
+  saveProgress();
+  toast('Перемер: ' + (prev.block ? prev.block + ', ' : '') + prev.organ);
+  nextPoint();
+}
+
+// Незавершённая диагностика сохраняется после каждой точки
+const PROGRESS_KEY = 'akabane_in_progress';
+function saveProgress() {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      patient: currentPatient, akPatient: window.currentAkabanePatient || null,
+      date: currentDate, results: sessionResults, index: currentIndex, savedAt: Date.now()
+    }));
+  } catch (e) {}
+}
+function clearProgress() { try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {} }
+function resumeProgressIfAny() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null'); } catch (e) {}
+  if (!p || !p.results || !p.results.length) return;
+  if (Date.now() - (p.savedAt || 0) > 12 * 3600 * 1000) { clearProgress(); return; }
+  if (!confirm('Есть незавершённая диагностика: ' + p.patient + ', точек: ' + p.results.length + '. Продолжить?')) { clearProgress(); return; }
+  currentPatient = p.patient; window.currentAkabanePatient = p.akPatient; currentDate = p.date;
+  const input = document.getElementById('patient-name'); if (input) input.value = currentPatient;
+  sessionResults = p.results; currentAnalysis = {};
+  testMeridians = buildTestQueue();
+  const done = new Set(sessionResults.map(r => r.meridian_id));
+  let idx = testMeridians.findIndex(m => !done.has(m.id));
+  if (idx === -1) idx = testMeridians.length;
+  currentIndex = idx - 1;
+  document.getElementById('test-screen').classList.add('active');
+  document.getElementById('main-scroll').style.display = 'none';
+  document.getElementById('topbar').style.display = 'none';
+  document.getElementById('bottombar').style.display = 'none';
+  if (window.AkabaneRemote) AkabaneRemote.setTestActive(true);
   nextPoint();
 }
 
@@ -2132,7 +2221,138 @@ initPatientFromUrl().then(async () => {
   const pid = window.currentAkabanePatient && window.currentAkabanePatient.id;
   await loadCloudHistory(pid || null);
   showLastResults();
+  resumeProgressIfAny();
 });
+</script>
+
+<script>
+// ═══════════════════════════════════════════
+// BLUETOOTH-ПУЛЬТ, ЗВУК, ОЗВУЧКА
+// Пульт от штатива работает как Bluetooth-клавиатура и обычно шлёт
+// «громкость +» (иногда Enter). В Android-приложении кнопку громкости
+// перехватывает MainActivity и передаёт сюда; в браузере ловим keydown.
+// ═══════════════════════════════════════════
+window.AkabaneRemote = (function () {
+  const OPTS_KEY = 'akabane_remote_opts';
+  const KEYS = ['Enter', 'NumpadEnter', ' ', 'Spacebar', 'MediaPlayPause', 'MediaPlay', 'AudioVolumeUp', 'AudioVolumeDown',
+                'VolumeUp', 'VolumeDown', 'MediaTrackNext', 'Camera'];
+  const DEBOUNCE_MS = 250;      // дребезг кнопки
+  const DOUBLE_MS = 500;        // два нажатия быстрее этого = перемер предыдущей точки
+  const native = () => window.AkabaneNative || null;
+  let active = false, lastPress = -1e9, lastStartAt = -1e9, wakeLock = null, audioCtx = null;
+  let opts = { beep: true, speak: true };
+  try { opts = Object.assign(opts, JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')); } catch (e) {}
+
+  function flash(text) {
+    const el = document.getElementById('remote-status');
+    if (el) { el.textContent = '🎛 ' + text; el.style.opacity = '1'; clearTimeout(flash._t); flash._t = setTimeout(() => el.style.opacity = '0', 700); }
+    const t = document.getElementById('remote-test');
+    if (t) { t.textContent = '✅ Сигнал получен: ' + text + ' · ' + new Date().toLocaleTimeString('ru'); t.style.color = 'var(--green)'; t.style.borderColor = 'var(--green)'; }
+  }
+
+  function press(at, label) {
+    flash(label);
+    if (!active) return false;
+    if (at - lastPress < DEBOUNCE_MS) return true;
+    lastPress = at;
+    if (timerRunning) {
+      if (at - lastStartAt < DOUBLE_MS) {           // двойное нажатие → перемер предыдущей
+        stopTimer();
+        if (currentIndex > 0) onBackPoint();
+        else { currentIndex--; nextPoint(); }
+        return true;
+      }
+      onFeelPoint(at);
+    } else {
+      const startBtn = document.getElementById('btn-start');
+      if (startBtn && startBtn.disabled) return true;
+      lastStartAt = at;
+      onStartPoint(at);
+    }
+    return true;
+  }
+
+  function onKey(e) {
+    if (!KEYS.includes(e.key) && !(e.code && KEYS.includes(e.code))) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (!active && /INPUT|TEXTAREA|SELECT/.test(tag)) return;   // не мешаем вводу текста
+    const onSettings = document.getElementById('page-settings')?.classList.contains('active');
+    if (!active && !onSettings) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.type !== 'keydown' || e.repeat) return;
+    press(typeof e.timeStamp === 'number' && e.timeStamp > 0 ? e.timeStamp : performance.now(), e.key === ' ' ? 'Space' : e.key);
+  }
+  document.addEventListener('keydown', onKey, true);
+  document.addEventListener('keyup', onKey, true);
+
+  // Вызывается из Android (MainActivity): lagMs — сколько прошло с момента нажатия
+  window.akabaneRemoteNative = function (key, lagMs) {
+    press(performance.now() - (Number(lagMs) || 0), key);
+  };
+
+  function beep(kind) {
+    if (!opts.beep) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const tones = kind === 'start' ? [[880, 0, 0.12]] : [[660, 0, 0.09], [990, 0.11, 0.12]];
+      for (const [f, d, len] of tones) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        const t0 = audioCtx.currentTime + d;
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+        o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0 + len + 0.02);
+      }
+    } catch (e) {}
+  }
+
+  function speak(text) {
+    if (!opts.speak || !text) return;
+    const n = native();
+    if (n && n.speak) { try { n.speak(text); return; } catch (e) {} }
+    if ('speechSynthesis' in window) {
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.lang = 'ru-RU'; u.rate = 1.05;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+  }
+
+  function onPointShown(m, idx) {
+    if (!active) return;
+    const organ = String(m.organ || '').split('/')[0];
+    const prev = idx > 0 ? testMeridians[idx - 1] : null;
+    const text = (!prev || prev.block !== m.block ? m.block + '. ' : '') + organ;
+    setTimeout(() => speak(text), 280);   // после сигнала «стоп»
+  }
+
+  async function setTestActive(on) {
+    active = !!on;
+    const n = native();
+    if (n) { try { n.setRemoteActive(active); n.keepScreenOn(active); } catch (e) {} }
+    try {
+      if (active && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+      else if (!active && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (active && document.visibilityState === 'visible') setTestActive(true); });
+
+  function loadOptsUI() {
+    const b = document.getElementById('s-remote-beep'), s = document.getElementById('s-remote-speak');
+    if (b) b.checked = !!opts.beep; if (s) s.checked = !!opts.speak;
+  }
+  function saveOpts() {
+    const b = document.getElementById('s-remote-beep'), s = document.getElementById('s-remote-speak');
+    opts = { beep: b ? b.checked : opts.beep, speak: s ? s.checked : opts.speak };
+    try { localStorage.setItem(OPTS_KEY, JSON.stringify(opts)); } catch (e) {}
+  }
+  loadOptsUI();
+
+  return { press, beep, speak, onPointShown, setTestActive, saveOpts, loadOptsUI, isActive: () => active };
+})();
+
 </script>
 
 <script src="../shared/doctor-patient-loader.js?v=3"></script>

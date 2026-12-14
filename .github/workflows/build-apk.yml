@@ -3,8 +3,9 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
     paths:
+      - 'android-patch/**'
       - 'doctor/**'
       - 'shared/**'
       - 'assets/**'
@@ -154,6 +155,13 @@ jobs:
 
       - name: Add Android platform
         run: npx cap add android
+
+      - name: Patch MainActivity (Bluetooth remote, voice, dictation)
+        run: |
+          DEST=android/app/src/main/java/com/akmal/akabane/MainActivity.java
+          test -f "$DEST" || { echo "MainActivity not found at $DEST"; find android/app/src/main/java -name MainActivity.java; exit 1; }
+          cp android-patch/MainActivity.java "$DEST"
+          echo "MainActivity patched"
 
       - name: Sync Capacitor
         run: npx cap sync android
