@@ -199,6 +199,11 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans
 .proto-row:last-child{border-bottom:0}
 .proto-org{color:var(--text);font-size:13px}
 .proto-btn{background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:4px 12px;font-size:12px;font-weight:700;color:#a0a0f0;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.proto-btn.done{color:var(--green);border-color:rgba(61,184,122,.45);background:rgba(61,184,122,.08);opacity:.7}
+.proto-done{font-size:11px;color:var(--green);margin-left:6px;white-space:nowrap}
+.pt-imgs{display:flex;gap:8px;overflow-x:auto;margin-bottom:4px}
+.pt-imgs img{max-height:240px;max-width:85%;border-radius:10px;border:1px solid var(--border2);background:#fff}
+.pt-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
 .proto-btn:hover{background:var(--violet-d);border-color:rgba(106,94,245,.5);color:#c0c0ff}
 .meas-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
 .meas-tbl th{text-align:left;color:var(--text3);font-size:10px;text-transform:uppercase;padding:5px 7px;border-bottom:1px solid var(--border)}
@@ -363,7 +368,7 @@ const ATLAS_MINI={"LU5":{"title":"P5 Чи-цзэ (LU 5)","url":"https://www.eled
 const SL={'new':'Новый','diagnostic':'Диагностика','course':'На курсе','paused':'Пауза','completed':'Завершил','followup':'Контроль'};
 const SC={'new':'var(--violet)','diagnostic':'#c090ff','course':'var(--green)','paused':'var(--amber)','completed':'#4daa70','followup':'#4daad0'};
 
-let pats=[],msgs=[],sess=[],pays=[],diags=[],appts=[],apOk=true;
+let pats=[],msgs=[],sess=[],pays=[],diags=[],appts=[],apOk=true,tpts=[],tpOk=true;
 let selId=null,nav='patients',tab='overview',curDiag=null,srchQ='',filtr='';
 
 function e(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
@@ -417,13 +422,14 @@ function parseDiag(json){
 
 async function load(keep=false){
   try{
-    const [p,m,s,py,dg,ap]=await Promise.all([
+    const [p,m,s,py,dg,ap,tp]=await Promise.all([
       sb.from('patients').select('*').order('created_at',{ascending:false}),
       sb.from('messages').select('*').order('created_at',{ascending:true}),
       sb.from('therapy_sessions').select('*').order('created_at',{ascending:true}),
       sb.from('payments').select('*').order('created_at',{ascending:false}),
       sb.from('diagnostics').select('id,patient_id,created_at,result_json').order('created_at',{ascending:false}),
       sb.from('appointments').select('*').order('start_at',{ascending:true}),
+      sb.from('treatment_points').select('*').order('done_at',{ascending:true}),
     ]);
     if(p.error)throw p.error;
     pats=p.data||[];
@@ -432,6 +438,7 @@ async function load(keep=false){
     pays=(py.error&&String(py.error.message).includes('does not exist'))?[]:py.data||[];
     diags=(dg.error&&String(dg.error.message).includes('does not exist'))?[]:dg.data||[];
     apOk=!ap.error;appts=ap.error?[]:ap.data||[];
+    tpOk=!tp.error;tpts=tp.error?[]:tp.data||[];
     if(!window._syncing){window._syncing=1;setTimeout(async()=>{try{await autoSync()}finally{window._syncing=0}},300)}
     if(!keep&&pats.length&&!selId)selId=pats[0].id;
     render();
@@ -941,13 +948,13 @@ function openDiagRes(diagId){
   </div>`;
   if(ex.length){
     html+=`<div class="proto-sec"><div class="proto-ttl" style="color:#e08080">🔻 Седация — Избыток (0–4)</div>`;
-    for(const lbl of ex){const org=lbl.split(' (')[0];const pt=(TREATMENT[org]&&TREATMENT[org].sedation)||'?';html+=`<div class="proto-row"><span class="proto-org">${e(lbl)}</span><button class="proto-btn" data-pt="${pt}">${e(pt)}</button></div>`}
+    for(const lbl of ex){const org=lbl.split(' (')[0];const pt=(TREATMENT[org]&&TREATMENT[org].sedation)||'?';html+=protoRow(e(lbl),pt,diagId,'sedation')}
     html+='</div>';
   }
   const ton=[...def.map(l=>({l,sv:false})),...sev.map(l=>({l,sv:true}))];
   if(ton.length){
     html+=`<div class="proto-sec"><div class="proto-ttl" style="color:#a0a0f0">🔺 Тонизация — Недостаток${sev.length?' / Гипернедостаток':''}</div>`;
-    for(const it of ton){const org=it.l.split(' (')[0];const pt=(TREATMENT[org]&&TREATMENT[org].tonification)||'?';html+=`<div class="proto-row"><span class="proto-org">${it.sv?'<span style="color:var(--amber)">⬇⬇</span> ':''}${e(it.l)}</span><button class="proto-btn" data-pt="${pt}">${e(pt)}</button></div>`}
+    for(const it of ton){const org=it.l.split(' (')[0];const pt=(TREATMENT[org]&&TREATMENT[org].tonification)||'?';html+=protoRow((it.sv?'<span style="color:var(--amber)">⬇⬇</span> ':'')+e(it.l),pt,diagId,'tonification')}
     html+='</div>';
   }
   if(!ex.length&&!def.length&&!sev.length)html+=`<div class="proto-sec" style="text-align:center;color:var(--green);padding:18px">✅ Все меридианы в норме</div>`;
@@ -958,6 +965,8 @@ function openDiagRes(diagId){
     for(const r of rows)html+=`<tr><td>${e(r.organ)}</td><td>${e(r.side)}</td><td>${r.t!==null?Number(r.t).toFixed(1):'—'}</td><td style="color:${cm[r.cls]||'var(--text3)'}">${lm[r.cls]||'—'}</td></tr>`;
     html+='</tbody></table></details>';
   }
+  if(tpOk&&ptMarks(diagId).length)html+=`<div style="font-size:12px;color:var(--text3);margin-top:10px">Пройдено точек: ${new Set(ptMarks(diagId).map(x=>x.point_code)).size}. <a href="#" onclick="resetMarks('${diagId}');return false" style="color:var(--text3)">↺ Новый круг — снять отметки</a></div>`;
+  if(!tpOk&&(ex.length||def.length||sev.length))html+=`<div style="font-size:12px;color:var(--amber);margin-top:10px">Чтобы отмечать пройденные точки, выполните один раз файл <b>shared/treatment-points.sql</b> в Supabase → SQL Editor.</div>`;
   html+=`<div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-s" onclick="printDiag('${diagId}')">🖨 Печать</button><button class="btn btn-rm" onclick="delDiag('${diagId}')">🗑 Удалить</button></div>`;
   document.getElementById('dm-body').innerHTML=html;
   document.getElementById('diagMod').style.display='flex';
@@ -979,23 +988,70 @@ function printDiag(diagId){
   const w=window.open('','_blank');w.document.write(html);w.document.close();
 }
 
-function openPtInfo(pt){
-  const d=ATLAS_MINI[pt];
-  document.getElementById('pt-title').textContent=d?.title||pt;
-  document.getElementById('pt-sub').textContent=pt;
+/* ===== ТОЧКИ ЛЕЧЕНИЯ: карточка из локального атласа + отметки «пройдена» ===== */
+let atlasP=null;
+function ensureAtlas(){
+  if(window.POINT_ATLAS)return Promise.resolve();
+  if(!atlasP)atlasP=new Promise(res=>{const sc=document.createElement('script');sc.src='../shared/point-atlas.js';sc.onload=res;sc.onerror=()=>{atlasP=null;res()};document.head.appendChild(sc)});
+  return atlasP;
+}
+setTimeout(ensureAtlas,1500);
+const MLBL={needle:'игла',warm:'прогрев'};
+function ptMarks(diagId,pt){return tpts.filter(x=>x.diagnostic_id===diagId&&(!pt||x.point_code===pt))}
+function ptMarkTxt(m){return new Date(m.done_at).toLocaleDateString('ru',{day:'numeric',month:'short'})+(m.method&&MLBL[m.method]?', '+MLBL[m.method]:'')}
+function protoRow(lblHtml,pt,diagId,kind){
+  const mk=ptMarks(diagId,pt);const last=mk[mk.length-1];
+  return`<div class="proto-row"><span class="proto-org">${lblHtml}${last?`<span class="proto-done">✓ ${e(ptMarkTxt(last))}${mk.length>1?' ×'+mk.length:''}</span>`:''}</span><button class="proto-btn${last?' done':''}" data-pt="${e(pt)}" data-diag="${e(diagId)}" data-kind="${kind}">${last?'✓ ':''}${e(pt)}</button></div>`;
+}
+async function openPtInfo(pt,diagId,kind){
+  const tEl=document.getElementById('pt-title'),bEl=document.getElementById('pt-body');
+  tEl.textContent=ATLAS_MINI[pt]?.title||pt;document.getElementById('pt-sub').textContent=pt+(kind==='sedation'?' · седация':kind==='tonification'?' · тонизация':'');
+  bEl.innerHTML='<div class="pt-body-txt">Загрузка…</div>';
+  document.getElementById('ptMod').style.display='flex';
+  await ensureAtlas();
+  const d=(window.POINT_ATLAS&&POINT_ATLAS[pt])||null,m=ATLAS_MINI[pt];
+  if(d&&d.title)tEl.textContent=d.title;
+  const sec=(l,t)=>t?`<div class="pt-sec"><div class="pt-lbl">${l}</div><div class="pt-body-txt" style="white-space:pre-wrap">${e(t)}</div></div>`:'';
   let html='';
   if(d){
-    if(d.location)html+=`<div class="pt-sec"><div class="pt-lbl">Локализация</div><div class="pt-body-txt">${e(d.location)}</div></div>`;
-    if(d.functions)html+=`<div class="pt-sec"><div class="pt-lbl">Функции и показания</div><div class="pt-body-txt">${e(d.functions)}</div></div>`;
-    if(d.url)html+=`<div style="margin-top:14px"><a href="${d.url}" target="_blank" class="btn btn-au" style="text-decoration:none;display:inline-flex">Полная карточка на eledia.ru →</a></div>`;
-  }else{html='<div class="pt-body-txt">Карточка для этой точки не найдена.</div>'}
-  document.getElementById('pt-body').innerHTML=html;
-  document.getElementById('ptMod').style.display='flex';
+    const imgs=(d.images||[]).filter(i=>i&&i.src&&/^data:image\//.test(i.src)).map(i=>`<img src="${i.src}" alt="${e(i.alt||pt)}" loading="lazy">`).join('');
+    if(imgs)html+=`<div class="pt-imgs">${imgs}</div>`;
+    html+=sec('Локализация',d.location)+sec('Функции',d.functions)+sec('Показания',d.indications)+sec('Техника',d.technique);
+  }else if(m){html+=sec('Локализация',m.location)+sec('Функции и показания',m.functions)}
+  else html='<div class="pt-body-txt">Карточка для этой точки не найдена.</div>';
+  if(diagId)html+=ptActs(pt,diagId,kind);
+  bEl.innerHTML=html;
+}
+function ptActs(pt,diagId,kind){
+  if(!tpOk)return`<div class="pt-acts" style="font-size:12px;color:var(--amber)">Чтобы отмечать точки, выполните один раз shared/treatment-points.sql в Supabase → SQL Editor.</div>`;
+  const mk=ptMarks(diagId,pt);
+  const hist=mk.length?`<div style="width:100%;font-size:12px;color:var(--green)">✓ Пройдена: ${mk.map(x=>e(ptMarkTxt(x))).join(' · ')}</div>`:'';
+  const a=(m)=>`markPt('${e(pt)}','${e(diagId)}','${kind||''}','${m}')`;
+  return`<div class="pt-acts">${hist}<button class="btn btn-go" onclick="${a('needle')}">🪡 Поставил иглу</button><button class="btn btn-go" onclick="${a('warm')}">🔥 Прогрел</button>${mk.length?`<button class="btn btn-s" onclick="unmarkPt('${e(mk[mk.length-1].id)}','${e(pt)}','${e(diagId)}','${kind||''}')">↶ Снять последнюю отметку</button>`:''}</div>`;
+}
+async function markPt(pt,diagId,kind,method){
+  const dg=diags.find(d=>d.id===diagId);if(!dg)return;
+  const{data,error}=await sb.from('treatment_points').insert({patient_id:dg.patient_id,diagnostic_id:diagId,point_code:pt,kind:kind||null,method}).select().single();
+  if(error)return ntf('Не сохранилось: '+error.message,'err');
+  tpts.push(data);ntf(pt+': отмечено — '+MLBL[method]);
+  closeMod('ptMod');if(curDiag===diagId)openDiagRes(diagId);
+}
+async function unmarkPt(id,pt,diagId,kind){
+  const{error}=await sb.from('treatment_points').delete().eq('id',id);
+  if(error)return ntf('Ошибка: '+error.message,'err');
+  tpts=tpts.filter(x=>x.id!==id);openPtInfo(pt,diagId,kind);if(curDiag===diagId)openDiagRes(diagId);
+}
+async function resetMarks(diagId){
+  const ids=ptMarks(diagId).map(x=>x.id);if(!ids.length)return;
+  if(!confirm('Снять все отметки пройденных точек для этой диагностики? Начнётся новый круг.'))return;
+  const{error}=await sb.from('treatment_points').delete().in('id',ids);
+  if(error)return ntf('Ошибка: '+error.message,'err');
+  tpts=tpts.filter(x=>!ids.includes(x.id));openDiagRes(diagId);ntf('Отметки сняты');
 }
 
 document.addEventListener('click',function(ev){
   const btn=ev.target.closest('[data-pt]');
-  if(btn){openPtInfo(btn.dataset.pt);}
+  if(btn){openPtInfo(btn.dataset.pt,btn.dataset.diag||'',btn.dataset.kind||'');}
 });
 
 function setupRealtime(){
