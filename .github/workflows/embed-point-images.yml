@@ -1,0 +1,31 @@
+name: Embed point images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/embed-point-images.yml'
+      - 'scripts/embed_remote_images.py'
+
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and embed remaining remote images
+        run: python3 scripts/embed_remote_images.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add doctor/index.html shared/point-atlas.js
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Вшить оставшиеся картинки точек (LU9, GB38) в приложение"
+          git pull --rebase origin main
+          git push origin HEAD:main
