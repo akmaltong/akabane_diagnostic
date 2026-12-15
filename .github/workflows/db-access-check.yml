@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/db-access-check.yml', 'shared/security-*.sql']
+    paths: ['.github/workflows/db-access-check.yml', 'shared/security-*.sql', 'shared/library.sql']
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -24,4 +24,23 @@ jobs:
           portal=$(curl -s -X POST "$U/rpc/patient_portal" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"p_token":"wrong-token-0000000000000000"}')
           echo "patient_portal with a wrong key -> $portal"
           [ "$portal" = "null" ] || fail=1
+          exit $fail
+      - name: The book library is closed without login and in place for the app
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" shared/config.js | head -1)
+          S=https://ytalluctuccinghqaotw.supabase.co/storage/v1
+          F=molostov/ch5/book.json
+          fail=0
+          a=$(curl -s -o /dev/null -w "%{http_code}" "$S/object/library/$F" -H "apikey: $KEY")
+          p=$(curl -s -o /dev/null -w "%{http_code}" "$S/object/public/library/$F")
+          echo "book without login -> HTTP $a, public link -> HTTP $p"
+          [ "$a" -ge 400 ] && [ "$p" -ge 400 ] || fail=1
+          SH="apikey: $SUPABASE_SERVICE_KEY"
+          case "$SUPABASE_SERVICE_KEY" in eyJ*) AH="Authorization: Bearer $SUPABASE_SERVICE_KEY";; *) AH="X-None: 1";; esac
+          pub=$(curl -s "$S/bucket/library" -H "$SH" -H "$AH" | python3 -c "import sys,json;print(json.load(sys.stdin).get('public'))")
+          size=$(curl -s -o /dev/null -w "%{size_download}" "$S/object/library/$F" -H "$SH" -H "$AH")
+          echo "bucket public: $pub, book.json bytes: $size"
+          [ "$pub" = "False" ] && [ "$size" -gt 100000 ] || fail=1
           exit $fail
