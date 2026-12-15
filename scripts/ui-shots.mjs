@@ -69,5 +69,8 @@ await shoot('09-doctor-history', '/doctor/index.html', { after: p => p.evaluate(
 await shoot('10-doctor-settings', '/doctor/index.html', { after: p => p.evaluate(() => showPage('settings')) });
 await shoot('11-patient', '/patient/index.html?t=tok0');
 await shoot('12-patient-bad', '/patient/index.html');
-await shoot('13-posture', '/posture/index.html');
+await shoot('13-posture', '/posture/index.html', { after: async p => {
+  await p.waitForFunction(() => getComputedStyle(document.getElementById('loading')).display === 'none' || /❌/.test(document.getElementById('loading-text').textContent), null, { timeout: 60000 }).catch(() => {});
+  console.log('posture model:', await p.evaluate(() => getComputedStyle(document.getElementById('loading')).display === 'none' ? 'loaded' : document.getElementById('loading-text').textContent));
+} });
 await browser.close();
