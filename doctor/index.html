@@ -365,17 +365,31 @@ async function loadCloudHistory(patientId) {
 }
 function openCRM(){ window.location.href = '../crm/index.html'; }
 async function openPatientCabinet(){
-  let pid = window.currentAkabanePatient && window.currentAkabanePatient.id;
-  if (!pid) { const h = loadHistory(); const s = h && h[0]; pid = s && s.patientId; }
-  if (!pid) { alert('Сначала выберите пациента в CRM или проведите диагностику пациента'); return; }
-  // Кабинет открывается по личной ссылке с ключом пациента
+  const cur = window.currentAkabanePatient || {};
+  const h = loadHistory(); const last = h && h[0];
+  let pid = cur.id || (last && last.patientId);
+  const name = cur.name && cur.name !== 'Без имени' ? cur.name : (last && last.patient);
+  if (!pid && !name) { alert('Сначала выберите пациента в CRM или проведите диагностику пациента'); return; }
+  if (!akabaneSupabase) { alert('Нет связи с облаком, кабинет пациента открыть нельзя'); return; }
   try {
-    if (akabaneSupabase) {
-      const r = await akabaneSupabase.from('patients').select('access_token').eq('id', pid).maybeSingle();
-      if (r.data && r.data.access_token) { window.location.href = '../patient/index.html?t=' + encodeURIComponent(r.data.access_token); return; }
+    // Кабинет открывается только по личной ссылке; ключ пациента видит лишь вошедший специалист
+    let s = (await akabaneSupabase.auth.getSession()).data.session;
+    if (!s && window.akabaneAuth) {
+      s = await akabaneAuth(akabaneSupabase, { allowSkip: true, why: 'Войдите, чтобы открыть кабинет пациента.' });
+      if (s) sessionStorage.removeItem('akabane_no_cloud');
     }
-  } catch (e) { console.warn(e); }
-  window.location.href = '../patient/index.html?id=' + encodeURIComponent(pid);
+    if (!s) { toast('Без входа кабинет пациента не открыть'); return; }
+    if ((!pid || String(pid).startsWith('p_')) && name) {
+      const cp = await ensureCloudPatient(name);   // пациент только на телефоне — заводим в облаке
+      if (cp && cp.id) pid = cp.id;
+    }
+    const r = await akabaneSupabase.from('patients').select('access_token').eq('id', pid).maybeSingle();
+    if (r.data && r.data.access_token) { window.location.href = '../patient/index.html?t=' + encodeURIComponent(r.data.access_token); return; }
+    toast('Этого пациента нет в облаке. Нажмите «Синхронизировать в облако» и попробуйте снова');
+  } catch (e) {
+    console.warn(e);
+    toast('Не получилось открыть кабинет: ' + (e.message || e));
+  }
 }
 </script>
 
