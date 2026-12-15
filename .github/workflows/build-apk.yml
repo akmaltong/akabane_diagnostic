@@ -75,10 +75,10 @@ jobs:
           # Download Supabase JS once for offline use
           curl -sL "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" \
             -o cap-web/supabase.min.js
-          # html2pdf for the patient PDF report, bundled so it works offline
-          curl -sfL "https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" \
-            -o cap-web/html2pdf.bundle.min.js
-          sed -i 's|https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js|../html2pdf.bundle.min.js|g' \
+          # html2canvas + jsPDF for the patient PDF report, bundled so it works offline
+          curl -sfL "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" -o cap-web/html2canvas.min.js
+          curl -sfL "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" -o cap-web/jspdf.umd.min.js
+          sed -i 's|https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js|../html2canvas.min.js|g; s|https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js|../jspdf.umd.min.js|g' \
             cap-web/doctor/index.html
 
           # Fix navigation links: Capacitor WebView doesn't resolve dir/ → dir/index.html

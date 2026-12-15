@@ -1,0 +1,33 @@
+name: Check PDF report
+
+on:
+  push:
+    branches: [main]
+    paths: ['doctor/**', 'shared/**', 'scripts/pdf-check.mjs', 'scripts/pdf_pages_check.py', '.github/workflows/pdf-check.yml']
+  workflow_dispatch:
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+          npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+          pip install pillow
+      - name: Build the report PDF in a phone-sized browser
+        run: |
+          python3 -m http.server 8080 >/dev/null 2>&1 &
+          sleep 2
+          node scripts/pdf-check.mjs http://127.0.0.1:8080 report.pdf
+          pdfinfo report.pdf
+      - name: Check no page is blank
+        run: |
+          mkdir -p pages && pdftoppm -r 40 -png report.pdf pages/p
+          python3 scripts/pdf_pages_check.py pages/p
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: report-pdf, path: "report.pdf\npages/" }

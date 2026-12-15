@@ -2008,7 +2008,7 @@ function printPatientReport() {
   w.document.open(); w.document.write(html); w.document.close();
 }
 
-// ── PDF-файл отчёта: в приложении — родной PDF Android, в браузере — html2pdf ──
+// ── PDF-файл отчёта: страницы рисуются html2canvas и собираются в jsPDF ──
 function reportPdfName(session) {
   const raw = String(session.date || session.created_at || '');
   const m = raw.match(/(\d{2})\.(\d{2})\.(\d{4})/);
@@ -2072,30 +2072,42 @@ function showPdfReadyNative(b64, name) {
   document.getElementById('pdf-share').onclick = () => AkabaneNative.savePdf(b64, name, 'share');
   document.getElementById('pdf-save').onclick = () => AkabaneNative.savePdf(b64, name, 'save');
 }
-const HTML2PDF_SRC = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';
+const H2C_SRC = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+const JSPDF_SRC = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+// Каждая страница отчёта рисуется отдельно: одна огромная картинка на весь отчёт
+// на телефоне превышает лимит размера и выходит пустой
 async function buildReportPdf(session, name, out) {
-  // html2pdf копирует сам элемент вместе с его стилем, поэтому «спрятать за экран» можно только обёртку,
-  // иначе копия тоже уезжает за экран и страницы PDF получаются пустыми
+  await loadScriptOnce(H2C_SRC);
+  await loadScriptOnce(JSPDF_SRC);
+  const cover = document.createElement('div');
+  cover.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b0b12;color:#eeeef6;display:flex;align-items:center;justify-content:center;font:600 16px system-ui,sans-serif';
+  cover.textContent = 'Готовлю PDF…';
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;overflow:hidden';
-  const holder = document.createElement('div');
-  holder.style.cssText = 'width:794px;background:#0b0b12';
-  wrap.appendChild(holder);
+  wrap.style.cssText = 'position:absolute;left:0;top:0;width:794px;z-index:-1;background:#0b0b12';
+  const sy = window.scrollY;
   try {
-    await loadScriptOnce(HTML2PDF_SRC);
-    holder.innerHTML = reportStyle().replace(/@media\(max-width:800px\)/, '@media(max-width:1px)') + generatePatientReportBody(session, false)
-      + '<style>.report-page{margin:0!important;border:0!important;box-shadow:none!important;min-height:1120px!important}</style>';
+    wrap.innerHTML = reportStyle().replace(/@media\(max-width:800px\)/, '@media(max-width:1px)') + generatePatientReportBody(session, false)
+      + '<style>.report-page{margin:0!important;border:0!important;box-shadow:none!important;width:794px!important;min-height:1123px!important}</style>';
+    document.body.appendChild(cover);
     document.body.appendChild(wrap);
-    await inlineReportImages(holder);
-    await Promise.all([...holder.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
-    return await html2pdf().set({
-      margin: 0, filename: name,
-      image: { type: 'jpeg', quality: 0.85 },
-      html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#0b0b12', windowWidth: 794, scrollX: 0, scrollY: 0 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'] }
-    }).from(holder).outputPdf(out);
-  } finally { wrap.remove(); }
+    window.scrollTo(0, 0);
+    await inlineReportImages(wrap);
+    await Promise.all([...wrap.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    const pages = [...wrap.querySelectorAll('.report-page')];
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    const PW = 210, PH = 297;
+    for (let i = 0; i < pages.length; i++) {
+      cover.textContent = `Готовлю PDF… страница ${i + 1} из ${pages.length}`;
+      const canvas = await html2canvas(pages[i], { scale: 1.5, useCORS: true, backgroundColor: '#0b0b12', windowWidth: 794, scrollX: 0, scrollY: 0, logging: false });
+      let w = PW, h = canvas.height * PW / canvas.width;
+      if (h > PH) { w = w * PH / h; h = PH; }
+      if (i > 0) pdf.addPage();
+      pdf.setFillColor(11, 11, 18); pdf.rect(0, 0, PW, PH, 'F');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', (PW - w) / 2, 0, w, h);
+      canvas.width = canvas.height = 0;
+    }
+    return out === 'blob' ? pdf.output('blob') : pdf.output('datauristring');
+  } finally { wrap.remove(); cover.remove(); window.scrollTo(0, sy); }
 }
 function withTimeout(p, ms) {
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
@@ -2110,13 +2122,13 @@ async function exportPatientPdf(session) {
   try {
     if (nat && typeof nat.savePdf === 'function') {
       // В приложении: PDF собирается здесь, телефон сохраняет его в «Загрузки» и открывает «Поделиться»
-      const uri = await withTimeout(buildReportPdf(session, name, 'datauristring'), 60000);
+      const uri = await withTimeout(buildReportPdf(session, name, 'datauristring'), 120000);
       const b64 = String(uri).slice(String(uri).indexOf(',') + 1);
       showPdfReadyNative(b64, name);
       _pdfBusy = false;
       return;
     }
-    const blob = await withTimeout(buildReportPdf(session, name, 'blob'), 60000);
+    const blob = await withTimeout(buildReportPdf(session, name, 'blob'), 120000);
     showPdfReady(blob, name);
     _pdfBusy = false;
   } catch (e) {
