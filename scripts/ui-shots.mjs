@@ -29,7 +29,7 @@ const session = { access_token: 'x', refresh_token: 'y', token_type: 'bearer', e
 
 // Made-up stand-in for the closed book (the real text never goes into this repo).
 const fakeBook = { id: 'demo', version: 1, book: 'Пример книги', chapter: 'Глава 5. Пример главы', intro: [], sections: [
-  { n: 60, title: 'Вводный параграф', blocks: [{ t: 'step', n: '1', x: 'Первый пункт. Обычный текст для проверки вида.', id: 's1' }, { t: 'p', x: 'Абзац текста для проверки, как читается на телефоне.' }] },
+  { n: 60, title: 'Вводный параграф', blocks: [{ t: 'step', n: '1', x: 'Первый пункт. Обычный текст для проверки вида.', id: 's1' }, { t: 'p', x: 'Абзац текста для проверки, как читается на телефоне.' }, { t: 'tbl', rows: [['Меридиан', 'Точка\nвхода', 'Тонизирующая\nточка', 'Седатирующая\nточка', 'Пособник'], ['Пример 1', 'Р.1', 'Р.9', 'Р.5', 'Р.9'], ['Пример 2', 'GI.1', 'GI.11', 'GI.2', 'GI.4']] }] },
   { n: 70, title: 'Мануальная терапия при примере поясничного отдела', blocks: [
     { t: 'p', x: 'Работа проводится в строго определённой последовательности.' },
     { t: 'step', n: '1', x: 'Расслабление мышц. Пример описания этапа.', id: 's1' },
@@ -109,6 +109,7 @@ await shoot('16-lib-shelf', '/library/index.html');
 await shoot('16-lib-toc', '/library/index.html?book=molostov-ch5');
 await shoot('17-lib-points', '/library/index.html?book=molostov-ch5&pid=p0#71', { after: click('[data-id="s1-i2"] .chk') });
 await shoot('17-lib-section', '/library/index.html?book=molostov-ch5&pid=p0', { after: async p => { await p.evaluate(() => openSec(70)); await p.waitForTimeout(800); await p.click('[data-id="s1-i1"] .chk'); } });
+await shoot('21-lib-table', '/library/index.html?book=molostov-ch5#60');
 await shoot('20-pts-home', '/library/index.html?book=points');
 await shoot('20-pts-search', '/library/index.html?book=points', { after: async p => { await p.fill('#q', 'р5'); await p.waitForTimeout(600); } });
 await shoot('20-pts-card', '/library/index.html?book=points#p-P5', { height: 1400 });

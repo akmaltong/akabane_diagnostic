@@ -66,6 +66,12 @@ mark{background:var(--k-gold-d);color:var(--k-gold);border-radius:3px}
 .act{display:inline-block;font-size:13px;font-weight:800;border-radius:20px;padding:2px 9px;margin-right:2px}
 .act.sed{color:#9fc7ff;background:rgba(80,140,255,.16)}
 .act.ton{color:#ffc58a;background:rgba(255,150,60,.16)}
+.tw{overflow-x:auto;margin:12px 0 16px;-webkit-overflow-scrolling:touch}
+.tw table{border-collapse:collapse;font-size:14px;line-height:1.35}
+.tw td{border:1px solid var(--k-border);padding:6px 8px;vertical-align:top;color:#dcdcea;white-space:pre-line;min-width:48px}
+.tw tr:first-child td{background:var(--k-surface2);font-weight:700;color:var(--k-text)}
+.sec.sm{padding:9px 12px;margin-bottom:6px}
+.sec.sm .n{font-size:16px}
 .sec .n.ptn{font-size:16px;min-width:58px}
 .ptl{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 </style>
@@ -91,7 +97,8 @@ const BUCKET='library', CACHE='akabane-library-v2', CKEY='https://library.local/
 const BOOKS=[
   {id:'molostov-ch5',base:'molostov/ch5/',author:'В. Д. Молостов',title:'Иглотерапия и мануальная терапия',sub:'Глава 5. Мануальная терапия при остеохондрозах, § 60–74',label:'Мануальная терапия, Молостов',search:'Поиск по главе'},
   {id:'molostov-acupressure',base:'molostov/acupressure/',author:'В. Д. Молостов',title:'Акупрессура. Лечение 250 болезней',sub:'Топография точек, энергетическая диагностика, лечение по меридианам при избытке и недостатке энергии',label:'Акупрессура, Молостов',search:'Поиск по книге'},
-  {id:'molostov-sciatica',base:'molostov/sciatica/',author:'В. Д. Молостов',title:'Лечение радикулита массажем',sub:'Остеохондроз и радикулит: причины, диагностика, массаж по отделам позвоночника, висцеральный массаж',label:'Массаж при радикулите, Молостов',search:'Поиск по книге',treat:/принципы лечения|Висцеральный|и лечение массажем/i}
+  {id:'molostov-sciatica',base:'molostov/sciatica/',author:'В. Д. Молостов',title:'Лечение радикулита массажем',sub:'Остеохондроз и радикулит: причины, диагностика, массаж по отделам позвоночника, висцеральный массаж',label:'Массаж при радикулите, Молостов',search:'Поиск по книге',treat:/принципы лечения|Висцеральный|и лечение массажем/i},
+  {id:'molostov-laws',base:'molostov/laws/',author:'В. Д. Молостов',title:'Законы энергетического лечения',sub:'Из книги «Акупунктура. Мануальная терапия. Массаж», § 20–35: циклы энергии, специфические точки, правила «мать-сын», «муж-жена», «полдень-полночь», диагностика с таблицами',label:'Законы лечения, Молостов',search:'Поиск по главе',treat:/(?!)/}
 ];
 const qs=new URLSearchParams(location.search);
 let book=null, B=null, view='shelf', cur=null, query='', patients=[], online=false;
@@ -196,7 +203,8 @@ function renderShelf(){
   BOOKS.map(b=>`<button class="sec shelf" onclick="openBook('${b.id}')"><span class="n">📖</span><span class="t"><span class="book">${e(b.author)}</span><br>${e(b.title)}<span class="hit">${e(b.sub)}</span>${localStorage.getItem(savedKey(b.id))?'<span class="tag">На телефоне</span>':''}</span></button>`).join('');
 }
 function openBook(id){query='';ptQuery='';history.pushState({book:id},'',urlFor(id));route();window.scrollTo(0,0)}
-function secText(s){return s.blocks.map(b=>b.x||'').join(' ')}
+function bText(b){return b.x||(b.rows?b.rows.map(r=>r.join(' ')).join(' '):'')}
+function secText(s){return s.blocks.map(bText).join(' ')}
 function renderToc(){
   view='toc';cur=null;$('title').textContent=B.title.split('.')[0];fsBtns(false);updateBar();
   const saved=localStorage.getItem(savedKey(book.id))==String(book.version);
@@ -234,6 +242,7 @@ function renderSec(n,keepScroll){
     else if(b.t==='item')h+=itemHtml(b,m,treat);
     else if(b.t==='img'){
       h+=`<figure><span class="ph" onclick="zoomImg(this)"><span class="wait" data-f="${e(b.f)}" style="width:${Math.min(b.w||220,700)}px;height:${Math.round(Math.min(b.w||220,700)*(b.h||150)/(b.w||220))}px">Рисунок…</span></span></figure>`}
+    else if(b.t==='tbl'){h+=`<div class="tw"><table>${b.rows.map(r=>'<tr>'+r.map(c=>`<td>${e(c)}</td>`).join('')+'</tr>').join('')}</table></div>`}
     else if(b.t==='cap'){h+=`<figcaption style="text-align:center;margin:-6px 0 14px">${e(b.x)}</figcaption>`}
     else h+=`<p>${e(b.x)}</p>`;
   }
@@ -313,7 +322,8 @@ function buildIndex(acu,others){
       if(bk.id===ACU&&/^Топография/i.test(s.title))continue;
       for(const b of s.blocks){
         if(b.t==='item'&&b.pt)use(nk(b.n),bk,s,actOf(b.x));
-        if(b.x&&b.t!=='img'){const t=latText(b.x);let m;CODE_RE.lastIndex=0;while((m=CODE_RE.exec(t)))use(m[1]+m[2],bk,s,'')}
+        const bx=b.x||(b.rows?b.rows.map(r=>r.join(' ')).join(' '):'');
+        if(bx&&b.t!=='img'){const t=latText(bx);let m;CODE_RE.lastIndex=0;while((m=CODE_RE.exec(t)))use(m[1]+m[2],bk,s,'')}
       }
     }
   }
@@ -389,7 +399,7 @@ function renderPt(k){
   const p=PTS.byKey[k];view='pt';cur=null;$('title').textContent=p.code;fsBtns(true);updateBar();
   const us=PTS.uses[k]||[];
   const tr=us.filter(u=>u.book===ACU&&u.n>=24),oth=us.filter(u=>!(u.book===ACU&&u.n>=24));
-  const ul=u=>`<button class="sec" onclick="openBookSec('${u.book}',${u.n})"><span class="n">§ ${u.n}</span><span class="t">${e(u.title)}${u.acts.length?'<br>'+u.acts.map(a=>`<span class="act ${a[0]==='с'?'sed':'ton'}">${a}</span>`).join(' '):''}${u.book!==ACU?`<span class="hit">${e((BOOKS.find(b=>b.id===u.book)||{}).label||'')}</span>`:''}</span></button>`;
+  const ul=u=>`<button class="sec sm" onclick="openBookSec('${u.book}',${u.n})"><span class="n">§ ${u.n}</span><span class="t">${e(u.title)}${u.acts.length?'<br>'+u.acts.map(a=>`<span class="act ${a[0]==='с'?'sed':'ton'}">${a}</span>`).join(' '):''}${u.book!==ACU?`<span class="hit">${e((BOOKS.find(b=>b.id===u.book)||{}).label||'')}</span>`:''}</span></button>`;
   let h=`<div class="book">${e(GRP[p.grp]||'')}</div><div class="st-h"><span style="color:var(--k-gold)">${e(p.code)}</span> ${e(p.name||'')}</div>${p.tr?`<div class="muted" style="margin:-8px 0 12px">«${e(p.tr)}»</div>`:''}<div class="txt">`;
   if(p.img)h+=`<figure><span class="ph" onclick="zoomImg(this)"><span class="wait" data-f="${e(p.img.f)}" style="width:${Math.min(p.img.w||220,700)}px;height:${Math.round(Math.min(p.img.w||220,700)*(p.img.h||150)/(p.img.w||220))}px">Рисунок…</span></span></figure>${p.img.cap?`<figcaption style="text-align:center;margin:-6px 0 14px">${e(p.img.cap)}</figcaption>`:''}`;
   h+=`<p>${e(p.x)}</p></div>`;
