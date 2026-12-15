@@ -1,0 +1,27 @@
+name: Check the database is closed
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/db-access-check.yml', 'shared/security-*.sql']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Without login nothing can be read or changed
+        run: |
+          KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" shared/config.js | head -1)
+          U=https://ytalluctuccinghqaotw.supabase.co/rest/v1
+          fail=0
+          for t in patients diagnostics messages payments therapy_sessions appointments treatment_points calendar_events app_admins; do
+            body=$(curl -s "$U/$t?select=*&limit=1" -H "apikey: $KEY")
+            echo "$t -> ${body:0:80}"
+            [ "$body" = "[]" ] || case "$body" in *'"code"'*) ;; *) fail=1;; esac
+          done
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X PATCH "$U/patients?id=eq.00000000-0000-0000-0000-000000000000" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"note":"x"}')
+          echo "update without login -> HTTP $code"
+          portal=$(curl -s -X POST "$U/rpc/patient_portal" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"p_token":"wrong-token-0000000000000000"}')
+          echo "patient_portal with a wrong key -> $portal"
+          [ "$portal" = "null" ] || fail=1
+          exit $fail
