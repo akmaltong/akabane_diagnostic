@@ -104,5 +104,5 @@ await shoot('16-lib-toc', '/library/index.html?book=molostov-ch5');
 await shoot('17-lib-points', '/library/index.html?book=molostov-ch5&pid=p0#71', { after: click('[data-id="s1-i2"] .chk') });
 await shoot('17-lib-section', '/library/index.html?book=molostov-ch5&pid=p0', { after: async p => { await p.evaluate(() => openSec(70)); await p.waitForTimeout(800); await p.click('[data-id="s1-i1"] .chk'); } });
 await shoot('18-lib-login', '/library/index.html', { signedIn: false });
-await shoot('19-doctor-results', '/doctor/index.html?patient_id=p0', { height: 1600, after: async p => { await p.evaluate(() => showResults()); await p.waitForTimeout(800); await p.evaluate(() => document.querySelector('.bk-card') && document.querySelector('.bk-card').scrollIntoView()); } });
+await shoot('19-doctor-results', '/doctor/index.html?patient_id=p0', { height: 1700, after: async p => { await p.evaluate(() => { renderResultsContent({ patient: 'Дилноза Каримова', date: '15.12.2026', results: [], analysis: { excess: ['Лёгкие (Левая)', 'Лёгкие (Правая)'], deficiency: ['Почки (Правая)'], severe: ['Печень (Левая)'] } }, document.getElementById('results-content')); openModal('results-modal'); }); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.bk-card').scrollIntoView()); } });
 await browser.close();
