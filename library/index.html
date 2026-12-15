@@ -88,7 +88,8 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const BUCKET='library', CACHE='akabane-library-v2', CKEY='https://library.local/';
 const BOOKS=[
   {id:'molostov-ch5',base:'molostov/ch5/',author:'В. Д. Молостов',title:'Иглотерапия и мануальная терапия',sub:'Глава 5. Мануальная терапия при остеохондрозах, § 60–74',label:'Мануальная терапия, Молостов',search:'Поиск по главе'},
-  {id:'molostov-acupressure',base:'molostov/acupressure/',author:'В. Д. Молостов',title:'Акупрессура. Лечение 250 болезней',sub:'Топография точек, энергетическая диагностика, лечение по меридианам при избытке и недостатке энергии',label:'Акупрессура, Молостов',search:'Поиск по книге'}
+  {id:'molostov-acupressure',base:'molostov/acupressure/',author:'В. Д. Молостов',title:'Акупрессура. Лечение 250 болезней',sub:'Топография точек, энергетическая диагностика, лечение по меридианам при избытке и недостатке энергии',label:'Акупрессура, Молостов',search:'Поиск по книге'},
+  {id:'molostov-sciatica',base:'molostov/sciatica/',author:'В. Д. Молостов',title:'Лечение радикулита массажем',sub:'Остеохондроз и радикулит: причины, диагностика, массаж по отделам позвоночника, висцеральный массаж',label:'Массаж при радикулите, Молостов',search:'Поиск по книге',treat:/принципы лечения|Висцеральный|и лечение массажем/i}
 ];
 const qs=new URLSearchParams(location.search);
 let book=null, B=null, view='shelf', cur=null, query='', patients=[], online=false;
@@ -139,7 +140,7 @@ async function prefetchImages(bk){
 }
 
 /* ---------- отметки приёмов ---------- */
-function isTreat(s){return /^Мануальная терапия|грыж|^Лечение/i.test(s.title)}
+function isTreat(s){return ((B&&B.treat)||/^Мануальная терапия|грыж|^Лечение/i).test(s.title)}
 function marksKey(n){return 'lib_marks_'+book.id+'_'+n}
 function marks(n){try{return JSON.parse(localStorage.getItem(marksKey(n))||'{}')}catch(_){return{}}}
 function setMarks(n,m){localStorage.setItem(marksKey(n),JSON.stringify(m))}
