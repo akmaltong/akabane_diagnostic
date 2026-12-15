@@ -5,7 +5,8 @@ import fs from 'node:fs';
 const base = process.argv[2] || 'http://127.0.0.1:8080';
 const out = process.argv[3] || 'report.pdf';
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+// a short viewport, like the app's WebView, so clipping below the screen shows up in the check
+const ctx = await browser.newContext({ ...devices['Pixel 7'], viewport: { width: 412, height: 640 } });
 const page = await ctx.newPage();
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
 page.on('pageerror', e => console.log('[pageerror]', e.message));

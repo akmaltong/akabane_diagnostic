@@ -2098,7 +2098,21 @@ async function buildReportPdf(session, name, out) {
     const PW = 210, PH = 297;
     for (let i = 0; i < pages.length; i++) {
       cover.textContent = `Готовлю PDF… страница ${i + 1} из ${pages.length}`;
-      const canvas = await html2canvas(pages[i], { scale: 1.5, useCORS: true, backgroundColor: '#0b0b12', windowWidth: 794, scrollX: 0, scrollY: 0, logging: false });
+      // на экране только текущая страница, в самом верху: у приложения html/body высотой в экран с overflow:hidden,
+      // поэтому всё, что ниже экрана, раньше обрезалось и в PDF выходило белым
+      pages.forEach((p, j) => { p.style.display = j === i ? '' : 'none'; });
+      const pg = pages[i], ph = Math.ceil(pg.getBoundingClientRect().height);
+      const canvas = await html2canvas(pg, {
+        scale: 1.5, useCORS: true, backgroundColor: '#0b0b12', logging: false,
+        windowWidth: 794, windowHeight: ph, width: 794, height: ph, x: 0, y: 0, scrollX: 0, scrollY: 0,
+        onclone: doc => {
+          for (const el of [doc.documentElement, doc.body]) {
+            el.style.setProperty('height', 'auto', 'important');
+            el.style.setProperty('overflow', 'visible', 'important');
+            el.style.setProperty('background', '#0b0b12', 'important');
+          }
+        }
+      });
       let w = PW, h = canvas.height * PW / canvas.width;
       if (h > PH) { w = w * PH / h; h = PH; }
       if (i > 0) pdf.addPage();
