@@ -1550,6 +1550,7 @@ function bookTreatHTML(analysis) {
     h += `<button class="bk-card ${ex ? 'ex' : ''}" onclick="openBookSec(${it.n})">
       <div class="bk-h">${it.organ}: ${ex ? 'избыток энергии' : 'недостаток энергии'}</div>
       <div class="bk-s">${it.sides.length ? it.sides.join(', ') + ' · ' : ''}§ ${it.n}, порядок точек с отметками →</div>
+      <div class="bk-d" data-sym="${Object.keys(BOOK_ACU_SEC).indexOf(it.organ)}" data-kind="${it.kind}"></div>
       <div class="bk-d" data-bk="${it.n}"></div></button>`;
   }
   h += `<button class="bk-link" onclick="openBookSec(19)">Как читать результат: § 19 «Энергетическая диагностика» →</button><br>
@@ -1578,12 +1579,30 @@ async function loadBookAcu() {
   return bookAcuData = JSON.parse(await blob.text());
 }
 // Какие болезни книга связывает с этим дисбалансом: короткая строка под кнопкой
+function bookCut(t, max) {
+  t = String(t || '').trim();
+  if (t.length > max) t = t.slice(0, max).replace(/[,;\s][^,;]*$/, '') + '…';
+  return t;
+}
 async function fillBookTreat(container) {
   const els = [...container.querySelectorAll('.bk-d[data-bk]')];
   if (!els.length) return;
   let book = null;
   try { book = await loadBookAcu(); } catch (_) {}
   if (!book) return;
+  // § 19: признаки избытка и недостатка по каждому меридиану (А. лёгкие … М. печень, тот же порядок, что в BOOK_ACU_SEC)
+  const diag = book.sections.find(x => x.n === 19);
+  if (diag) {
+    const heads = [];
+    diag.blocks.forEach((b, i) => { if (b.t === 'p' && /^[А-ЯЁ]\.\s*Меридиан/.test(b.x)) heads.push(i); });
+    for (const el of container.querySelectorAll('.bk-d[data-sym]')) {
+      const k = +el.dataset.sym; if (!(k >= 0) || heads.length < 12) continue;
+      const from = heads[k], to = heads[k + 1] || diag.blocks.length;
+      const want = el.dataset.kind === 'ex' ? /^Избыток энергии:/ : /^Недостаток энергии:/;
+      const b = diag.blocks.slice(from, to).find(x => x.t === 'p' && want.test(x.x));
+      if (b) el.textContent = 'Признаки (§ 19): ' + bookCut(b.x.replace(want, ''), 220);
+    }
+  }
   for (const el of els) {
     const sec = book.sections.find(x => x.n === +el.dataset.bk); if (!sec) continue;
     const p = sec.blocks.slice(0, 5).find(b => b.t === 'p' && /болезн/i.test(b.x) && /\(\d+\s*%\)/.test(b.x));
@@ -1591,8 +1610,7 @@ async function fillBookTreat(container) {
     const ci = p.x.indexOf(':');
     let t = (ci > 0 && ci < 160 ? p.x.slice(ci + 1) : p.x).trim();
     const em = t.match(/^(.*?(и др\.|и т\. ?д\.|и другие\.))/); if (em) t = em[1];
-    if (t.length > 200) t = t.slice(0, 200).replace(/[,\s][^,]*$/, '') + '…';
-    el.textContent = 'По книге: ' + t;
+    el.textContent = 'Болезни (§ ' + sec.n + '): ' + bookCut(t, 200);
   }
 }
 
