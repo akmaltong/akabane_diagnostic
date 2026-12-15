@@ -136,7 +136,10 @@ th{color:#aaa7d8;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 const SUPABASE_URL='https://ytalluctuccinghqaotw.supabase.co';
 const SUPABASE_KEY='sb_publishable_1rbvxxVRGzBVOYUKbMku4w_jEo8dQxd';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const id=new URLSearchParams(location.search).get('id');
+const qs=new URLSearchParams(location.search);
+const token=qs.get('t');
+const legacyId=qs.get('id');
+let id=null;
 
 function esc(s){
   return String(s??'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
@@ -384,43 +387,41 @@ async function sendMsg(){
   if(!text && !f){err('Введите сообщение или прикрепите файл');return;}
   try{
     const uploaded=await uploadFile(f);
-    const r=await sb.from('messages').insert({patient_id:id,author:'patient',message:text||'📎 Файл',...uploaded});
+    const r=await sb.rpc('patient_send_message',{p_token:token,p_message:text||'📎 Файл',p_file_url:uploaded.file_url||null,p_file_name:uploaded.file_name||null,p_file_type:uploaded.file_type||null});
     if(r.error) throw r.error;
+    if(!r.data) throw new Error('Не удалось отправить сообщение');
     document.getElementById('msg').value='';
     document.getElementById('file').value='';
     await load();
   }catch(e){err(e.message||e)}
 }
+function closed(text){
+  document.querySelector('.app').innerHTML='<div class="no-id"><h2>Личный кабинет</h2><p class="mut">'+esc(text)+'</p></div>';
+}
 async function load(){
   try{
-    if(!id){
-      document.querySelector('.app').innerHTML='<div class="no-id"><h2>Личный кабинет</h2><p class="mut">Страница открывается по персональной ссылке специалиста.</p></div>';
+    if(!token && legacyId){
+      // Старая ссылка: специалист, вошедший в CRM на этом устройстве, переходит на новую ссылку
+      const s=await sb.auth.getSession();
+      if(s.data&&s.data.session){
+        const p=await sb.from('patients').select('access_token').eq('id',legacyId).maybeSingle();
+        if(p.data&&p.data.access_token){location.replace('?t='+encodeURIComponent(p.data.access_token));return;}
+      }
+      closed('Эта ссылка устарела. Попросите у специалиста новую ссылку на личный кабинет.');
       return;
     }
-
-    const p=await sb.from('patients').select('*').eq('id',id).maybeSingle();
-    if(p.error) throw p.error;
-    if(!p.data){
-      document.getElementById('patientInfo').textContent='Пациент не найден или доступ закрыт.';
-      document.getElementById('diagnostics').textContent='Диагностик пока нет';
-      renderMsgs([]);
+    if(!token){
+      closed('Страница открывается по персональной ссылке специалиста.');
       return;
     }
-
-    document.getElementById('patientInfo').innerHTML='<b>'+esc(p.data.full_name)+'</b>'+(p.data.phone?'<br>'+esc(p.data.phone):'');
-
-    try{
-      const ap=await sb.from('appointments').select('start_at,status').eq('patient_id',id).order('start_at',{ascending:true});
-      if(!ap.error&&ap.data&&ap.data.length)renderVisits(ap.data);
-    }catch(_){}
-
-    const d=await sb.from('diagnostics').select('*').eq('patient_id',id).order('created_at',{ascending:false});
-    if(d.error) throw d.error;
-    renderDiagnostics(d.data||[]);
-
-    const m=await sb.from('messages').select('*').eq('patient_id',id).order('created_at',{ascending:true});
-    if(m.error) throw m.error;
-    renderMsgs(m.data||[]);
+    const r=await sb.rpc('patient_portal',{p_token:token});
+    if(r.error) throw r.error;
+    if(!r.data){closed('Ссылка недействительна. Попросите у специалиста новую ссылку на личный кабинет.');return;}
+    const P=r.data.patient;id=P.id;
+    document.getElementById('patientInfo').innerHTML='<b>'+esc(P.full_name)+'</b>'+(P.phone?'<br>'+esc(P.phone):'');
+    if((r.data.appointments||[]).length)renderVisits(r.data.appointments);
+    renderDiagnostics(r.data.diagnostics||[]);
+    renderMsgs(r.data.messages||[]);
   }catch(e){
     err(e.message||e);
     document.getElementById('diagnostics').textContent='Диагностик пока нет';
@@ -428,15 +429,8 @@ async function load(){
 }
 load();
 
-// Realtime — сообщения от врача и диагностики появляются мгновенно
-try{
-  if(id){
-    sb.channel('patient-rt-'+id)
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'patient_id=eq.'+id},()=>load())
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'diagnostics',filter:'patient_id=eq.'+id},()=>load())
-      .subscribe();
-  }
-}catch(e){console.warn('Realtime недоступен:',e)}
+// Новые сообщения и диагностики подтягиваются раз в 20 секунд, пока страница открыта
+setInterval(()=>{if(token&&!document.hidden&&!document.getElementById('msg')?.value&&!document.querySelector('#diagnostics .open'))load()},20000);
 
 // Fallback polling каждые 30с
 setInterval(load,30000);

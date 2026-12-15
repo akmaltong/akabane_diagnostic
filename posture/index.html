@@ -171,6 +171,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg1);color:var(--text1);
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../shared/auth-gate.js"></script>
 <script src="../shared/doctor-patient-loader.js"></script>
 <script>
 'use strict';
@@ -180,6 +181,7 @@ const SB_URL = 'https://ytalluctuccinghqaotw.supabase.co';
 const SB_KEY = 'sb_publishable_1rbvxxVRGzBVOYUKbMku4w_jEo8dQxd';
 let sb;
 try { sb = window.supabase?.createClient(SB_URL, SB_KEY); } catch(e){}
+if (sb && window.akabaneAuth && !sessionStorage.getItem('akabane_no_cloud')) akabaneAuth(sb, { allowSkip: true, why: 'Вход нужен, чтобы результат сохранялся в карточку пациента.' }).then(s => { if (!s) sessionStorage.setItem('akabane_no_cloud', '1'); });
 
 // ── Patient ───────────────────────────────────────────
 let patId = '', patName = '';

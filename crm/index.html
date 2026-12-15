@@ -6,6 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../shared/auth-gate.js"></script>
 <style>
 :root{
   --bg:#08091a;--bg2:#0c0d20;--surface:#0f1028;--surface2:#161630;
@@ -261,6 +262,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans
   </div>
   <div class="sb-space"></div>
   <div class="nav-btn" onclick="load()" title="Обновить">🔄</div>
+  <div class="nav-btn" onclick="if(confirm('Выйти из CRM на этом устройстве?'))akabaneSignOut(sb)" title="Выйти">🚪</div>
 </nav>
 
 <div class="layout">
@@ -391,7 +393,7 @@ function unrd(id){const l=lmsg(id);return l&&l.author==='patient'}
 function unrdCnt(){return pats.filter(p=>unrd(p.id)).length}
 function sp(s){s=s||'new';return`<span class="sp sp-${s}">${SL[s]||s}</span>`}
 function doctUrl(id){const p=gp(id);return`../doctor/index.html?patient_id=${encodeURIComponent(id)}&patient_name=${encodeURIComponent(p?.full_name||'')}`}
-function patUrl(id){return`../patient/index.html?id=${encodeURIComponent(id)}`}
+function patUrl(id){const p=pats.find(x=>x.id===id);return p&&p.access_token?`../patient/index.html?t=${encodeURIComponent(p.access_token)}`:`../patient/index.html?id=${encodeURIComponent(id)}`}
 
 function ntf(msg,type='ok'){
   document.querySelectorAll('.ntf').forEach(n=>n.remove());
@@ -684,7 +686,11 @@ async function addAppt(pid){const v=prompt('Дата и время (ГГГГ-М�
 let calGroups=[],calPending=0;
 async function loadCal(){
   const get=async u=>{try{const r=await fetch(u+'?'+Date.now());return r.ok?await r.json():[]}catch(_){return[]}};
-  const all=[...await get('../shared/calendar-events.json'),...await get('../shared/calendar-extra.json')];
+  let all=[];
+  const t1=new Date();t1.setHours(0,0,0,0);
+  const r=await sb.from('calendar_events').select('id,title,start_at,end_at').gte('start_at',t1.toISOString()).order('start_at');
+  if(!r.error&&r.data)all=r.data.map(x=>({id:x.id,title:x.title,start:x.start_at,end:x.end_at}));
+  else all=[...await get('../shared/calendar-events.json'),...await get('../shared/calendar-extra.json')];
   const t0=new Date();t0.setHours(0,0,0,0);const seen=new Set(),out=[];
   for(const x of all){const k=nk(x.title)+'|'+String(x.start).slice(0,16);if(seen.has(k)||new Date(x.start)<t0)continue;seen.add(k);out.push(x)}
   return out;
@@ -1067,7 +1073,7 @@ function setupRealtime(){
   }catch(er){console.warn(er)}
 }
 
-load();setupRealtime();setInterval(()=>load(true),30000);
+akabaneAuth(sb).then(()=>{load();setupRealtime();setInterval(()=>load(true),30000)});
 </script>
 </body>
 </html>

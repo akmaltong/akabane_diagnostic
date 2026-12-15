@@ -183,10 +183,15 @@
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../shared/auth-gate.js"></script>
 <script>
 const AKABANE_SUPABASE_URL = 'https://ytalluctuccinghqaotw.supabase.co';
 const AKABANE_SUPABASE_KEY = 'sb_publishable_1rbvxxVRGzBVOYUKbMku4w_jEo8dQxd';
 const akabaneSupabase = window.supabase ? window.supabase.createClient(AKABANE_SUPABASE_URL, AKABANE_SUPABASE_KEY) : null;
+if (akabaneSupabase && window.akabaneAuth && !sessionStorage.getItem('akabane_no_cloud')) {
+  akabaneAuth(akabaneSupabase, { allowSkip: true, why: 'Вход нужен, чтобы диагностики сохранялись в карточки пациентов. Пароль вводится один раз.' })
+    .then(s => { if (!s) sessionStorage.setItem('akabane_no_cloud', '1'); });
+}
 
 function localPatients() {
   try { return JSON.parse(localStorage.getItem('akabane_patients') || '[]'); } catch { return []; }
