@@ -253,7 +253,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans
 <body>
 
 <nav class="sidebar">
-  <a class="sb-logo" href="../" title="На главную">KM</a>
+  <a class="sb-logo" href="../index.html" title="На главную">KM</a>
   <div class="nav-btn active" data-nav="patients" onclick="setNav('patients')" title="Пациенты">👥</div>
   <div class="nav-btn" data-nav="analytics" onclick="setNav('analytics')" title="Аналитика">📊</div>
   <div class="nav-btn" data-nav="inbox" onclick="setNav('inbox')" title="Входящие" style="position:relative">
@@ -390,8 +390,8 @@ function lmsg(id){const a=pmsg(id);return a[a.length-1]||null}
 function unrd(id){const l=lmsg(id);return l&&l.author==='patient'}
 function unrdCnt(){return pats.filter(p=>unrd(p.id)).length}
 function sp(s){s=s||'new';return`<span class="sp sp-${s}">${SL[s]||s}</span>`}
-function doctUrl(id){const p=gp(id);return`../doctor/?patient_id=${encodeURIComponent(id)}&patient_name=${encodeURIComponent(p?.full_name||'')}`}
-function patUrl(id){return`../patient/?id=${encodeURIComponent(id)}`}
+function doctUrl(id){const p=gp(id);return`../doctor/index.html?patient_id=${encodeURIComponent(id)}&patient_name=${encodeURIComponent(p?.full_name||'')}`}
+function patUrl(id){return`../patient/index.html?id=${encodeURIComponent(id)}`}
 
 function ntf(msg,type='ok'){
   document.querySelectorAll('.ntf').forEach(n=>n.remove());
@@ -637,6 +637,13 @@ function renderInbox(){
 
 // NAVIGATION
 function setNav(n){nav=n;render()}
+// Жест «назад» в приложении: сначала закрываем окно, потом возвращаемся к списку пациентов
+window.akabaneBack=function(){
+  const open=[...document.querySelectorAll('.modal-ov')].filter(x=>getComputedStyle(x).display!=='none');
+  if(open.length){open[open.length-1].style.display='none';return true}
+  if(nav!=='patients'){setNav('patients');return true}
+  return false;
+};
 function setFilter(el){
   filtr=el.dataset.f;
   document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.f===filtr));
@@ -750,8 +757,8 @@ function openDiag(id){
   localStorage.setItem('akabane_active_patient_name',p.full_name||'');
   location.href=doctUrl(id);
 }
-function openCab(id){window.open(patUrl(id),'_blank')}
-function cpLink(id){navigator.clipboard?.writeText(location.origin+location.pathname.replace(/crm\/?$/,'')+patUrl(id).replace('../',''));ntf('Ссылка скопирована')}
+function openCab(id){if(window.AkabaneNative)location.href=patUrl(id);else window.open(patUrl(id),'_blank')}
+function cpLink(id){const base=location.hostname==='localhost'?'https://akmaltong.github.io/akabane_diagnostic/':location.origin+location.pathname.replace(/crm\/(index\.html)?$/,'');navigator.clipboard?.writeText(base+patUrl(id).replace('../',''));ntf('Ссылка скопирована')}
 function dlCard(id){
   const p=gp(id),s=pses(id),py=ppay(id);
   const html=`<html><head><meta charset="utf-8"><style>body{font-family:Arial;padding:30px}.b{border:1px solid #ddd;padding:12px;margin:8px 0;border-radius:8px}</style></head><body><h1>${e(p.full_name)}</h1><p>${e(p.phone||'')}</p><div class="b"><b>Статус:</b> ${SL[p.status||'new']}<br><b>Визит:</b> ${fdt(p.next_visit)}<br><b>Заметки:</b> ${e(p.note||'')}</div><h2>Оплаты</h2>${py.map(x=>`<div class="b">${x.amount} сом · ${fdt(x.payment_date||x.created_at)}<br>${e(x.comment||'')}</div>`).join('')||'Нет'}<h2>Сеансы</h2>${s.map(x=>`<div class="b">Сеанс ${x.session_number} · ${fdt(x.session_date)}<br>${e(x.note||'')}</div>`).join('')||'Нет'}<script>window.print()<\/script></body></html>`;
@@ -1014,7 +1021,7 @@ async function openPtInfo(pt,diagId,kind){
   const sec=(l,t)=>t?`<div class="pt-sec"><div class="pt-lbl">${l}</div><div class="pt-body-txt" style="white-space:pre-wrap">${e(t)}</div></div>`:'';
   let html='';
   if(d){
-    const imgs=(d.images||[]).filter(i=>i&&i.src&&/^data:image\//.test(i.src)).map(i=>`<img src="${i.src}" alt="${e(i.alt||pt)}" loading="lazy">`).join('');
+    const imgs=(d.images||[]).filter(i=>i&&i.src&&/^(data:image\/|https:\/\/)/.test(i.src)).map(i=>`<img src="${i.src}" alt="${e(i.alt||pt)}" loading="lazy">`).join('');
     if(imgs)html+=`<div class="pt-imgs">${imgs}</div>`;
     html+=sec('Локализация',d.location)+sec('Функции',d.functions)+sec('Показания',d.indications)+sec('Техника',d.technique);
   }else if(m){html+=sec('Локализация',m.location)+sec('Функции и показания',m.functions)}

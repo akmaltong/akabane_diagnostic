@@ -2,6 +2,7 @@ package com.akmal.akabane;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.speech.RecognizerIntent;
@@ -10,7 +11,9 @@ import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
@@ -33,6 +36,7 @@ public class MainActivity extends BridgeActivity {
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private ActivityResultLauncher<Intent> dictationLauncher;
+    private long lastBackAt = 0;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -53,6 +57,49 @@ public class MainActivity extends BridgeActivity {
         });
         WebView wv = getBridge() != null ? getBridge().getWebView() : null;
         if (wv != null) wv.addJavascriptInterface(new NativeApi(), "AkabaneNative");
+        // Жест/кнопка «назад»: не закрываем приложение, а возвращаемся по шагам
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() { handleBack(); }
+        });
+    }
+
+    /**
+     * 1) страница сама закрывает окно/экран (window.akabaneBack);
+     * 2) шаг назад по истории WebView;
+     * 3) если мы не на главной — открываем главное меню;
+     * 4) на главной — двойное «назад» сворачивает приложение (не убивает его).
+     */
+    private void handleBack() {
+        final WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+        if (wv == null) { moveTaskToBack(true); return; }
+        wv.evaluateJavascript(
+            "(function(){try{return !!(window.akabaneBack&&window.akabaneBack());}catch(e){return false;}})()",
+            result -> {
+                if ("true".equals(result)) return;
+                if (wv.canGoBack()) { wv.goBack(); return; }
+                String url = wv.getUrl();
+                Uri uri = url == null ? null : Uri.parse(url);
+                String path = uri == null || uri.getPath() == null ? "/" : uri.getPath();
+                if (uri != null && !path.equals("/") && !path.equals("/index.html")) {
+                    wv.loadUrl(uri.getScheme() + "://" + uri.getAuthority() + "/index.html");
+                    return;
+                }
+                long now = SystemClock.uptimeMillis();
+                if (now - lastBackAt < 2000) {
+                    moveTaskToBack(true);
+                } else {
+                    lastBackAt = now;
+                    Toast.makeText(MainActivity.this, "Ещё раз «назад» — свернуть приложение", Toast.LENGTH_SHORT).show();
+                }
+            });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+        if (wv != null) { wv.onResume(); wv.resumeTimers(); }
     }
 
     @Override

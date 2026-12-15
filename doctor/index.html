@@ -351,15 +351,15 @@ async function loadCloudHistory(patientId) {
     }
   } catch(e) { console.warn('Cloud history load failed:', e); }
 }
-function openCRM(){ window.location.href = '../crm/'; }
+function openCRM(){ window.location.href = '../crm/index.html'; }
 function openPatientCabinet(){
   if (window.currentAkabanePatient && window.currentAkabanePatient.id) {
-    window.location.href = '../patient/?id=' + encodeURIComponent(window.currentAkabanePatient.id);
+    window.location.href = '../patient/index.html?id=' + encodeURIComponent(window.currentAkabanePatient.id);
     return;
   }
   const h = loadHistory();
   const s = h && h[0];
-  if (s && s.patientId) window.location.href = '../patient/?id=' + encodeURIComponent(s.patientId);
+  if (s && s.patientId) window.location.href = '../patient/index.html?id=' + encodeURIComponent(s.patientId);
   else alert('Сначала выберите пациента в CRM или проведите диагностику пациента');
 }
 </script>
@@ -1054,6 +1054,17 @@ function showPage(name) {
 }
 
 function openHistory() { showPage('history'); }
+
+// Жест «назад» в приложении: окно → диагностика → главная вкладка
+window.akabaneBack = function () {
+  const open = [...document.querySelectorAll('.modal-overlay')].filter(m => !m.classList.contains('hidden'));
+  if (open.length) { open[open.length - 1].classList.add('hidden'); return true; }
+  const ts = document.getElementById('test-screen');
+  if (ts && ts.classList.contains('active')) { abortTest(); return true; }
+  const home = document.getElementById('page-home');
+  if (home && !home.classList.contains('active')) { showPage('home'); return true; }
+  return false;
+};
 
 // ═══════════════════════════════════════════
 // TEST LOGIC
