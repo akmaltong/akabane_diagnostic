@@ -70,7 +70,6 @@ jobs:
           cp -r doctor/ cap-web/doctor/
           cp -r crm/ cap-web/crm/
           cp -r patient/ cap-web/patient/
-          cp -r posture/ cap-web/posture/
 
           # Download Supabase JS once for offline use
           curl -sL "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" \
@@ -174,11 +173,6 @@ jobs:
           cp android-patch/PdfPrint.java android/app/src/main/java/android/print/PdfPrint.java
           # FileProvider для отправки PDF в Telegram/WhatsApp
           MANIFEST=android/app/src/main/AndroidManifest.xml
-          # Камера для страницы «Осанка»
-          if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
-            sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <application|' "$MANIFEST"
-            echo "CAMERA permission added"
-          fi
           if ! grep -q "fileprovider" "$MANIFEST"; then
             sed -i 's|</application>|    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>\n    </application>|' "$MANIFEST"
             echo "FileProvider added"
