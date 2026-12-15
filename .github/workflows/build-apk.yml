@@ -164,6 +164,18 @@ jobs:
           test -f "$DEST" || { echo "MainActivity not found at $DEST"; find android/app/src/main/java -name MainActivity.java; exit 1; }
           cp android-patch/MainActivity.java "$DEST"
           echo "MainActivity patched"
+          # PDF-отчёт: запись PDF без окна печати
+          mkdir -p android/app/src/main/java/android/print
+          cp android-patch/PdfPrint.java android/app/src/main/java/android/print/PdfPrint.java
+          # FileProvider для отправки PDF в Telegram/WhatsApp
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          if ! grep -q "fileprovider" "$MANIFEST"; then
+            sed -i 's|</application>|    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" /></provider>\n    </application>|' "$MANIFEST"
+            echo "FileProvider added"
+          fi
+          mkdir -p android/app/src/main/res/xml
+          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<paths xmlns:android="http://schemas.android.com/apk/res/android">' '    <external-path name="my_images" path="." />' '    <cache-path name="my_cache_images" path="." />' '</paths>' > android/app/src/main/res/xml/file_paths.xml
+          grep -n "fileprovider" "$MANIFEST"
 
       - name: Sync Capacitor
         run: npx cap sync android

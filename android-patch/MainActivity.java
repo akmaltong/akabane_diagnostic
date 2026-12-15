@@ -2,6 +2,21 @@ package com.akmal.akabane;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.ContentValues;
+import android.os.Build;
+import android.os.Environment;
+import android.print.PageRange;
+import android.print.PdfPrint;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.provider.MediaStore;
+import android.webkit.WebViewClient;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -37,6 +52,7 @@ public class MainActivity extends BridgeActivity {
     private boolean ttsReady = false;
     private ActivityResultLauncher<Intent> dictationLauncher;
     private long lastBackAt = 0;
+    private WebView pdfView; // держим ссылку, пока печатается PDF
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -167,6 +183,126 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void speak(String text) {
             if (tts != null && ttsReady && text != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "akabane");
+        }
+
+        /** Отчёт (HTML) → PDF-файл → копия в «Загрузки/Akabane» + окно «Поделиться» (Telegram, WhatsApp…). */
+        @JavascriptInterface
+        public void makePdf(final String html, final String fileName) {
+            runOnUiThread(() -> createPdf(html, fileName));
+        }
+    }
+
+    private String safeName(String name) {
+        String n = (name == null || name.trim().isEmpty()) ? "Akabane.pdf" : name.trim();
+        n = n.replaceAll("[\\\\/:*?\"<>|\\s]+", "_");
+        if (!n.toLowerCase(Locale.ROOT).endsWith(".pdf")) n += ".pdf";
+        return n;
+    }
+
+    private void pdfResult(boolean ok, String message) {
+        WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+        if (wv == null) return;
+        String js = "window.akabanePdfResult && window.akabanePdfResult(" + ok + "," + JSONObject.quote(message == null ? "" : message) + ")";
+        runOnUiThread(() -> wv.evaluateJavascript(js, null));
+    }
+
+    private void createPdf(String html, String fileName) {
+        final String name = safeName(fileName);
+        final WebView v = new WebView(this);
+        pdfView = v;
+        v.getSettings().setJavaScriptEnabled(false);
+        v.getSettings().setLoadsImagesAutomatically(true);
+        v.setWebViewClient(new WebViewClient() {
+            private boolean started = false;
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (started) return;
+                started = true;
+                // даём картинкам точек догрузиться
+                view.postDelayed(() -> printToPdf(view, name), 1200);
+            }
+        });
+        v.loadDataWithBaseURL("https://akabane.app/", html, "text/html", "UTF-8", null);
+    }
+
+    private void printToPdf(WebView view, String name) {
+        final PrintAttributes attrs = new PrintAttributes.Builder()
+                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setResolution(new PrintAttributes.Resolution("pdf", "pdf", 300, 300))
+                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                .build();
+        final PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(name);
+        File dir = new File(getCacheDir(), "pdf");
+        //noinspection ResultOfMethodCallIgnored
+        dir.mkdirs();
+        final File out = new File(dir, name);
+        try {
+            PdfPrint.write(adapter, attrs, out, new PdfPrint.Callback() {
+                @Override
+                public void onDone(File file) {
+                    runOnUiThread(() -> {
+                        pdfView = null;
+                        String saved = saveToDownloads(file);
+                        sharePdf(file);
+                        pdfResult(true, saved != null ? "PDF сохранён в " + saved : "PDF готов");
+                    });
+                }
+
+                @Override
+                public void onError(String message) {
+                    runOnUiThread(() -> fallbackPrint(view, name, message));
+                }
+            });
+        } catch (Throwable t) {
+            fallbackPrint(view, name, String.valueOf(t));
+        }
+    }
+
+    /** Если прямую запись PDF система не дала — обычное окно печати с «Сохранить как PDF». */
+    private void fallbackPrint(WebView view, String name, String reason) {
+        try {
+            PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+            pm.print(name, view.createPrintDocumentAdapter(name), new PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+            pdfResult(true, "Выберите «Сохранить как PDF»");
+        } catch (Throwable t) {
+            pdfResult(false, "Не получилось создать PDF: " + reason);
+        }
+        pdfView = null;
+    }
+
+    private String saveToDownloads(File file) {
+        if (Build.VERSION.SDK_INT < 29) return null;
+        try {
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.MediaColumns.DISPLAY_NAME, file.getName());
+            cv.put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+            cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Akabane");
+            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+            if (uri == null) return null;
+            try (InputStream in = new FileInputStream(file); OutputStream os = getContentResolver().openOutputStream(uri)) {
+                byte[] buf = new byte[8192];
+                int r;
+                while ((r = in.read(buf)) > 0) os.write(buf, 0, r);
+            }
+            return "Загрузки/Akabane";
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private void sharePdf(File file) {
+        try {
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("application/pdf");
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, "Отправить отчёт");
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(chooser);
+        } catch (Throwable t) {
+            pdfResult(false, "Не удалось открыть «Поделиться»: " + t.getMessage());
         }
     }
 }

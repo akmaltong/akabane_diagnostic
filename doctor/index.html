@@ -591,7 +591,7 @@ function openPatientCabinet(){
       <div style="display:flex;gap:6px;align-items:center">
         <button class="topbar-btn" onclick="copyPatientSummary()">📱 Текст</button>
         <button class="topbar-btn" onclick="downloadPatientReportHTML()">💾 HTML</button>
-        <button class="topbar-btn" onclick="printPatientReport()">🖨 PDF</button>
+        <button class="topbar-btn" onclick="exportPatientPdf()">📄 PDF</button>
         <div class="icon-btn" onclick="closeModal('patient-report-modal')">✕</div>
       </div>
     </div>
@@ -1685,10 +1685,15 @@ function openSendModal() {
 function renderSendOptions(session) {
   const s = loadSettings();
   let html = '';
-  html += `<div class="send-option" onclick="openPatientReport()">
+  html += `<div class="send-option" onclick="closeModal('send-modal');exportPatientPdf()">
     <div class="send-icon" style="background:#2a2618">📄</div>
     <div><div class="send-label">PDF-отчёт пациента</div>
-    <div class="send-sub">Открыть красивый отчёт, затем Сохранить как PDF</div></div>
+    <div class="send-sub">Сохранить на телефон или отправить в Telegram / WhatsApp</div></div>
+  </div>
+  <div class="send-option" onclick="closeModal('send-modal');openPatientReport()">
+    <div class="send-icon" style="background:#1f1f30">👁</div>
+    <div><div class="send-label">Посмотреть отчёт</div>
+    <div class="send-sub">Открыть отчёт на экране</div></div>
   </div>`;
   html += `<div class="send-option" onclick="sharePatientSummary()">
     <div class="send-icon" style="background:#1a2a22">📱</div>
@@ -2001,6 +2006,92 @@ function printPatientReport() {
   const w = window.open('', '_blank');
   if (!w) { downloadText(html, `akabane_report_print_${Date.now()}.html`, 'text/html'); toast('Окно заблокировано — отчёт скачан HTML'); return; }
   w.document.open(); w.document.write(html); w.document.close();
+}
+
+// ── PDF-файл отчёта: в приложении — родной PDF Android, в браузере — html2pdf ──
+function reportPdfName(session) {
+  const raw = String(session.date || session.created_at || '');
+  const m = raw.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+  const d = m ? null : new Date(raw || Date.now());
+  const ds = m ? `${m[3]}-${m[2]}-${m[1]}` : (isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+  const nm = String(session.patient || 'пациент').trim().replace(/[\\/:*?"<>|\s]+/g, '_');
+  return `Акабане_${nm}${ds ? '_' + ds : ''}.pdf`;
+}
+let _pdfBusy = false;
+window.akabanePdfResult = function (ok, msg) { _pdfBusy = false; toast(msg || (ok ? 'PDF готов' : 'Не получилось создать PDF')); };
+function loadScriptOnce(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[data-src="${src}"]`)) return res();
+    const sc = document.createElement('script'); sc.src = src; sc.dataset.src = src;
+    sc.onload = () => res(); sc.onerror = () => rej(new Error('script ' + src)); document.head.appendChild(sc);
+  });
+}
+async function inlineReportImages(root) {
+  const imgs = [...root.querySelectorAll('img')].filter(i => /^https?:/.test(i.getAttribute('src') || ''));
+  await Promise.all(imgs.map(async img => {
+    try {
+      const r = await fetch(img.src, { mode: 'cors' });
+      if (!r.ok) throw new Error(r.status);
+      const b = await r.blob();
+      img.src = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); });
+    } catch (e) {
+      // сайт с картинками не разрешает копировать их в PDF из браузера — ставим подпись вместо пустого места
+      const ph = document.createElement('div'); ph.className = 'no-img'; ph.textContent = img.alt || 'Точка';
+      img.replaceWith(ph);
+    }
+  }));
+}
+function showPdfReady(blob, name) {
+  const file = new File([blob], name, { type: 'application/pdf' });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  let ov = document.getElementById('pdf-ready');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'pdf-ready'; ov.className = 'modal-overlay'; document.body.appendChild(ov); }
+  ov.classList.remove('hidden');
+  ov.innerHTML = `<div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">PDF готов</div>
+    <div style="color:var(--text2,#9898b8);font-size:13px;margin-bottom:14px">${escapeHTML(name)}</div>
+    ${canShare ? '<button class="btn btn-primary" id="pdf-share" style="width:100%;margin-bottom:8px">📤 Отправить (Telegram, WhatsApp…)</button>' : ''}
+    <button class="btn btn-secondary" id="pdf-save" style="width:100%;margin-bottom:8px">💾 Сохранить на телефон</button>
+    <button class="btn btn-secondary" style="width:100%" onclick="document.getElementById('pdf-ready').classList.add('hidden')">Закрыть</button></div>`;
+  ov.onclick = e => { if (e.target === ov) ov.classList.add('hidden'); };
+  const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); };
+  document.getElementById('pdf-save').onclick = save;
+  const sh = document.getElementById('pdf-share');
+  if (sh) sh.onclick = () => navigator.share({ files: [file], title: 'Диагностика Акабане' }).catch(e => { if (e && e.name !== 'AbortError') save(); });
+}
+async function exportPatientPdf(session) {
+  session = session || currentReportSession || getActiveSession();
+  if (!session) { toast('Нет данных для отчёта'); return; }
+  if (_pdfBusy) { toast('PDF уже готовится…'); return; }
+  const name = reportPdfName(session);
+  if (window.AkabaneNative && typeof AkabaneNative.makePdf === 'function') {
+    _pdfBusy = true; toast('Готовлю PDF…');
+    setTimeout(() => { _pdfBusy = false; }, 30000);
+    AkabaneNative.makePdf(generatePatientReportHTML(session, false), name);
+    return;
+  }
+  _pdfBusy = true; toast('Готовлю PDF…');
+  const holder = document.createElement('div');
+  try {
+    await loadScriptOnce('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js');
+    holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#0b0b12';
+    holder.innerHTML = reportStyle().replace(/@media\(max-width:800px\)/, '@media(max-width:1px)') + generatePatientReportBody(session, false);
+    document.body.appendChild(holder);
+    await inlineReportImages(holder);
+    const blob = await html2pdf().set({
+      margin: 0, filename: name,
+      image: { type: 'jpeg', quality: 0.92 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#0b0b12', windowWidth: 794 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    }).from(holder).outputPdf('blob');
+    showPdfReady(blob, name);
+  } catch (e) {
+    console.warn('PDF failed', e);
+    toast('Не получилось создать PDF, открываю печать');
+    printPatientReport();
+  } finally {
+    holder.remove(); _pdfBusy = false;
+  }
 }
 
 function generatePatientReportHTML(session, autoPrint=false) {
