@@ -119,7 +119,7 @@ jobs:
               organ_block = ''.join(lines[organ_start:organ_end+1])
               with open('cap-web/doctor/organ-images.js', 'w', encoding='utf-8') as f:
                   f.write(organ_block)
-              lines[organ_start] = 'const ORGAN_IMAGES = {};\n'
+              lines[organ_start] = ''  # объявление уже есть в organ-images.js (повтор const ломал весь скрипт)
               for j in range(organ_start+1, organ_end+1):
                   lines[j] = ''
               print(f'Extracted ORGAN_IMAGES ({organ_end-organ_start} lines)')
@@ -129,7 +129,7 @@ jobs:
               if line.startswith('const THERAPY_ATLAS'):
                   with open('cap-web/doctor/therapy-atlas.js', 'w', encoding='utf-8') as f:
                       f.write(line)
-                  lines[i] = 'const THERAPY_ATLAS = {};\n'
+                  lines[i] = ''  # объявление уже есть в therapy-atlas.js
                   print(f'Extracted THERAPY_ATLAS (line {i+1})')
                   break
 
