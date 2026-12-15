@@ -28,6 +28,19 @@ jobs:
         run: |
           mkdir -p pages && pdftoppm -r 40 -png report.pdf pages/p
           python3 scripts/pdf_pages_check.py pages/p
+      - name: Print a small preview of pages 1, 2, 3 and 5 (base64 JPEG)
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import base64, io
+          from PIL import Image
+          ims = [Image.open(f'pages/p-{n:02d}.png').convert('RGB') for n in (1, 2, 3, 5)]
+          w, h = ims[0].size
+          m = Image.new('RGB', (w * len(ims), h))
+          for i, im in enumerate(ims): m.paste(im, (i * w, 0))
+          b = io.BytesIO(); m.save(b, 'JPEG', quality=70)
+          print('PREVIEW_B64 ' + base64.b64encode(b.getvalue()).decode())
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: report-pdf, path: "report.pdf\npages/" }
