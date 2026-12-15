@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KUNGFU MAN · Akabane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<link rel="stylesheet" href="shared/theme.css">
 <style>
 :root{
   --bg:#09090d;
@@ -14,6 +16,7 @@
   --mut:#a9a9c8;
   --violet:#7c6af7;
 }
+:root{--bg:var(--k-bg);--card:var(--k-surface);--line:var(--k-border);--gold:var(--k-gold);--text:var(--k-text);--mut:var(--k-text2);--violet:var(--k-violet)}
 *{box-sizing:border-box}
 body{
   margin:0;
@@ -22,7 +25,7 @@ body{
     radial-gradient(circle at top,rgba(224,184,82,.08),transparent 38%),
     var(--bg);
   color:var(--text);
-  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  font-family:var(--k-font);
   display:flex;
   align-items:center;
   justify-content:center;
@@ -70,11 +73,11 @@ body{
   font-size:15px;
 }
 h1{
-  font-size:38px;
+  font-family:var(--k-head);
+  font-size:40px;
   line-height:1.05;
   margin:12px 0 12px;
-  font-weight:950;
-  letter-spacing:-.03em;
+  font-weight:700;
 }
 p{
   color:var(--mut);
@@ -104,6 +107,7 @@ a{
   font-weight:900;
   border:1px solid transparent;
 }
+a.main{margin-bottom:12px;padding:18px;font-size:17px}
 a.secondary{
   background:#1a1a2a;
   border-color:var(--line);
@@ -128,15 +132,11 @@ a.secondary{
   <div class="card">
     <div class="brand">KUNGFU MAN · AKABANE</div>
     <h1>Диагностика Акабане</h1>
-    <p>Кабинет специалиста, диагностика, личный кабинет пациента, результаты, рекомендации и связь с врачом.</p>
-    <div class="grid-top">
-      <a href="crm/index.html">CRM</a>
-      <a class="secondary" href="doctor/index.html">Диагностика</a>
-      <a class="secondary" href="patient/index.html">Кабинет пациента</a>
-    </div>
+    <p>Пациенты, сеансы, диагностика и связь с пациентом в одном месте. Пациенты открывают свой кабинет по личной ссылке из карточки.</p>
+    <a class="main" href="crm/index.html">👥 Пациенты</a>
     <div class="grid">
-      <a class="secondary" href="posture/index.html" style="border-color:rgba(61,184,122,.4);color:#3db87a">🧍 Осанка</a>
-      <a class="secondary" href="notes/ai-tools-refs.md" style="font-size:12px;padding:12px">📚 AI-ссылки</a>
+      <a class="secondary" href="doctor/index.html">🩺 Диагностика</a>
+      <a class="secondary" href="posture/index.html">🧍 Осанка</a>
     </div>
   </div>
 </div>

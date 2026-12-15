@@ -10,6 +10,8 @@
 <link rel="manifest" href="../manifest.json">
 <link rel="apple-touch-icon" href="../assets/icon-192.png">
 <title>Акабане Диагностика</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<link rel="stylesheet" href="../shared/theme.css">
 <style>
   :root {
     --bg: #0d0d14;
@@ -28,6 +30,7 @@
     --radius: 10px;
     --font: 'Segoe UI', system-ui, sans-serif;
   }
+:root{--bg:var(--k-bg);--bg2:var(--k-bg2);--bg3:var(--k-surface2);--border:var(--k-border);--accent:var(--k-violet);--red:var(--k-red);--blue:var(--k-blue);--green:var(--k-green);--yellow:var(--k-gold);--text:var(--k-text);--text2:var(--k-text2);--text3:var(--k-text3);--radius:var(--k-radius);--font:var(--k-font)}
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; }
 
@@ -37,6 +40,10 @@
   #topbar h1 { font-size: 15px; font-weight: 600; color: var(--text); flex: 1; text-align: center; }
   .topbar-btn { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); padding: 6px 12px; border-radius: 7px; font-size: 13px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   .topbar-btn:active { opacity: 0.7; }
+  .more-acts { margin-top: 10px; }
+  .more-acts summary { color: var(--text3); font-size: 13px; cursor: pointer; padding: 6px 2px; list-style: none; text-align: center; }
+  .more-acts summary::-webkit-details-marker { display: none; }
+  .more-acts[open] summary { color: var(--text2); }
 
   #main-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   #main-inner { padding: 14px 16px 80px; display: flex; flex-direction: column; gap: 12px; }
@@ -375,9 +382,9 @@ function openPatientCabinet(){
 
   <!-- TOP BAR -->
   <div id="topbar">
-    <button class="topbar-btn" onclick="openHistory()">📜 История</button>
-    <h1>Акабане</h1>
-    <button class="topbar-btn" onclick="showPage('settings')">⚙ Настройки</button>
+    <a class="topbar-btn" href="../crm/index.html" style="text-decoration:none">👥 Пациенты</a>
+    <h1>Диагностика</h1>
+    <a class="topbar-btn" href="../posture/index.html" style="text-decoration:none">🧍 Осанка</a>
   </div>
 
   <!-- TEST SCREEN (full-screen overlay) -->
@@ -436,29 +443,28 @@ function openPatientCabinet(){
 
         <div id="results-actions" style="display:none; margin-top:0">
           <div class="btn-row">
-            <button class="btn btn-secondary" onclick="openCRM()">👥 Пациенты / CRM</button>
-            <button class="btn btn-secondary" onclick="openPatientCabinet()">👤 Кабинет</button>
+            <button class="btn btn-secondary" onclick="openSendModal()">📤 Отправить отчёт</button>
+            <button class="btn btn-secondary" onclick="openPatientCabinet()">👤 Кабинет пациента</button>
           </div>
-          <div class="btn-row" style="margin-top:8px">
-            <button class="btn btn-secondary" onclick="showResults()">📊 Результаты</button>
-            <button class="btn btn-secondary" onclick="openSendModal()">📤 Отправить</button>
-          </div>
-          <div class="btn-row" style="margin-top:8px">
-            <button class="btn btn-secondary" onclick="exportMD()">💾 Скачать MD</button>
-            <button class="btn btn-secondary" onclick="exportJSON()">📦 Экспорт JSON</button>
-          </div>
+          <details class="more-acts">
+            <summary>Ещё: файлы для компьютера</summary>
+            <div class="btn-row" style="margin-top:8px">
+              <button class="btn btn-secondary" onclick="exportMD()">💾 Текст (MD)</button>
+              <button class="btn btn-secondary" onclick="exportJSON()">📦 Данные (JSON)</button>
+            </div>
+          </details>
         </div>
       </div>
 
       <!-- HISTORY PAGE -->
       <div id="page-history" class="page">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <span style="font-size:16px;font-weight:700">История</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <div style="margin-bottom:10px">
+          <div style="font-size:18px;font-weight:700;margin-bottom:10px">История</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="topbar-btn" onclick="syncUnsyncedToCloud()" style="color:#3db87a;border-color:rgba(61,184,122,.35);background:rgba(61,184,122,.10)">☁ Синхронизировать</button>
             <button class="topbar-btn" onclick="importJSON()">📥 Импорт</button>
             <button class="topbar-btn" onclick="exportAllJSON()">📤 Экспорт</button>
-            <button class="topbar-btn" onclick="clearHistory()" style="color:var(--red);border-color:rgba(224,82,82,.35);background:rgba(224,82,82,.10)">🗑 Очистить</button>
+            <button class="topbar-btn" onclick="clearHistory()" style="color:var(--red);margin-left:auto">🗑 Очистить</button>
           </div>
         </div>
         <input type="text" id="history-search" placeholder="Поиск по пациенту..." oninput="renderHistory()" style="margin-bottom:10px">
@@ -1369,7 +1375,7 @@ function showLastResults() {
         <div style="font-size:12px;color:var(--text3);margin-top:3px">${date}</div>
         <div style="font-size:13px;color:var(--text2);margin-top:10px">${statusText}</div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;min-width:122px">
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:158px">
         <div style="display:flex;justify-content:space-between;gap:8px;background:rgba(224,82,82,.12);border:1px solid rgba(224,82,82,.28);border-radius:8px;padding:7px 9px">
           <span style="font-size:12px;color:var(--red);font-weight:700">Избыток</span><b style="color:var(--red)">${ex.length}</b>
         </div>
