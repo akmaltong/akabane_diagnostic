@@ -2048,7 +2048,7 @@ function showPdfReady(blob, name) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'pdf-ready'; ov.className = 'modal-overlay'; document.body.appendChild(ov); }
   ov.classList.remove('hidden');
   ov.innerHTML = `<div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">PDF готов</div>
-    <div style="color:var(--text2,#9898b8);font-size:13px;margin-bottom:14px">${escapeHTML(name)}</div>
+    <div style="color:var(--text2,#9898b8);font-size:13px;margin-bottom:14px">${escapeHTML(name)} · версия отчёта ${PDF_BUILD}</div>
     ${canShare ? '<button class="btn btn-primary" id="pdf-share" style="width:100%;margin-bottom:8px">📤 Отправить (Telegram, WhatsApp…)</button>' : ''}
     <button class="btn btn-secondary" id="pdf-save" style="width:100%;margin-bottom:8px">💾 Сохранить на телефон</button>
     <button class="btn btn-secondary" style="width:100%" onclick="document.getElementById('pdf-ready').classList.add('hidden')">Закрыть</button></div>`;
@@ -2064,7 +2064,7 @@ function showPdfReadyNative(b64, name) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'pdf-ready'; ov.className = 'modal-overlay'; document.body.appendChild(ov); }
   ov.classList.remove('hidden');
   ov.innerHTML = `<div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">PDF готов</div>
-    <div style="color:var(--text2,#9898b8);font-size:13px;margin-bottom:14px">${escapeHTML(name)}</div>
+    <div style="color:var(--text2,#9898b8);font-size:13px;margin-bottom:14px">${escapeHTML(name)} · версия отчёта ${PDF_BUILD}</div>
     <button class="btn btn-primary" id="pdf-share" style="width:100%;margin-bottom:8px">📤 Отправить (Telegram, WhatsApp…)</button>
     <button class="btn btn-secondary" id="pdf-save" style="width:100%;margin-bottom:8px">💾 Сохранить на телефон</button>
     <button class="btn btn-secondary" style="width:100%" onclick="document.getElementById('pdf-ready').classList.add('hidden')">Закрыть</button></div>`;
@@ -2076,52 +2076,71 @@ const H2C_SRC = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas
 const JSPDF_SRC = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
 // Каждая страница отчёта рисуется отдельно: одна огромная картинка на весь отчёт
 // на телефоне превышает лимит размера и выходит пустой
+const PDF_BUILD = 39;
+// Каждая страница отчёта рисуется отдельно и по частям не выше экрана:
+// на телефоне html2canvas рисует только то, что помещается в высоту окна, а остальное оставлял белым
 async function buildReportPdf(session, name, out) {
   await loadScriptOnce(H2C_SRC);
   await loadScriptOnce(JSPDF_SRC);
+  const BG = '#0b0b12', SCALE = 1.5, W = 794;
   const cover = document.createElement('div');
   cover.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b0b12;color:#eeeef6;display:flex;align-items:center;justify-content:center;font:600 16px system-ui,sans-serif';
   cover.textContent = 'Готовлю PDF…';
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:absolute;left:0;top:0;width:794px;z-index:-1;background:#0b0b12';
+  const win = document.createElement('div');   // окно высотой с кусок страницы
+  win.style.cssText = `position:fixed;left:0;top:0;width:${W}px;overflow:hidden;z-index:-1;background:${BG}`;
+  const holder = document.createElement('div');
+  holder.style.cssText = `width:${W}px;background:${BG}`;
+  win.appendChild(holder);
   const sy = window.scrollY;
   try {
-    wrap.innerHTML = reportStyle().replace(/@media\(max-width:800px\)/, '@media(max-width:1px)') + generatePatientReportBody(session, false)
-      + '<style>.report-page{margin:0!important;border:0!important;box-shadow:none!important;width:794px!important;min-height:1123px!important}</style>';
+    holder.innerHTML = reportStyle().replace(/@media\(max-width:800px\)/, '@media(max-width:1px)') + generatePatientReportBody(session, false)
+      + `<style>.report-page{margin:0!important;border:0!important;box-shadow:none!important;width:${W}px!important;min-height:1123px!important}</style>`;
     document.body.appendChild(cover);
-    document.body.appendChild(wrap);
+    document.body.appendChild(win);
     window.scrollTo(0, 0);
-    await inlineReportImages(wrap);
-    await Promise.all([...wrap.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
-    const pages = [...wrap.querySelectorAll('.report-page')];
+    await inlineReportImages(holder);
+    await Promise.all([...holder.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    const pages = [...holder.querySelectorAll('.report-page')];
+    const sliceH = Math.max(300, Math.min(600, (window.innerHeight || 640) - 40));
     const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
     const PW = 210, PH = 297;
     for (let i = 0; i < pages.length; i++) {
-      cover.textContent = `Готовлю PDF… страница ${i + 1} из ${pages.length}`;
-      // на экране только текущая страница, в самом верху: у приложения html/body высотой в экран с overflow:hidden,
-      // поэтому всё, что ниже экрана, раньше обрезалось и в PDF выходило белым
       pages.forEach((p, j) => { p.style.display = j === i ? '' : 'none'; });
-      const pg = pages[i], ph = Math.ceil(pg.getBoundingClientRect().height);
-      const canvas = await html2canvas(pg, {
-        scale: 1.5, useCORS: true, backgroundColor: '#0b0b12', logging: false,
-        windowWidth: 794, windowHeight: ph, width: 794, height: ph, x: 0, y: 0, scrollX: 0, scrollY: 0,
-        onclone: doc => {
-          for (const el of [doc.documentElement, doc.body]) {
-            el.style.setProperty('height', 'auto', 'important');
-            el.style.setProperty('overflow', 'visible', 'important');
-            el.style.setProperty('background', '#0b0b12', 'important');
+      const pg = pages[i];
+      const ph = Math.ceil(pg.getBoundingClientRect().height);
+      const full = document.createElement('canvas');
+      full.width = Math.round(W * SCALE); full.height = Math.round(ph * SCALE);
+      const ctx = full.getContext('2d');
+      ctx.fillStyle = BG; ctx.fillRect(0, 0, full.width, full.height);
+      for (let off = 0; off < ph; off += sliceH) {
+        cover.textContent = `Готовлю PDF… страница ${i + 1} из ${pages.length}`;
+        const h = Math.min(sliceH, ph - off);
+        win.style.height = h + 'px';
+        pg.style.marginTop = (-off) + 'px';
+        const part = await html2canvas(win, {
+          scale: SCALE, useCORS: true, backgroundColor: BG, logging: false,
+          width: W, height: h, windowWidth: W, windowHeight: Math.max(h, window.innerHeight || h), x: 0, y: 0, scrollX: 0, scrollY: 0,
+          onclone: doc => {
+            for (const el of [doc.documentElement, doc.body]) {
+              el.style.setProperty('overflow', 'visible', 'important');
+              el.style.setProperty('background', BG, 'important');
+            }
           }
-        }
-      });
-      let w = PW, h = canvas.height * PW / canvas.width;
+        });
+        ctx.drawImage(part, 0, Math.round(off * SCALE), full.width, Math.round(h * SCALE));
+        part.width = part.height = 0;
+      }
+      pg.style.marginTop = '';
+      let w = PW, h = full.height * PW / full.width;
       if (h > PH) { w = w * PH / h; h = PH; }
       if (i > 0) pdf.addPage();
       pdf.setFillColor(11, 11, 18); pdf.rect(0, 0, PW, PH, 'F');
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', (PW - w) / 2, 0, w, h);
-      canvas.width = canvas.height = 0;
+      pdf.addImage(full.toDataURL('image/jpeg', 0.85), 'JPEG', (PW - w) / 2, 0, w, h);
+      full.width = full.height = 0;
     }
+    pdf.setProperties({ title: name.replace(/\.pdf$/, ''), creator: 'Akabane, отчёт v' + PDF_BUILD });
     return out === 'blob' ? pdf.output('blob') : pdf.output('datauristring');
-  } finally { wrap.remove(); cover.remove(); window.scrollTo(0, sy); }
+  } finally { win.remove(); cover.remove(); window.scrollTo(0, sy); }
 }
 function withTimeout(p, ms) {
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
@@ -2136,13 +2155,13 @@ async function exportPatientPdf(session) {
   try {
     if (nat && typeof nat.savePdf === 'function') {
       // В приложении: PDF собирается здесь, телефон сохраняет его в «Загрузки» и открывает «Поделиться»
-      const uri = await withTimeout(buildReportPdf(session, name, 'datauristring'), 120000);
+      const uri = await withTimeout(buildReportPdf(session, name, 'datauristring'), 300000);
       const b64 = String(uri).slice(String(uri).indexOf(',') + 1);
       showPdfReadyNative(b64, name);
       _pdfBusy = false;
       return;
     }
-    const blob = await withTimeout(buildReportPdf(session, name, 'blob'), 120000);
+    const blob = await withTimeout(buildReportPdf(session, name, 'blob'), 300000);
     showPdfReady(blob, name);
     _pdfBusy = false;
   } catch (e) {
