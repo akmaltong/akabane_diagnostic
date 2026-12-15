@@ -18,6 +18,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -178,3 +180,15 @@ jobs:
           name: akabane-debug-${{ github.run_number }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      - name: Publish APK to release (main only)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk akabane.apk
+          if ! gh release view apk-latest >/dev/null 2>&1; then
+            gh release create apk-latest --title "Akabane APK" --notes "Последняя сборка из main. Прямая ссылка: releases/download/apk-latest/akabane.apk" --target main
+          fi
+          gh release upload apk-latest akabane.apk --clobber
+          gh release edit apk-latest --notes "Последняя сборка из main: ${GITHUB_SHA::7}, сборка ${{ github.run_number }}."
