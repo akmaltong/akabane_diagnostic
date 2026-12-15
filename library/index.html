@@ -65,8 +65,8 @@ mark{background:var(--k-gold-d);color:var(--k-gold);border-radius:3px}
 <div class="top">
   <button class="tb" id="back" onclick="goBack()">←</button>
   <h1 id="title">Мануальная терапия</h1>
-  <button class="tb" onclick="font(-1)" title="Мельче">A−</button>
-  <button class="tb" onclick="font(1)" title="Крупнее">A+</button>
+  <button class="tb fs" onclick="font(-1)" title="Мельче">A−</button>
+  <button class="tb fs" onclick="font(1)" title="Крупнее">A+</button>
 </div>
 <div class="wrap" id="main"><div class="muted">Открываю книгу…</div></div>
 <div class="bar" id="bar"><div class="row">
@@ -163,7 +163,7 @@ $('pat').onchange=()=>localStorage.setItem('lib_pid',$('pat').value);
 /* ---------- экраны ---------- */
 function secText(s){return s.blocks.map(b=>b.x||'').join(' ')}
 function renderToc(){
-  view='toc';cur=null;$('title').textContent='Мануальная терапия';updateBar();
+  view='toc';cur=null;$('title').textContent='Мануальная терапия';document.querySelectorAll('.fs').forEach(b=>b.style.display='none');updateBar();
   const saved=book&&localStorage.getItem('lib_saved_'+book.id)==String(book.version);
   const q=query.trim().toLowerCase();
   let list=book.sections;
@@ -178,7 +178,7 @@ function renderToc(){
 function openSec(n){history.pushState({sec:n},'','#'+n);renderSec(n)}
 function renderSec(n,keepScroll){
   const s=book.sections.find(x=>x.n===n);if(!s)return renderToc();
-  const y=window.scrollY;view='sec';cur=s;$('title').textContent='§ '+s.n;
+  document.querySelectorAll('.fs').forEach(b=>b.style.display='');const y=window.scrollY;view='sec';cur=s;$('title').textContent='§ '+s.n;
   const m=marks(n),treat=isTreat(s);
   let h=`<div class="st-h">${e(s.title)}</div><div class="txt">`;
   if(treat)h+=`<div class="note">Этапы идут строго по порядку книги. Отмечайте выполненные приёмы, внизу выберите пациента и сохраните сеанс в его карточку.</div>`;

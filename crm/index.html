@@ -534,7 +534,6 @@ function renderDetail(){
       <div class="d-acts">
         <button class="btn btn-v" onclick="openDiag('${p.id}')">▶ Диагностика</button>
         <button class="btn btn-s" onclick="openCab('${p.id}')">Кабинет</button>
-        <button class="btn btn-s" onclick="location.href='../library/index.html?pid=${p.id}'">📖 Мануальная</button>
         <button class="btn btn-ic" title="Удалить пациента" onclick="delPat('${p.id}')">🗑</button>
         ${waLink?`<a class="btn btn-ic" href="${e(waLink)}" target="_blank" title="WhatsApp">💬</a>`:''}
         ${p.phone?`<a class="btn btn-ic" href="tel:${e(pHref(p.phone))}" title="Позвонить">📞</a>`:''}
@@ -575,6 +574,7 @@ function tabOverview(p,se,py,dg){
     <button class="btn btn-go" onclick="setTab('payments')">+ Оплата</button>
     <button class="btn btn-s" onclick="cpLink('${p.id}')">🔗 Ссылка</button>
     <button class="btn btn-s" onclick="dlCard('${p.id}')">📄 PDF</button>
+    <button class="btn btn-s" onclick="location.href='../library/index.html?pid=${p.id}'">📖 Мануальная терапия</button>
   </div>
   ${ld?`<div class="sec-l">Последняя диагностика</div>${dHtml}<div style="margin-bottom:16px"></div>`:''}
   <div class="sec-l">Заметки</div>
