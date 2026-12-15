@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мануальная терапия · Akabane</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../shared/auth-gate.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--k-bg);color:var(--k-text);font-family:var(--k-font);--fs:17px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--k-bg2);border-bottom:1px solid var(--k-border)}
+.top h1{flex:1;margin:0;font-family:var(--k-head);font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{background:var(--k-surface2);border:1px solid var(--k-border);color:var(--k-text);border-radius:10px;padding:8px 11px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 120px}
+.muted{color:var(--k-text2)}
+.small{font-size:13px;color:var(--k-text3)}
+.book{color:var(--k-gold);font-weight:800;letter-spacing:.06em;font-size:13px;text-transform:uppercase}
+.chap{font-family:var(--k-head);font-size:26px;font-weight:700;margin:6px 0 4px}
+.search{width:100%;padding:12px;border-radius:12px;border:1px solid var(--k-border);background:var(--k-surface2);color:var(--k-text);font-size:16px;margin:12px 0}
+.sec{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--k-surface);border:1px solid var(--k-border);border-radius:14px;padding:13px;margin-bottom:9px;color:var(--k-text);font:inherit;cursor:pointer}
+.sec .n{flex:0 0 auto;min-width:44px;color:var(--k-gold);font-family:var(--k-head);font-weight:700;font-size:19px}
+.sec .t{font-weight:600;line-height:1.35}
+.sec .tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--k-violet-h);background:var(--k-violet-d);border-radius:20px;padding:3px 9px}
+.sec .hit{display:block;margin-top:6px;font-size:13px;color:var(--k-text2);font-weight:400}
+.st-h{font-family:var(--k-head);font-size:23px;font-weight:700;margin:2px 0 14px;line-height:1.2}
+.txt{font-size:var(--fs);line-height:1.6}
+.txt p{margin:0 0 12px;color:#dcdcea}
+.step{background:var(--k-surface);border:1px solid var(--k-border);border-left:4px solid var(--k-gold);border-radius:12px;padding:12px 13px;margin:18px 0 12px}
+.step .num{color:var(--k-gold);font-family:var(--k-head);font-weight:700;font-size:20px;margin-right:6px}
+.step b{color:var(--k-text)}
+.item{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--k-border)}
+.item .num{flex:0 0 auto;color:var(--k-violet-h);font-weight:800;min-width:26px}
+.item .body{flex:1}
+.chk{flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:2px solid var(--k-border2);background:var(--k-surface2);color:transparent;font-size:22px;font-weight:900;cursor:pointer}
+.item.done .chk{background:var(--k-green);border-color:var(--k-green);color:#fff}
+.item.done .body{opacity:.75}
+figure{margin:10px 0 14px;text-align:center}
+figure .ph{display:inline-block;background:#f4f1e8;border-radius:10px;padding:8px;max-width:100%;cursor:zoom-in}
+figure img{display:block;max-width:100%;height:auto}
+figure .wait{width:220px;max-width:100%;height:150px;display:flex;align-items:center;justify-content:center;color:#888;font-size:14px}
+figcaption{font-size:14px;color:var(--k-text2);margin-top:6px;line-height:1.4}
+.pager{display:flex;gap:10px;margin-top:26px}
+.pager button{flex:1;text-align:left}
+.pager .r{text-align:right}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--k-bg2);border-top:1px solid var(--k-border);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none}
+.bar.on{display:block}
+.bar .row{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.bar select{flex:1;min-width:0;padding:11px;border-radius:10px;border:1px solid var(--k-border);background:var(--k-surface2);color:var(--k-text);font-size:15px}
+.save{background:var(--k-violet);border:0;color:#fff;border-radius:10px;padding:11px 14px;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
+.save:disabled{opacity:.45}
+.note{background:var(--k-surface);border:1px solid var(--k-border);border-radius:12px;padding:12px;margin:12px 0;font-size:14px;color:var(--k-text2)}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:none;overflow:auto;padding:14px}
+.zoom.on{display:block}
+.zoom img{width:100%;height:auto;background:#f4f1e8;border-radius:8px}
+.zoom .cap{color:#ddd;font-size:15px;margin-top:10px}
+.zoom .x{position:fixed;top:10px;right:12px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#232337;color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;z-index:60;display:none;max-width:90vw}
+mark{background:var(--k-gold-d);color:var(--k-gold);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="tb" id="back" onclick="goBack()">←</button>
+  <h1 id="title">Мануальная терапия</h1>
+  <button class="tb" onclick="font(-1)" title="Мельче">A−</button>
+  <button class="tb" onclick="font(1)" title="Крупнее">A+</button>
+</div>
+<div class="wrap" id="main"><div class="muted">Открываю книгу…</div></div>
+<div class="bar" id="bar"><div class="row">
+  <select id="pat"><option value="">Пациент…</option></select>
+  <button class="save" id="saveBtn" onclick="saveSession()">Сохранить ✓0</button>
+</div></div>
+<div class="zoom" id="zoom" onclick="closeZoom()"><button class="tb x">✕</button><img id="zimg" alt=""><div class="cap" id="zcap"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const SB_URL='https://ytalluctuccinghqaotw.supabase.co',SB_KEY='sb_publishable_1rbvxxVRGzBVOYUKbMku4w_jEo8dQxd';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const BUCKET='library', BASE='molostov/ch5/', CACHE='akabane-library-v1', CKEY='https://library.local/';
+const qs=new URLSearchParams(location.search);
+let book=null, view='toc', cur=null, query='', patients=[], online=false;
+const $=id=>document.getElementById(id);
+const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>x.style.display='none',3200)}
+function font(d){let v=+(localStorage.getItem('lib_fs')||17)+d;v=Math.max(14,Math.min(24,v));localStorage.setItem('lib_fs',v);document.body.style.setProperty('--fs',v+'px')}
+font(0);
+
+/* ---------- хранение на телефоне (работает без интернета) ---------- */
+async function cacheGet(name){try{const c=await caches.open(CACHE);const r=await c.match(CKEY+name);return r?await r.blob():null}catch(_){return null}}
+async function cachePut(name,blob){try{const c=await caches.open(CACHE);await c.put(CKEY+name,new Response(blob))}catch(_){}}
+async function fetchFile(name){
+  const {data,error}=await sb.storage.from(BUCKET).download(BASE+name);
+  if(error)throw error;
+  await cachePut(name,data);return data;
+}
+async function getFile(name){return (await cacheGet(name))||await fetchFile(name)}
+
+async function loadBook(){
+  let blob=await cacheGet('book.json');
+  if(blob){book=JSON.parse(await blob.text());route();}
+  try{
+    const fresh=await fetchFile('book.json');online=true;
+    const nb=JSON.parse(await fresh.text());
+    if(!book||nb.version!==book.version){book=nb;route();}
+    prefetchImages();
+  }catch(err){
+    console.warn(err);
+    if(!book){$('main').innerHTML=`<div class="note">Книгу пока не получилось открыть. ${navigator.onLine?'Возможно, ещё не выполнен шаг настройки в Supabase (файл shared/library.sql).':'Нет интернета, а на телефон книга ещё не сохранена. Откройте раздел один раз с интернетом.'}</div>`}
+  }
+}
+const urls={};
+async function imgUrl(f){if(urls[f])return urls[f];const b=await getFile('img/'+f);return urls[f]=URL.createObjectURL(b)}
+async function prefetchImages(){
+  if(!book)return;
+  const all=[];book.sections.forEach(s=>s.blocks.forEach(b=>{if(b.t==='img')all.push(b.f)}));
+  if(localStorage.getItem('lib_saved_'+book.id)==String(book.version)){return}
+  let n=0;
+  for(const f of all){try{if(!(await cacheGet('img/'+f)))await fetchFile('img/'+f);n++}catch(_){}}
+  if(n===all.length){localStorage.setItem('lib_saved_'+book.id,String(book.version));if(view==='toc')renderToc()}
+}
+
+/* ---------- отметки приёмов ---------- */
+function isTreat(s){return /^Мануальная терапия|грыж/i.test(s.title)}
+function marksKey(n){return 'lib_marks_'+n}
+function marks(n){try{return JSON.parse(localStorage.getItem(marksKey(n))||'{}')}catch(_){return{}}}
+function setMarks(n,m){localStorage.setItem(marksKey(n),JSON.stringify(m))}
+function toggle(id){
+  const m=marks(cur.n);if(m[id])delete m[id];else m[id]=Date.now();setMarks(cur.n,m);
+  document.querySelector(`[data-id="${id}"]`).classList.toggle('done',!!m[id]);updateBar();
+}
+function updateBar(){
+  const on=view==='sec'&&cur&&isTreat(cur);$('bar').classList.toggle('on',on);
+  if(!on)return;const c=Object.keys(marks(cur.n)).length;
+  $('saveBtn').textContent='Сохранить ✓'+c;$('saveBtn').disabled=!c;
+}
+function first(t,max){const m=t.match(/^(.{8,}?[.!?])\s/);let s=m?m[1]:t;if(max&&s.length>max)s=s.slice(0,max).replace(/\s\S*$/,'')+'…';return s}
+async function saveSession(){
+  const pid=$('pat').value;if(!pid){toast('Выберите пациента внизу экрана');$('pat').focus();return}
+  const m=marks(cur.n);const ids=Object.keys(m);if(!ids.length)return;
+  const lines=[];let step=null;
+  for(const b of cur.blocks){
+    if(b.t==='step')step=b;
+    if(b.t==='item'&&m[b.id]){const sl=step?step.n+'. '+first(step.x,60):'';lines.push((sl?sl+' → ':'')+b.n+') '+first(b.x,90))}
+  }
+  const note='Мануальная терапия (Молостов, § '+cur.n+' '+cur.title+'):\n'+lines.map(l=>'• '+l).join('\n');
+  try{
+    const {data:ex}=await sb.from('therapy_sessions').select('id').eq('patient_id',pid);
+    const {error}=await sb.from('therapy_sessions').insert({patient_id:pid,session_number:(ex?ex.length:0)+1,session_date:new Date().toISOString(),note});
+    if(error)throw error;
+    setMarks(cur.n,{});renderSec(cur.n,true);toast('Сеанс сохранён в карточку пациента');
+  }catch(err){toast('Не сохранилось: '+(err.message||err))}
+}
+async function loadPatients(){
+  try{const {data}=await sb.from('patients').select('id,full_name').order('full_name');patients=data||[];
+    const pre=qs.get('pid')||localStorage.getItem('lib_pid')||'';
+    $('pat').innerHTML='<option value="">Пациент…</option>'+patients.map(p=>`<option value="${e(p.id)}"${p.id===pre?' selected':''}>${e(p.full_name||'Без имени')}</option>`).join('');
+  }catch(_){}
+}
+$('pat').onchange=()=>localStorage.setItem('lib_pid',$('pat').value);
+
+/* ---------- экраны ---------- */
+function secText(s){return s.blocks.map(b=>b.x||'').join(' ')}
+function renderToc(){
+  view='toc';cur=null;$('title').textContent='Мануальная терапия';updateBar();
+  const saved=book&&localStorage.getItem('lib_saved_'+book.id)==String(book.version);
+  const q=query.trim().toLowerCase();
+  let list=book.sections;
+  const hits={};
+  if(q){list=list.filter(s=>{const t=(s.title+' '+secText(s)).toLowerCase();const i=t.indexOf(q);if(i<0)return false;hits[s.n]=(s.title+' '+secText(s)).slice(Math.max(0,i-50),i+90);return true})}
+  $('main').innerHTML=`<div class="book">${e(book.book)}</div><div class="chap">${e(book.chapter)}</div>
+  <div class="small">${saved?'Сохранено на телефоне, открывается без интернета':'Сохраняю рисунки на телефон…'}</div>
+  <input class="search" id="q" placeholder="Поиск по главе" value="${e(query)}">
+  ${list.map(s=>`<button class="sec" onclick="openSec(${s.n})"><span class="n">§ ${s.n}</span><span class="t">${e(s.title)}${isTreat(s)?'<br><span class="tag">Порядок работы, отметки приёмов</span>':''}${hits[s.n]?`<span class="hit">…${e(hits[s.n])}…</span>`:''}</span></button>`).join('')||'<div class="muted">Ничего не нашлось</div>'}`;
+  const qi=$('q');qi.oninput=()=>{query=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{renderToc();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
+}
+function openSec(n){history.pushState({sec:n},'','#'+n);renderSec(n)}
+function renderSec(n,keepScroll){
+  const s=book.sections.find(x=>x.n===n);if(!s)return renderToc();
+  const y=window.scrollY;view='sec';cur=s;$('title').textContent='§ '+s.n;
+  const m=marks(n),treat=isTreat(s);
+  let h=`<div class="st-h">${e(s.title)}</div><div class="txt">`;
+  if(treat)h+=`<div class="note">Этапы идут строго по порядку книги. Отмечайте выполненные приёмы, внизу выберите пациента и сохраните сеанс в его карточку.</div>`;
+  const bl=s.blocks;
+  for(let i=0;i<bl.length;i++){
+    const b=bl[i];
+    if(b.t==='step'){const f=first(b.x);h+=`<div class="step"><span class="num">${e(b.n)}.</span><b>${e(f)}</b> ${e(b.x.slice(f.length))}</div>`}
+    else if(b.t==='item'){const f=first(b.x);h+=`<div class="item${m[b.id]?' done':''}" data-id="${b.id}"><span class="num">${e(b.n)})</span><div class="body"><b>${e(f)}</b> ${e(b.x.slice(f.length))}</div>${treat?`<button class="chk" onclick="toggle('${b.id}')" aria-label="Сделано">✓</button>`:''}</div>`}
+    else if(b.t==='img'){
+      h+=`<figure><span class="ph" onclick="zoomImg(this)"><span class="wait" data-f="${e(b.f)}" style="width:${Math.min(b.w||220,700)}px;height:${Math.round(Math.min(b.w||220,700)*(b.h||150)/(b.w||220))}px">Рисунок…</span></span></figure>`}
+    else if(b.t==='cap'){h+=`<figcaption style="text-align:center;margin:-6px 0 14px">${e(b.x)}</figcaption>`}
+    else h+=`<p>${e(b.x)}</p>`;
+  }
+  const idx=book.sections.indexOf(s),pv=book.sections[idx-1],nx=book.sections[idx+1];
+  h+=`</div><div class="pager">${pv?`<button class="tb" onclick="openSec(${pv.n})">← § ${pv.n}</button>`:'<span style="flex:1"></span>'}${nx?`<button class="tb r" onclick="openSec(${nx.n})">§ ${nx.n} →</button>`:'<span style="flex:1"></span>'}</div>`;
+  $('main').innerHTML=h;window.scrollTo(0,keepScroll?y:0);updateBar();
+  document.querySelectorAll('.wait[data-f]').forEach(async el=>{
+    try{const u=await imgUrl(el.dataset.f);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}catch(_){el.textContent='Рисунок не загрузился'}
+  });
+}
+function zoomImg(ph){
+  const im=ph.querySelector('img');if(!im)return;
+  const fig=ph.closest('figure');const cap=fig&&fig.nextElementSibling&&fig.nextElementSibling.tagName==='FIGCAPTION'?fig.nextElementSibling.textContent:'';
+  $('zimg').src=im.src;$('zcap').textContent=cap;$('zoom').classList.add('on');history.pushState({zoom:1},'');
+}
+function closeZoom(){if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');if(history.state&&history.state.zoom)history.back()}}
+function route(){
+  const n=parseInt(location.hash.slice(1));
+  if(n&&book.sections.some(s=>s.n===n))renderSec(n);else renderToc();
+}
+window.onpopstate=()=>{if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');return}if(book)route()};
+function goBack(){
+  if($('zoom').classList.contains('on')){closeZoom();return}
+  if(view==='sec'){if(history.state&&history.state.sec)history.back();else{history.replaceState(null,'',location.pathname+location.search);renderToc()}return}
+  location.href=qs.get('pid')?'../crm/index.html':'../index.html';
+}
+// Жест «назад» в приложении: закрываем рисунок, потом параграф, потом выходим
+window.akabaneBack=function(){
+  if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');return true}
+  if(view==='sec'){history.replaceState(null,'',location.pathname+location.search);renderToc();window.scrollTo(0,0);return true}
+  return false;
+};
+
+(async()=>{
+  const s=await akabaneAuth(sb,{why:'Книги открываются только после входа. На телефоне вход нужен один раз.'});
+  if(!s){$('main').innerHTML='<div class="note">Без входа книгу не открыть.</div>';return}
+  loadPatients();loadBook();
+})();
+</script>
+</body>
+</html>

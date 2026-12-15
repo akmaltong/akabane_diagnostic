@@ -534,6 +534,7 @@ function renderDetail(){
       <div class="d-acts">
         <button class="btn btn-v" onclick="openDiag('${p.id}')">▶ Диагностика</button>
         <button class="btn btn-s" onclick="openCab('${p.id}')">Кабинет</button>
+        <button class="btn btn-s" onclick="location.href='../library/index.html?pid=${p.id}'">📖 Мануальная</button>
         <button class="btn btn-ic" title="Удалить пациента" onclick="delPat('${p.id}')">🗑</button>
         ${waLink?`<a class="btn btn-ic" href="${e(waLink)}" target="_blank" title="WhatsApp">💬</a>`:''}
         ${p.phone?`<a class="btn btn-ic" href="tel:${e(pHref(p.phone))}" title="Позвонить">📞</a>`:''}

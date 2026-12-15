@@ -27,6 +27,19 @@ const portal = { patient: patients[0], diagnostics, messages, therapy_sessions: 
 const session = { access_token: 'x', refresh_token: 'y', token_type: 'bearer', expires_in: 3600 * 24 * 365, expires_at: Math.floor(now / 1000) + 3600 * 24 * 365,
   user: { id: 'u1', aud: 'authenticated', role: 'authenticated', email: 'demo@example.com' } };
 
+// Made-up stand-in for the closed book (the real text never goes into this repo).
+const fakeBook = { id: 'demo', version: 1, book: 'Пример книги', chapter: 'Глава 5. Пример главы', intro: [], sections: [
+  { n: 60, title: 'Вводный параграф', blocks: [{ t: 'step', n: '1', x: 'Первый пункт. Обычный текст для проверки вида.', id: 's1' }, { t: 'p', x: 'Абзац текста для проверки, как читается на телефоне.' }] },
+  { n: 70, title: 'Мануальная терапия при примере поясничного отдела', blocks: [
+    { t: 'p', x: 'Работа проводится в строго определённой последовательности.' },
+    { t: 'step', n: '1', x: 'Расслабление мышц. Пример описания этапа.', id: 's1' },
+    { t: 'item', n: '1', x: 'Первый приём. Положение на спине, описание приёма для проверки.', id: 's1-i1' },
+    { t: 'img', f: 'a.jpg', w: 300, h: 200 }, { t: 'cap', x: 'Рисунок 1. Пример подписи.' },
+    { t: 'item', n: '2', x: 'Второй приём. Положение на животе.', id: 's1-i2' },
+    { t: 'step', n: '2', x: 'Тракция. Пример второго этапа.', id: 's2' },
+    { t: 'item', n: '1', x: 'Приём тракции. Описание.', id: 's2-i1' }] },
+  { n: 71, title: 'Следующий параграф', blocks: [{ t: 'p', x: 'Текст.' }] }] };
+const logo = fs.readFileSync('assets/kungfuman-logo.png');
 const browser = await chromium.launch();
 async function shoot(name, path, { width = 390, height = 844, signedIn = true, after } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'ru-RU', timezoneId: 'Asia/Dushanbe' });
@@ -41,6 +54,10 @@ async function shoot(name, path, { width = 390, height = 844, signedIn = true, a
       const t = u.pathname.split('/')[3];
       if (route.request().method() !== 'GET') return route.fulfill({ json: [] });
       return route.fulfill({ json: tables[t] || [] });
+    }
+    if (u.pathname.startsWith('/storage/v1/object/library/')) {
+      if (u.pathname.endsWith('book.json')) return route.fulfill({ json: fakeBook });
+      return route.fulfill({ body: logo, contentType: 'image/png' });
     }
     if (u.pathname.startsWith('/realtime/')) return route.abort();
     return route.fulfill({ json: [] });
@@ -71,4 +88,7 @@ await shoot('11-patient', '/patient/index.html?t=tok0');
 await shoot('12-patient-bad', '/patient/index.html');
 await shoot('14-patient-oldlink', '/patient/index.html?id=p0', { signedIn: false });
 await shoot('15-patient-oldlink-staff', '/patient/index.html?id=p0');
+await shoot('16-lib-toc', '/library/index.html');
+await shoot('17-lib-section', '/library/index.html?pid=p0', { after: async p => { await p.evaluate(() => openSec(70)); await p.waitForTimeout(800); await p.click('[data-id="s1-i1"] .chk'); } });
+await shoot('18-lib-login', '/library/index.html', { signedIn: false });
 await browser.close();
