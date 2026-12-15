@@ -31,16 +31,17 @@ jobs:
         run: |
           KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" shared/config.js | head -1)
           S=https://ytalluctuccinghqaotw.supabase.co/storage/v1
-          F=molostov/ch5/book.json
           fail=0
-          a=$(curl -s -o /dev/null -w "%{http_code}" "$S/object/library/$F" -H "apikey: $KEY")
-          p=$(curl -s -o /dev/null -w "%{http_code}" "$S/object/public/library/$F")
-          echo "book without login -> HTTP $a, public link -> HTTP $p"
-          [ "$a" -ge 400 ] && [ "$p" -ge 400 ] || fail=1
           SH="apikey: $SUPABASE_SERVICE_KEY"
           case "$SUPABASE_SERVICE_KEY" in eyJ*) AH="Authorization: Bearer $SUPABASE_SERVICE_KEY";; *) AH="X-None: 1";; esac
           pub=$(curl -s "$S/bucket/library" -H "$SH" -H "$AH" | python3 -c "import sys,json;print(json.load(sys.stdin).get('public'))")
-          size=$(curl -s -o /dev/null -w "%{size_download}" "$S/object/library/$F" -H "$SH" -H "$AH")
-          echo "bucket public: $pub, book.json bytes: $size"
-          [ "$pub" = "False" ] && [ "$size" -gt 100000 ] || fail=1
+          echo "bucket public: $pub"
+          [ "$pub" = "False" ] || fail=1
+          for F in molostov/ch5/book.json molostov/acupressure/book.json; do
+            a=$(curl -s -o /dev/null -w "%{http_code}" "$S/object/library/$F" -H "apikey: $KEY")
+            p=$(curl -s -o /dev/null -w "%{http_code}" "$S/object/public/library/$F")
+            size=$(curl -s -o /dev/null -w "%{size_download}" "$S/object/library/$F" -H "$SH" -H "$AH")
+            echo "$F: without login -> HTTP $a, public link -> HTTP $p, bytes for the app: $size"
+            [ "$a" -ge 400 ] && [ "$p" -ge 400 ] && [ "$size" -gt 100000 ] || fail=1
+          done
           exit $fail
