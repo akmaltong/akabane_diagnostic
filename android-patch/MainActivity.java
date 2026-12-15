@@ -5,8 +5,6 @@ import android.content.Intent;
 import android.content.ContentValues;
 import android.os.Build;
 import android.os.Environment;
-import android.print.PageRange;
-import android.print.PdfPrint;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
@@ -52,6 +50,7 @@ public class MainActivity extends BridgeActivity {
     private boolean ttsReady = false;
     private ActivityResultLauncher<Intent> dictationLauncher;
     private long lastBackAt = 0;
+    private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
     private WebView pdfView; // держим ссылку, пока печатается PDF
 
     @Override
@@ -185,10 +184,33 @@ public class MainActivity extends BridgeActivity {
             if (tts != null && ttsReady && text != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "akabane");
         }
 
-        /** Отчёт (HTML) → PDF-файл → копия в «Загрузки/Akabane» + окно «Поделиться» (Telegram, WhatsApp…). */
+        /** Готовый PDF (base64 из страницы) → файл → копия в «Загрузки/Akabane» + окно «Поделиться». */
         @JavascriptInterface
-        public void makePdf(final String html, final String fileName) {
-            runOnUiThread(() -> createPdf(html, fileName));
+        public void savePdf(final String base64, final String fileName, final String mode) {
+            final boolean share = !"save".equals(mode);
+            final String name = safeName(fileName);
+            try {
+                byte[] data = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "pdf");
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+                final File out = new File(dir, name);
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) { fos.write(data); }
+                runOnUiThread(() -> {
+                    if (share) { sharePdf(out); return; }
+                    String saved = saveToDownloads(out);
+                    if (saved != null) pdfResult(true, "PDF сохранён в " + saved);
+                    else { pdfResult(true, "Выберите, куда сохранить PDF"); sharePdf(out); }
+                });
+            } catch (Throwable t) {
+                pdfResult(false, "Не получилось сохранить PDF: " + t.getMessage());
+            }
+        }
+
+        /** Запасной путь: системное окно печати с «Сохранить как PDF». */
+        @JavascriptInterface
+        public void printPdf(final String html, final String fileName) {
+            runOnUiThread(() -> printViaSystem(html, safeName(fileName)));
         }
     }
 
@@ -206,69 +228,29 @@ public class MainActivity extends BridgeActivity {
         runOnUiThread(() -> wv.evaluateJavascript(js, null));
     }
 
-    private void createPdf(String html, String fileName) {
-        final String name = safeName(fileName);
+    private void printViaSystem(String html, String name) {
         final WebView v = new WebView(this);
         pdfView = v;
         v.getSettings().setJavaScriptEnabled(false);
-        v.getSettings().setLoadsImagesAutomatically(true);
-        v.setWebViewClient(new WebViewClient() {
-            private boolean started = false;
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                if (started) return;
-                started = true;
-                // даём картинкам точек догрузиться
-                view.postDelayed(() -> printToPdf(view, name), 1200);
+        final boolean[] done = {false};
+        final Runnable go = () -> {
+            if (done[0]) return;
+            done[0] = true;
+            try {
+                PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                pm.print(name, v.createPrintDocumentAdapter(name), new PrintAttributes.Builder()
+                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+            } catch (Throwable t) {
+                pdfResult(false, "Не получилось открыть печать: " + t.getMessage());
             }
+        };
+        v.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) { ui.postDelayed(go, 800); }
         });
         v.loadDataWithBaseURL("https://akabane.app/", html, "text/html", "UTF-8", null);
-    }
-
-    private void printToPdf(WebView view, String name) {
-        final PrintAttributes attrs = new PrintAttributes.Builder()
-                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                .setResolution(new PrintAttributes.Resolution("pdf", "pdf", 300, 300))
-                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                .build();
-        final PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(name);
-        File dir = new File(getCacheDir(), "pdf");
-        //noinspection ResultOfMethodCallIgnored
-        dir.mkdirs();
-        final File out = new File(dir, name);
-        try {
-            PdfPrint.write(adapter, attrs, out, new PdfPrint.Callback() {
-                @Override
-                public void onDone(File file) {
-                    runOnUiThread(() -> {
-                        pdfView = null;
-                        String saved = saveToDownloads(file);
-                        sharePdf(file);
-                        pdfResult(true, saved != null ? "PDF сохранён в " + saved : "PDF готов");
-                    });
-                }
-
-                @Override
-                public void onError(String message) {
-                    runOnUiThread(() -> fallbackPrint(view, name, message));
-                }
-            });
-        } catch (Throwable t) {
-            fallbackPrint(view, name, String.valueOf(t));
-        }
-    }
-
-    /** Если прямую запись PDF система не дала — обычное окно печати с «Сохранить как PDF». */
-    private void fallbackPrint(WebView view, String name, String reason) {
-        try {
-            PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
-            pm.print(name, view.createPrintDocumentAdapter(name), new PrintAttributes.Builder()
-                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
-            pdfResult(true, "Выберите «Сохранить как PDF»");
-        } catch (Throwable t) {
-            pdfResult(false, "Не получилось создать PDF: " + reason);
-        }
-        pdfView = null;
+        // если страница так и не сообщила о загрузке — всё равно открываем печать
+        ui.postDelayed(go, 8000);
     }
 
     private String saveToDownloads(File file) {

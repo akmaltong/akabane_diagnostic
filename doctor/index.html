@@ -2058,39 +2058,70 @@ function showPdfReady(blob, name) {
   const sh = document.getElementById('pdf-share');
   if (sh) sh.onclick = () => navigator.share({ files: [file], title: 'Диагностика Акабане' }).catch(e => { if (e && e.name !== 'AbortError') save(); });
 }
-async function exportPatientPdf(session) {
-  session = session || currentReportSession || getActiveSession();
-  if (!session) { toast('Нет данных для отчёта'); return; }
-  if (_pdfBusy) { toast('PDF уже готовится…'); return; }
-  const name = reportPdfName(session);
-  if (window.AkabaneNative && typeof AkabaneNative.makePdf === 'function') {
-    _pdfBusy = true; toast('Готовлю PDF…');
-    setTimeout(() => { _pdfBusy = false; }, 30000);
-    AkabaneNative.makePdf(generatePatientReportHTML(session, false), name);
-    return;
-  }
-  _pdfBusy = true; toast('Готовлю PDF…');
+// То же окно «PDF готов», что и в браузере, но кнопки работают через телефон
+function showPdfReadyNative(b64, name) {
+  let ov = document.getElementById('pdf-ready');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'pdf-ready'; ov.className = 'modal-overlay'; document.body.appendChild(ov); }
+  ov.classList.remove('hidden');
+  ov.innerHTML = `<div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">PDF готов</div>
+    <div style="color:var(--text2,#9898b8);font-size:13px;margin-bottom:14px">${escapeHTML(name)}</div>
+    <button class="btn btn-primary" id="pdf-share" style="width:100%;margin-bottom:8px">📤 Отправить (Telegram, WhatsApp…)</button>
+    <button class="btn btn-secondary" id="pdf-save" style="width:100%;margin-bottom:8px">💾 Сохранить на телефон</button>
+    <button class="btn btn-secondary" style="width:100%" onclick="document.getElementById('pdf-ready').classList.add('hidden')">Закрыть</button></div>`;
+  ov.onclick = e => { if (e.target === ov) ov.classList.add('hidden'); };
+  document.getElementById('pdf-share').onclick = () => AkabaneNative.savePdf(b64, name, 'share');
+  document.getElementById('pdf-save').onclick = () => AkabaneNative.savePdf(b64, name, 'save');
+}
+const HTML2PDF_SRC = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';
+async function buildReportPdf(session, name, out) {
   const holder = document.createElement('div');
   try {
-    await loadScriptOnce('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js');
+    await loadScriptOnce(HTML2PDF_SRC);
     holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#0b0b12';
     holder.innerHTML = reportStyle().replace(/@media\(max-width:800px\)/, '@media(max-width:1px)') + generatePatientReportBody(session, false);
     document.body.appendChild(holder);
     await inlineReportImages(holder);
-    const blob = await html2pdf().set({
+    return await html2pdf().set({
       margin: 0, filename: name,
-      image: { type: 'jpeg', quality: 0.92 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#0b0b12', windowWidth: 794 },
+      image: { type: 'jpeg', quality: 0.85 },
+      html2canvas: { scale: 1.6, useCORS: true, backgroundColor: '#0b0b12', windowWidth: 794 },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'] }
-    }).from(holder).outputPdf('blob');
+    }).from(holder).outputPdf(out);
+  } finally { holder.remove(); }
+}
+function withTimeout(p, ms) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+}
+async function exportPatientPdf(session) {
+  session = session || currentReportSession || getActiveSession();
+  if (!session) { toast('Нет данных для отчёта'); return; }
+  if (_pdfBusy) { toast('PDF ещё готовится, подождите…'); return; }
+  const name = reportPdfName(session);
+  const nat = window.AkabaneNative;
+  _pdfBusy = true; toast('Готовлю PDF…');
+  try {
+    if (nat && typeof nat.savePdf === 'function') {
+      // В приложении: PDF собирается здесь, телефон сохраняет его в «Загрузки» и открывает «Поделиться»
+      const uri = await withTimeout(buildReportPdf(session, name, 'datauristring'), 60000);
+      const b64 = String(uri).slice(String(uri).indexOf(',') + 1);
+      showPdfReadyNative(b64, name);
+      _pdfBusy = false;
+      return;
+    }
+    const blob = await withTimeout(buildReportPdf(session, name, 'blob'), 60000);
     showPdfReady(blob, name);
+    _pdfBusy = false;
   } catch (e) {
     console.warn('PDF failed', e);
-    toast('Не получилось создать PDF, открываю печать');
-    printPatientReport();
-  } finally {
-    holder.remove(); _pdfBusy = false;
+    _pdfBusy = false;
+    if (nat && typeof nat.printPdf === 'function') {
+      toast('Открываю окно печати — выберите «Сохранить как PDF»');
+      nat.printPdf(generatePatientReportHTML(session, false), name);
+    } else {
+      toast('Не получилось создать PDF, открываю печать');
+      printPatientReport();
+    }
   }
 }
 
