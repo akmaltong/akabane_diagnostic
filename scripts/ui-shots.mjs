@@ -44,12 +44,18 @@ const fakeBook = { id: 'demo', version: 1, book: 'Пример книги', chap
     { t: 'item', n: 'GI.4', pt: 1, x: '(тонизируется) - другой пример описания.', id: 's1-i2' }] }] };
 // Made-up stand-in for the acupressure book: § 19 signs per meridian and §§ 24–47 treatment sections.
 const fakeAcu = { id: 'molostov-acupressure', version: 1, book: 'Пример книги', chapter: '', sections: [
+  { n: 2, ch: 'Глава 1. Пример', title: 'Топография примера точек', blocks: [
+    ...[1, 2, 3, 4, 5].map(i => ({ t: 'item', n: 'Р.' + i, pt: 1, id: 't' + i, x: '. Пример-' + i + ' (пример перевода) — пример описания места точки номер ' + i + '. Показания: пример.' })),
+    { t: 'img', f: 'p.jpg', w: 300, h: 200 }, { t: 'cap', x: 'Рисунок 1. Пример рисунка меридиана.' }] },
+  { n: 15, ch: 'Глава 1. Пример', title: 'Топография примера внеканальных точек', blocks: [
+    { t: 'item', n: 'ВТ.1', pt: 1, id: 'v1', x: '. Пример-вт, «пример». Локализация: пример места.' }] },
   { n: 19, title: 'Пример диагностики', blocks: Array.from({ length: 12 }, (_, k) => [
     { t: 'p', x: 'АБВГДЕЖЗИКЛМ'[k] + '. Меридиан пример ' + (k + 1) + '.' },
     { t: 'p', x: 'Избыток энергии: пример признака один, пример признака два, пример признака три, ещё один длинный пример признака.' },
     { t: 'p', x: 'Недостаток энергии: пример признака четыре, пример признака пять, пример признака шесть.' }]).flat() },
   ...Array.from({ length: 24 }, (_, k) => ({ n: 24 + k, title: 'Лечение примера ' + (24 + k), blocks: [
-    { t: 'p', x: 'Болезни, вызывающие пример: пример болезни (70%), другой пример (40%), третий пример (20%) и др. Дальше текст.' }] }))] };
+    { t: 'p', x: 'Болезни, вызывающие пример: пример болезни (70%), другой пример (40%), третий пример (20%) и др. Дальше текст.' },
+    { t: 'item', n: 'Р.5', pt: 1, id: 'x1', x: '(седатируется) - пример.' }] }))] };
 const logo = fs.readFileSync('assets/kungfuman-logo.png');
 const browser = await chromium.launch();
 async function shoot(name, path, { width = 390, height = 844, signedIn = true, after } = {}) {
@@ -103,6 +109,10 @@ await shoot('16-lib-shelf', '/library/index.html');
 await shoot('16-lib-toc', '/library/index.html?book=molostov-ch5');
 await shoot('17-lib-points', '/library/index.html?book=molostov-ch5&pid=p0#71', { after: click('[data-id="s1-i2"] .chk') });
 await shoot('17-lib-section', '/library/index.html?book=molostov-ch5&pid=p0', { after: async p => { await p.evaluate(() => openSec(70)); await p.waitForTimeout(800); await p.click('[data-id="s1-i1"] .chk'); } });
+await shoot('20-pts-home', '/library/index.html?book=points');
+await shoot('20-pts-search', '/library/index.html?book=points', { after: async p => { await p.fill('#q', 'р5'); await p.waitForTimeout(600); } });
+await shoot('20-pts-card', '/library/index.html?book=points#p-P5', { height: 1400 });
+await shoot('20-pts-link', '/library/index.html?book=molostov-ch5#71', { after: async p => { await p.waitForTimeout(800); await p.click('.item.pt .num.ptl', { timeout: 5000 }); } });
 await shoot('18-lib-login', '/library/index.html', { signedIn: false });
 await shoot('19-doctor-results', '/doctor/index.html?patient_id=p0', { height: 1700, after: async p => { await p.evaluate(() => { renderResultsContent({ patient: 'Дилноза Каримова', date: '15.12.2026', results: [], analysis: { excess: ['Лёгкие (Левая)', 'Лёгкие (Правая)'], deficiency: ['Почки (Правая)'], severe: ['Печень (Левая)'] } }, document.getElementById('results-content')); openModal('results-modal'); }); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.bk-card').scrollIntoView()); } });
 await browser.close();

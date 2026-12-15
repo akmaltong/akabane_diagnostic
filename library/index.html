@@ -66,6 +66,8 @@ mark{background:var(--k-gold-d);color:var(--k-gold);border-radius:3px}
 .act{display:inline-block;font-size:13px;font-weight:800;border-radius:20px;padding:2px 9px;margin-right:2px}
 .act.sed{color:#9fc7ff;background:rgba(80,140,255,.16)}
 .act.ton{color:#ffc58a;background:rgba(255,150,60,.16)}
+.sec .n.ptn{font-size:16px;min-width:58px}
+.ptl{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -190,9 +192,10 @@ function fsBtns(on){document.querySelectorAll('.fs').forEach(b=>b.style.display=
 function renderShelf(){
   view='shelf';cur=null;book=null;B=null;$('title').textContent='Книги';fsBtns(false);updateBar();
   $('main').innerHTML=`<div class="small" style="margin-bottom:12px">Книги закрыты для всех, кроме вас. Открытая один раз книга дальше читается без интернета.</div>`+
+  `<button class="sec shelf" onclick="openBook('${REF.id}')"><span class="n">🔎</span><span class="t"><span class="book">${e(REF.author)}</span><br>${e(REF.title)}<span class="hit">${e(REF.sub)}</span>${localStorage.getItem(savedKey(ACU))?'<span class="tag">На телефоне</span>':''}</span></button>`+
   BOOKS.map(b=>`<button class="sec shelf" onclick="openBook('${b.id}')"><span class="n">📖</span><span class="t"><span class="book">${e(b.author)}</span><br>${e(b.title)}<span class="hit">${e(b.sub)}</span>${localStorage.getItem(savedKey(b.id))?'<span class="tag">На телефоне</span>':''}</span></button>`).join('');
 }
-function openBook(id){query='';history.pushState({book:id},'',urlFor(id));loadBook(id)}
+function openBook(id){query='';ptQuery='';history.pushState({book:id},'',urlFor(id));route();window.scrollTo(0,0)}
 function secText(s){return s.blocks.map(b=>b.x||'').join(' ')}
 function renderToc(){
   view='toc';cur=null;$('title').textContent=B.title.split('.')[0];fsBtns(false);updateBar();
@@ -240,6 +243,7 @@ function renderSec(n,keepScroll){
   document.querySelectorAll('.wait[data-f]').forEach(async el=>{
     try{const u=await imgUrl(el.dataset.f);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}catch(_){el.textContent='Рисунок не загрузился'}
   });
+  linkCodes();
 }
 function zoomImg(ph){
   const im=ph.querySelector('img');if(!im)return;
@@ -247,13 +251,171 @@ function zoomImg(ph){
   $('zimg').src=im.src;$('zcap').textContent=cap;$('zoom').classList.add('on');history.pushState({zoom:1},'');
 }
 function closeZoom(){if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');if(history.state&&history.state.zoom)history.back()}}
+/* ---------- справочник точек ---------- */
+const REF={id:'points',title:'Справочник точек',author:'По книгам Молостова',sub:'Номер или китайское название точки: где она находится, рисунок, где применяется при лечении'};
+const ACU='molostov-acupressure';
+const GRP={2:'Лёгкие',3:'Толстая кишка',4:'Желудок',5:'Селезёнка и поджелудочная',6:'Сердце',7:'Тонкая кишка',8:'Мочевой пузырь',9:'Почки',10:'Перикард',11:'Три полости тела',12:'Жёлчный пузырь',13:'Печень',14:'Срединные меридианы',15:'Внеканальные точки',16:'«Новые» точки',17:'Ушные точки'};
+const LAT={'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','Х':'X','У':'Y'};
+function nk(s){return String(s).toUpperCase().replace(/[АВЕКМНОРСТХУ]/g,c=>LAT[c]).replace(/[^A-Z0-9]/g,'')}
+function sq(s){return String(s).toLowerCase().replace(/ё/g,'е').replace(/[\s\-–—.,«»()]+/g,'')}
+const CODE_RE=/(?<![A-Za-zА-Яа-яЁё])(BT|HT|YT|RP|GI|IG|TR|VB|MC|P|E|C|V|R|F|T|J)\s?\.\s?(\d{1,3})(?!\d)/g;
+const PT_P=/^\s*((?:ВТ|НТ|УТ|RP|RР|GI|IG|TR|VB|MC|МС|[PРEЕCСVRFTТJ])\s?\.\s?\d{1,3})\s*\.\s*/;
+function latText(s){return String(s).replace(/[АВЕКМНОРСТХУ]/g,c=>LAT[c])}
+const CYR={a:'а',c:'с',e:'е',o:'о',p:'р',x:'х',y:'у',A:'А',B:'В',C:'С',E:'Е',H:'Н',K:'К',M:'М',O:'О',P:'Р',T:'Т',X:'Х',Y:'У'};
+function ptName(x){
+  const t=x.replace(/^[\s.]+/,'').replace(/^[^\s(«,.:]+/,w=>w.replace(/[acepxyABCEHKMOPTXY]/g,c=>CYR[c]));
+  const m=t.match(/^([А-ЯЁ][А-ЯЁа-яё\-]*(?:[\s\-][а-яё]+)*?)(?=\s*[(«,.:]|\s+[—–-]\s|\s+[А-ЯЁа-яё]+[\s:])/);
+  let name=m?m[1].trim():'';
+  if(!name){const f=t.split(/[.:]/)[0].trim();if(f.length&&f.length<=32&&/^[А-ЯЁа-яё]/.test(f))name=f}
+  let rest=t.slice(name.length);
+  const tr=rest.match(/^\s*,?\s*(?:\(([^)]{2,70})\)|«([^»]{2,70})»)/);
+  return {name,tr:tr?(tr[1]||tr[2]).trim():''};
+}
+function plural(n,a,b,c){const t=n%100,u=n%10;return n+' '+(t>10&&t<20?c:u===1?a:u>=2&&u<=4?b:c)}
+function shortSec(s){
+  if(s.n>=24&&s.n<=47&&/энерги/i.test(s.title))return GRP[2+Math.floor((s.n-24)/2)]+': '+(s.n%2?'недостаток':'избыток')+' энергии';
+  const m=s.title.match(/болезней с (избытком|недостатком) энергии в меридиане (.+?)\.?$/i);
+  if(m)return (m[1].toLowerCase()==='избытком'?'Избыток энергии':'Недостаток энергии')+', '+m[2].replace(/\s*\(.*$/,'');
+  return s.title;
+}
+function actOf(x){const m=x.match(/^\(?\s*(седатир|тонизир)/i);return m?(/^сед/i.test(m[1])?'седатировать':'тонизировать'):''}
+function buildIndex(acu,others){
+  const list=[],byKey={},groups=[],uses={};
+  for(const s of acu.sections){
+    if(!/^Топография/i.test(s.title))continue;
+    const g={n:s.n,title:GRP[s.n]||s.title,keys:[]};
+    const pend=[];let lastImg=null;
+    s.blocks.forEach(b=>{
+      let code=null,x=null;
+      if(b.t==='item'&&b.pt){code=b.n;x=b.x}
+      else if(b.t==='p'){const m=b.x.match(PT_P);if(m){code=m[1];x=b.x.slice(m[0].length)}}
+      else if(b.t==='img'){lastImg={f:b.f,w:b.w,h:b.h,cap:''};pend.forEach(p=>{if(!p.img)p.img=lastImg});pend.length=0}
+      else if(b.t==='cap'&&lastImg&&!lastImg.cap){lastImg.cap=b.x}
+      if(!code)return;
+      const k=nk(code);if(!k||byKey[k])return;
+      const nm=ptName(x);
+      const p={k,code:code.replace(/\s/g,''),name:nm.name,tr:nm.tr,x:x.replace(/^[\s.]+/,''),sec:s.n,grp:g.n,img:null};
+      p.s=sq(p.name);
+      list.push(p);byKey[k]=p;g.keys.push(k);pend.push(p);
+    });
+    pend.forEach(p=>{if(!p.img)p.img=lastImg});
+    if(g.keys.length)groups.push(g);
+  }
+  function use(k,bk,s,act){
+    if(!byKey[k])return;
+    const a=uses[k]||(uses[k]=[]);
+    let u=a.find(z=>z.book===bk.id&&z.n===s.n);
+    if(!u){u={book:bk.id,n:s.n,title:bk.id===ACU?shortSec(s):s.title,acts:[]};a.push(u)}
+    if(act&&!u.acts.includes(act))u.acts.push(act);
+  }
+  for(const bk of [acu].concat(others||[])){
+    for(const s of bk.sections){
+      if(bk.id===ACU&&/^Топография/i.test(s.title))continue;
+      for(const b of s.blocks){
+        if(b.t==='item'&&b.pt)use(nk(b.n),bk,s,actOf(b.x));
+        if(b.x&&b.t!=='img'){const t=latText(b.x);let m;CODE_RE.lastIndex=0;while((m=CODE_RE.exec(t)))use(m[1]+m[2],bk,s,'')}
+      }
+    }
+  }
+  return {list,byKey,groups,uses};
+}
+function searchPts(P,q){
+  q=q.trim();if(!q)return [];
+  const qk=nk(q),qs=sq(q);
+  if(/^[A-Z]{1,2}\d{1,3}$/.test(qk))return P.byKey[qk]?[P.byKey[qk]]:P.list.filter(p=>p.k.startsWith(qk));
+  if(/^\d{1,3}$/.test(qs))return P.list.filter(p=>p.k.replace(/^[A-Z]+/,'')===qs);
+  if(qs.length<2)return [];
+  const a=[],b=[],c=[];
+  for(const p of P.list){
+    if(p.s&&p.s.startsWith(qs))a.push(p);
+    else if(sq(p.tr).includes(qs)||(p.s&&p.s.includes(qs)))b.push(p);
+    else if(qs.length>=4&&sq(p.x).includes(qs))c.push(p);
+  }
+  return a.concat(b,c).slice(0,80);
+}
+let PTS=null, pointsMode=false, ptQuery='';
+async function cacheGetB(base,name){try{const c=await caches.open(CACHE);const r=await c.match(CKEY+base+name);return r?await r.blob():null}catch(_){return null}}
+async function loadJson(id){
+  const bk=BOOKS.find(x=>x.id===id);let bl=await cacheGetB(bk.base,'book.json');
+  if(!bl){const {data,error}=await sb.storage.from(BUCKET).download(bk.base+'book.json');if(error)throw error;bl=data;try{const c=await caches.open(CACHE);await c.put(CKEY+bk.base+'book.json',new Response(bl))}catch(_){}}
+  return JSON.parse(await bl.text());
+}
+function ensureIndex(){
+  if(PTS)return Promise.resolve(PTS);
+  if(ensureIndex.p)return ensureIndex.p;
+  return ensureIndex.p=(async()=>{
+    const acu=(book&&book.id===ACU)?book:await loadJson(ACU);
+    const others=[];for(const id of BOOKS.map(b=>b.id).filter(x=>x!==ACU)){try{others.push(await loadJson(id))}catch(_){}}
+    PTS=buildIndex(acu,others);PTS.acu=acu;return PTS;
+  })().catch(err=>{ensureIndex.p=null;throw err});
+}
+async function openPoints(){
+  pointsMode=true;B=BOOKS.find(x=>x.id===ACU);
+  if(!PTS){view='pts';$('title').textContent=REF.title;fsBtns(false);updateBar();$('main').innerHTML='<div class="muted">Открываю справочник…</div>';
+    try{await ensureIndex()}catch(err){console.warn(err);$('main').innerHTML=`<div class="note">Справочник пока не открылся. ${navigator.onLine?'Попробуйте ещё раз чуть позже.':'Нет интернета, а книга «Акупрессура» ещё не сохранена на телефон. Откройте её один раз с интернетом.'}</div>`;return}}
+  if(bookParam()!==REF.id)return;
+  book=PTS.acu;showPoints();prefetchImages(book);
+}
+function showPoints(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('p-')&&PTS.byKey[h.slice(2)])return renderPt(h.slice(2));
+  if(h.startsWith('g-')&&PTS.groups.some(g=>g.n===+h.slice(2)))return renderPtGroup(+h.slice(2));
+  renderPtHome();
+}
+function ptLoc(p){let r=p.x;if(p.name&&r.startsWith(p.name))r=r.slice(p.name.length);return r.replace(/^\s*,?\s*(\([^)]*\)|«[^»]*»)/,'').replace(/^[\s.,:—–-]+/,'')}
+function ptRow(p){return `<button class="sec" onclick="openPt('${p.k}')"><span class="n ptn">${e(p.code)}</span><span class="t">${e(p.name||'')}${p.tr?` <span class="muted">«${e(p.tr)}»</span>`:''}<span class="hit">${e(first(ptLoc(p),110))}</span></span></button>`}
+function renderPtHome(){
+  view='pts';cur=null;$('title').textContent=REF.title;fsBtns(false);updateBar();
+  const res=searchPts(PTS,ptQuery);
+  let h=`<div class="book">${e(REF.author)}</div><div class="small">${plural(PTS.list.length,'точка','точки','точек')} из главы «Топография» книги «Акупрессура». Нажмите номер точки в любой книге, чтобы открыть её здесь.</div>
+  <input class="search" id="q" placeholder="Номер или название: Р.5, Е36, хэ-гу" value="${e(ptQuery)}" autocomplete="off">`;
+  if(ptQuery.trim())h+=res.length?res.map(ptRow).join(''):'<div class="muted">Такой точки не нашлось. Номер пишите так: Р.5, Е.36, VB.34, ВТ.3.</div>';
+  else h+=PTS.groups.map(g=>`<button class="sec" onclick="openPtGroup(${g.n})"><span class="n ptn">${e(PTS.byKey[g.keys[0]].code.replace(/[.\d]+$/,''))}</span><span class="t">${e(g.title)}<span class="hit">${plural(g.keys.length,'точка','точки','точек')}</span></span></button>`).join('');
+  $('main').innerHTML=h;
+  const qi=$('q');qi.oninput=()=>{ptQuery=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{renderPtHome();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},200)};
+}
+function openPtGroup(n){history.pushState({grp:n},'',urlFor(REF.id)+'#g-'+n);renderPtGroup(n);window.scrollTo(0,0)}
+function renderPtGroup(n){
+  const g=PTS.groups.find(x=>x.n===n);view='ptg';cur=null;$('title').textContent=g.title;fsBtns(false);updateBar();
+  $('main').innerHTML=`<div class="book">${e(REF.title)}</div><div class="st-h">${e(g.title)}</div>`+g.keys.map(k=>ptRow(PTS.byKey[k])).join('')+
+  `<button class="tb" style="margin-top:8px" onclick="openBookSec('${ACU}',${n})">Читать § ${n} в книге</button>`;
+}
+function openPt(k){
+  if(bookParam()===REF.id){history.pushState({pt:k},'',urlFor(REF.id)+'#p-'+k);renderPt(k);window.scrollTo(0,0);return}
+  history.pushState({pt:k},'',urlFor(REF.id)+'#p-'+k);route();window.scrollTo(0,0);
+}
+function openBookSec(id,n){history.pushState({sec:n,book:id,fromPts:1},'',urlFor(id)+'#'+n);route();window.scrollTo(0,0)}
+function renderPt(k){
+  const p=PTS.byKey[k];view='pt';cur=null;$('title').textContent=p.code;fsBtns(true);updateBar();
+  const us=PTS.uses[k]||[];
+  const tr=us.filter(u=>u.book===ACU&&u.n>=24),oth=us.filter(u=>!(u.book===ACU&&u.n>=24));
+  const ul=u=>`<button class="sec" onclick="openBookSec('${u.book}',${u.n})"><span class="n">§ ${u.n}</span><span class="t">${e(u.title)}${u.acts.length?'<br>'+u.acts.map(a=>`<span class="act ${a[0]==='с'?'sed':'ton'}">${a}</span>`).join(' '):''}${u.book!==ACU?`<span class="hit">${e((BOOKS.find(b=>b.id===u.book)||{}).label||'')}</span>`:''}</span></button>`;
+  let h=`<div class="book">${e(GRP[p.grp]||'')}</div><div class="st-h"><span style="color:var(--k-gold)">${e(p.code)}</span> ${e(p.name||'')}</div>${p.tr?`<div class="muted" style="margin:-8px 0 12px">«${e(p.tr)}»</div>`:''}<div class="txt">`;
+  if(p.img)h+=`<figure><span class="ph" onclick="zoomImg(this)"><span class="wait" data-f="${e(p.img.f)}" style="width:${Math.min(p.img.w||220,700)}px;height:${Math.round(Math.min(p.img.w||220,700)*(p.img.h||150)/(p.img.w||220))}px">Рисунок…</span></span></figure>${p.img.cap?`<figcaption style="text-align:center;margin:-6px 0 14px">${e(p.img.cap)}</figcaption>`:''}`;
+  h+=`<p>${e(p.x)}</p></div>`;
+  if(tr.length)h+=`<div class="chhead">Лечение по меридианам, где есть эта точка</div>`+tr.map(ul).join('');
+  if(oth.length)h+=`<div class="chhead">Ещё упоминается</div>`+oth.map(ul).join('');
+  h+=`<button class="tb" style="margin-top:12px" onclick="openBookSec('${ACU}',${p.sec})">Топография, § ${p.sec}</button>`;
+  $('main').innerHTML=h;
+  document.querySelectorAll('.wait[data-f]').forEach(async el=>{
+    try{const u=await imgUrl(el.dataset.f);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}catch(_){el.textContent='Рисунок не загрузился'}
+  });
+}
+function linkCodes(){
+  ensureIndex().then(P=>{
+    if(view!=='sec')return;
+    document.querySelectorAll('.item.pt .num').forEach(el=>{const k=nk(el.textContent);if(P.byKey[k]&&!el.onclick){el.classList.add('ptl');el.onclick=()=>openPt(k)}});
+  }).catch(()=>{});
+}
 function show(){
   const n=parseInt(location.hash.slice(1));
   if(n&&book.sections.some(s=>s.n===n))renderSec(n);else renderToc();
 }
 function route(){
   const id=bookParam();
-  if(!id)return renderShelf();
+  if(!id){pointsMode=false;return renderShelf()}
+  if(id===REF.id)return openPoints();
+  pointsMode=false;B=BOOKS.find(x=>x.id===id)||B;
   if(!book||book.id!==id)return loadBook(id);
   show();
 }
@@ -263,6 +425,8 @@ function toToc(){history.replaceState(null,'',urlFor(book.id));renderToc();windo
 function goBack(){
   if($('zoom').classList.contains('on')){closeZoom();return}
   if(qs.get('from')==='doctor'){history.back();return}
+  if(view==='pt'||view==='ptg'){if(history.state&&(history.state.pt||history.state.grp))history.back();else{history.replaceState(null,'',urlFor(REF.id));renderPtHome();window.scrollTo(0,0)}return}
+  if(view==='pts'){if(history.state&&history.state.book===REF.id)history.back();else toShelf();return}
   if(view==='sec'){if(history.state&&history.state.sec)history.back();else toToc();return}
   if(view==='toc'){if(history.state&&history.state.book)history.back();else toShelf();return}
   location.href=qs.get('pid')?'../crm/index.html':'../index.html';
@@ -271,6 +435,9 @@ function goBack(){
 window.akabaneBack=function(){
   if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');return true}
   if(qs.get('from')==='doctor')return false; // назад по истории, к результату замера
+  if(history.state&&(history.state.pt||history.state.grp||history.state.fromPts))return false; // шаг назад по истории
+  if(view==='pt'||view==='ptg'){history.replaceState(null,'',urlFor(REF.id));renderPtHome();return true}
+  if(view==='pts'){toShelf();return true}
   if(view==='sec'){toToc();return true}
   if(view==='toc'){toShelf();return true}
   return false;
