@@ -364,15 +364,18 @@ async function loadCloudHistory(patientId) {
   } catch(e) { console.warn('Cloud history load failed:', e); }
 }
 function openCRM(){ window.location.href = '../crm/index.html'; }
-function openPatientCabinet(){
-  if (window.currentAkabanePatient && window.currentAkabanePatient.id) {
-    window.location.href = '../patient/index.html?id=' + encodeURIComponent(window.currentAkabanePatient.id);
-    return;
-  }
-  const h = loadHistory();
-  const s = h && h[0];
-  if (s && s.patientId) window.location.href = '../patient/index.html?id=' + encodeURIComponent(s.patientId);
-  else alert('Сначала выберите пациента в CRM или проведите диагностику пациента');
+async function openPatientCabinet(){
+  let pid = window.currentAkabanePatient && window.currentAkabanePatient.id;
+  if (!pid) { const h = loadHistory(); const s = h && h[0]; pid = s && s.patientId; }
+  if (!pid) { alert('Сначала выберите пациента в CRM или проведите диагностику пациента'); return; }
+  // Кабинет открывается по личной ссылке с ключом пациента
+  try {
+    if (akabaneSupabase) {
+      const r = await akabaneSupabase.from('patients').select('access_token').eq('id', pid).maybeSingle();
+      if (r.data && r.data.access_token) { window.location.href = '../patient/index.html?t=' + encodeURIComponent(r.data.access_token); return; }
+    }
+  } catch (e) { console.warn(e); }
+  window.location.href = '../patient/index.html?id=' + encodeURIComponent(pid);
 }
 </script>
 

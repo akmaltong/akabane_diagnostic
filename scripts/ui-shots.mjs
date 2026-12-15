@@ -69,4 +69,6 @@ await shoot('09-doctor-history', '/doctor/index.html', { after: p => p.evaluate(
 await shoot('10-doctor-settings', '/doctor/index.html', { after: p => p.evaluate(() => showPage('settings')) });
 await shoot('11-patient', '/patient/index.html?t=tok0');
 await shoot('12-patient-bad', '/patient/index.html');
+await shoot('14-patient-oldlink', '/patient/index.html?id=p0', { signedIn: false });
+await shoot('15-patient-oldlink-staff', '/patient/index.html?id=p0');
 await browser.close();

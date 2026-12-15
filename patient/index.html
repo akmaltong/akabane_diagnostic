@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Akabane Patient</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../shared/auth-gate.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
 <link rel="stylesheet" href="../shared/theme.css">
 <style>
@@ -399,8 +400,11 @@ async function sendMsg(){
     await load();
   }catch(e){err(e.message||e)}
 }
-function closed(text){
-  document.querySelector('.app').innerHTML='<div class="no-id"><h2>Личный кабинет</h2><p class="mut">'+esc(text)+'</p></div>';
+function closed(text,extra){
+  document.querySelector('.app').innerHTML='<div class="no-id"><h2>Личный кабинет</h2><p class="mut">'+esc(text)+'</p>'+(extra||'')+'</div>';
+}
+function staffSignIn(){
+  window.akabaneAuth(sb,{why:'Войдите как специалист, и кабинет этого пациента откроется.'}).then(()=>location.reload());
 }
 async function load(){
   try{
@@ -411,7 +415,8 @@ async function load(){
         const p=await sb.from('patients').select('access_token').eq('id',legacyId).maybeSingle();
         if(p.data&&p.data.access_token){location.replace('?t='+encodeURIComponent(p.data.access_token));return;}
       }
-      closed('Эта ссылка устарела. Попросите у специалиста новую ссылку на личный кабинет.');
+      closed('Это ссылка старого вида. Пациенту нужна новая ссылка из карточки в CRM.',
+        '<button class="btn btn2" style="max-width:320px;margin:18px auto 0" onclick="staffSignIn()">Я специалист, войти</button>');
       return;
     }
     if(!token){
