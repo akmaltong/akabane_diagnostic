@@ -1,0 +1,22 @@
+name: library-upload
+on:
+  push:
+    branches: ['library-upload']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Key or upload
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          mkdir -p out
+          if [ -f library-upload/bundle.tar.enc ]; then
+            python3 scripts/library_upload.py upload
+          else
+            python3 scripts/library_upload.py key
+          fi
+          rm -rf out
