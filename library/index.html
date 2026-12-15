@@ -261,6 +261,7 @@ function toShelf(){history.replaceState(null,'',urlFor(null));query='';renderShe
 function toToc(){history.replaceState(null,'',urlFor(book.id));renderToc();window.scrollTo(0,0)}
 function goBack(){
   if($('zoom').classList.contains('on')){closeZoom();return}
+  if(qs.get('from')==='doctor'){history.back();return}
   if(view==='sec'){if(history.state&&history.state.sec)history.back();else toToc();return}
   if(view==='toc'){if(history.state&&history.state.book)history.back();else toShelf();return}
   location.href=qs.get('pid')?'../crm/index.html':'../index.html';
@@ -268,6 +269,7 @@ function goBack(){
 // Жест «назад» в приложении: рисунок → параграф → оглавление → полка → выход
 window.akabaneBack=function(){
   if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');return true}
+  if(qs.get('from')==='doctor')return false; // назад по истории, к результату замера
   if(view==='sec'){toToc();return true}
   if(view==='toc'){toShelf();return true}
   return false;

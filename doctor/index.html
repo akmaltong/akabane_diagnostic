@@ -130,6 +130,12 @@
   .time-normal { color: var(--green); }
 
   .protocol-text { font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+  .bk-card { display:block; width:100%; text-align:left; background:var(--bg3); border:1px solid var(--border); border-left:4px solid var(--blue); border-radius:12px; padding:11px 12px; margin-bottom:8px; color:var(--text); font:inherit; cursor:pointer; }
+  .bk-card.ex { border-left-color:var(--red); }
+  .bk-card .bk-h { font-weight:700; font-size:15px; }
+  .bk-card .bk-s { font-size:12px; color:var(--text2); margin-top:3px; }
+  .bk-card .bk-d { font-size:13px; color:var(--text2); margin-top:6px; line-height:1.45; }
+  .bk-link { background:none; border:0; color:var(--accent); font:inherit; font-size:13px; font-weight:600; padding:6px 0; cursor:pointer; text-align:left; }
   .protocol-text b { color: var(--accent); }
 
   .point-card-images { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:12px; }
@@ -1497,6 +1503,9 @@ function renderResultsContent(session, container) {
     html += `<div class="results-section"><div class="tags-wrap"><span class="tag tag-green">✅ Все меридианы в норме</span></div></div>`;
   }
 
+  // Лечение по книге Молостова «Акупрессура»: какой параграф открыть по итогам замера
+  html += bookTreatHTML(session.analysis);
+
   // Protocol
   html += `<div class="results-section">
     <div class="results-section-title">💊 Протокол лечения</div>
@@ -1504,9 +1513,87 @@ function renderResultsContent(session, container) {
   </div>`;
 
   container.innerHTML = html;
+  fillBookTreat(container);
 
   // Draw chart after insert
   setTimeout(() => drawChart(session.results), 50);
+}
+
+// ═══════════════════════════════════════════
+// BOOK: В. Д. Молостов, «Акупрессура». Текст книги лежит в закрытом хранилище,
+// в этом файле только номера параграфов.
+// ═══════════════════════════════════════════
+const BOOK_ACU = { id: 'molostov-acupressure', base: 'molostov/acupressure/' };
+const BOOK_ACU_SEC = { 'Лёгкие':[24,25], 'Толстая кишка':[26,27], 'Желудок':[28,29], 'Селезёнка/Поджелудочная':[30,31],
+  'Сердце':[32,33], 'Тонкая кишка':[34,35], 'Мочевой пузырь':[36,37], 'Почки':[38,39], 'Перикард':[40,41],
+  'Тройной обогреватель':[42,43], 'Жёлчный пузырь':[44,45], 'Печень':[46,47] };
+function bookTreatItems(analysis) {
+  const lab = e => typeof e === 'string' ? e : (e && (e.label || e.organ)) || '';
+  const out = [], seen = {};
+  const add = (list, kind) => (list || []).map(lab).forEach(l => {
+    const organ = String(l).split(' (')[0], side = (String(l).match(/\(([^)]+)\)/) || [])[1] || '';
+    const pair = BOOK_ACU_SEC[organ]; if (!pair) return;
+    const key = organ + kind;
+    if (seen[key]) { if (side && !seen[key].sides.includes(side)) seen[key].sides.push(side); return; }
+    seen[key] = { organ, kind, n: pair[kind === 'ex' ? 0 : 1], sides: side ? [side] : [] };
+    out.push(seen[key]);
+  });
+  add(analysis.excess, 'ex'); add(analysis.deficiency, 'def'); add(analysis.severe, 'def');
+  return out;
+}
+function bookTreatHTML(analysis) {
+  const items = bookTreatItems(analysis || {});
+  let h = `<div class="results-section"><div class="results-section-title">📖 Лечение по книге «Акупрессура»</div>`;
+  if (!items.length) h += `<div style="font-size:13px;color:var(--text2);margin-bottom:6px">Дисбаланса нет, лечить по меридианам не нужно.</div>`;
+  for (const it of items) {
+    const ex = it.kind === 'ex';
+    h += `<button class="bk-card ${ex ? 'ex' : ''}" onclick="openBookSec(${it.n})">
+      <div class="bk-h">${it.organ}: ${ex ? 'избыток энергии' : 'недостаток энергии'}</div>
+      <div class="bk-s">${it.sides.length ? it.sides.join(', ') + ' · ' : ''}§ ${it.n}, порядок точек с отметками →</div>
+      <div class="bk-d" data-bk="${it.n}"></div></button>`;
+  }
+  h += `<button class="bk-link" onclick="openBookSec(19)">Как читать результат: § 19 «Энергетическая диагностика» →</button><br>
+    <button class="bk-link" onclick="openBookSec(18)">Законы энергетического воздействия: § 18 →</button></div>`;
+  return h;
+}
+function openBookSec(n) {
+  const cur = window.currentAkabanePatient || {};
+  const pid = /^[0-9a-f-]{36}$/i.test(cur.id || '') ? cur.id : '';
+  try { sessionStorage.setItem('akabane_reopen_results', '1'); } catch (_) {}
+  location.href = '../library/index.html?book=' + BOOK_ACU.id + '&from=doctor' + (pid ? '&pid=' + encodeURIComponent(pid) : '') + '#' + n;
+}
+let bookAcuData = null;
+async function loadBookAcu() {
+  if (bookAcuData) return bookAcuData;
+  const key = 'https://library.local/' + BOOK_ACU.base + 'book.json';
+  let blob = null;
+  try { const c = await caches.open('akabane-library-v2'); const r = await c.match(key); if (r) blob = await r.blob(); } catch (_) {}
+  if (!blob && akabaneSupabase) {
+    const { data, error } = await akabaneSupabase.storage.from('library').download(BOOK_ACU.base + 'book.json');
+    if (error) throw error;
+    blob = data;
+    try { const c = await caches.open('akabane-library-v2'); await c.put(key, new Response(blob)); } catch (_) {}
+  }
+  if (!blob) return null;
+  return bookAcuData = JSON.parse(await blob.text());
+}
+// Какие болезни книга связывает с этим дисбалансом: короткая строка под кнопкой
+async function fillBookTreat(container) {
+  const els = [...container.querySelectorAll('.bk-d[data-bk]')];
+  if (!els.length) return;
+  let book = null;
+  try { book = await loadBookAcu(); } catch (_) {}
+  if (!book) return;
+  for (const el of els) {
+    const sec = book.sections.find(x => x.n === +el.dataset.bk); if (!sec) continue;
+    const p = sec.blocks.slice(0, 5).find(b => b.t === 'p' && /болезн/i.test(b.x) && /\(\d+\s*%\)/.test(b.x));
+    if (!p) continue;
+    const ci = p.x.indexOf(':');
+    let t = (ci > 0 && ci < 160 ? p.x.slice(ci + 1) : p.x).trim();
+    const em = t.match(/^(.*?(и др\.|и т\. ?д\.|и другие\.))/); if (em) t = em[1];
+    if (t.length > 200) t = t.slice(0, 200).replace(/[,\s][^,]*$/, '') + '…';
+    el.textContent = 'По книге: ' + t;
+  }
 }
 
 // ═══════════════════════════════════════════
@@ -2441,6 +2528,8 @@ initPatientFromUrl().then(async () => {
   const pid = window.currentAkabanePatient && window.currentAkabanePatient.id;
   await loadCloudHistory(pid || null);
   showLastResults();
+  // Вернулись из книги: снова открываем результат замера
+  if (sessionStorage.getItem('akabane_reopen_results')) { sessionStorage.removeItem('akabane_reopen_results'); if (patientHistory().length) showResults(); }
   resumeProgressIfAny();
 });
 </script>
