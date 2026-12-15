@@ -2076,13 +2076,13 @@ const H2C_SRC = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas
 const JSPDF_SRC = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
 // Каждая страница отчёта рисуется отдельно: одна огромная картинка на весь отчёт
 // на телефоне превышает лимит размера и выходит пустой
-const PDF_BUILD = 39;
+const PDF_BUILD = 40;
 // Каждая страница отчёта рисуется отдельно и по частям не выше экрана:
 // на телефоне html2canvas рисует только то, что помещается в высоту окна, а остальное оставлял белым
 async function buildReportPdf(session, name, out) {
   await loadScriptOnce(H2C_SRC);
   await loadScriptOnce(JSPDF_SRC);
-  const BG = '#0b0b12', SCALE = 1.5, W = 794;
+  const BG = '#0b0b12', SCALE = 2, W = 430;   // ширина как на экране телефона
   const cover = document.createElement('div');
   cover.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b0b12;color:#eeeef6;display:flex;align-items:center;justify-content:center;font:600 16px system-ui,sans-serif';
   cover.textContent = 'Готовлю PDF…';
@@ -2093,8 +2093,9 @@ async function buildReportPdf(session, name, out) {
   win.appendChild(holder);
   const sy = window.scrollY;
   try {
-    holder.innerHTML = reportStyle().replace(/@media\(max-width:800px\)/, '@media(max-width:1px)') + generatePatientReportBody(session, false)
-      + `<style>.report-page{margin:0!important;border:0!important;box-shadow:none!important;width:${W}px!important;min-height:1123px!important}</style>`;
+    // Тот же вид, что в приложении: телефонная раскладка, без пустых листов A4
+    holder.innerHTML = reportStyle().replace(/@media\(max-width:800px\)/, '@media all') + generatePatientReportBody(session, false)
+      + `<style>.report-page{margin:0!important;box-shadow:none!important;width:${W}px!important;min-height:0!important;border-left:0!important;border-right:0!important}</style>`;
     document.body.appendChild(cover);
     document.body.appendChild(win);
     window.scrollTo(0, 0);
@@ -2102,41 +2103,39 @@ async function buildReportPdf(session, name, out) {
     await Promise.all([...holder.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
     const pages = [...holder.querySelectorAll('.report-page')];
     const sliceH = Math.max(300, Math.min(600, (window.innerHeight || 640) - 40));
-    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
-    const PW = 210, PH = 297;
+    const PW = 595.28, K = PW / W, MAXH = 14000;   // pt; лист шириной A4, высотой с раздел
+    let pdf = null;
     for (let i = 0; i < pages.length; i++) {
       pages.forEach((p, j) => { p.style.display = j === i ? '' : 'none'; });
       const pg = pages[i];
       const ph = Math.ceil(pg.getBoundingClientRect().height);
-      const full = document.createElement('canvas');
-      full.width = Math.round(W * SCALE); full.height = Math.round(ph * SCALE);
-      const ctx = full.getContext('2d');
-      ctx.fillStyle = BG; ctx.fillRect(0, 0, full.width, full.height);
-      for (let off = 0; off < ph; off += sliceH) {
-        cover.textContent = `Готовлю PDF… страница ${i + 1} из ${pages.length}`;
-        const h = Math.min(sliceH, ph - off);
-        win.style.height = h + 'px';
-        pg.style.position = 'relative'; pg.style.top = (-off) + 'px';
-        const part = await html2canvas(win, {
-          scale: SCALE, useCORS: true, backgroundColor: BG, logging: false,
-          width: W, height: h, windowWidth: W, windowHeight: Math.max(h, window.innerHeight || h), x: 0, y: 0, scrollX: 0, scrollY: 0,
-          onclone: doc => {
-            for (const el of [doc.documentElement, doc.body]) {
-              el.style.setProperty('overflow', 'visible', 'important');
-              el.style.setProperty('background', BG, 'important');
+      const chunk = Math.floor(MAXH / K);
+      for (let c0 = 0; c0 < ph; c0 += chunk) {
+        const chH = Math.min(chunk, ph - c0);
+        const fmt = [PW, chH * K];
+        if (!pdf) pdf = new window.jspdf.jsPDF({ unit: 'pt', format: fmt, orientation: fmt[1] >= PW ? 'p' : 'l', compress: true });
+        else pdf.addPage(fmt, fmt[1] >= PW ? 'p' : 'l');
+        pdf.setFillColor(11, 11, 18); pdf.rect(0, 0, PW, fmt[1], 'F');
+        for (let off = c0; off < c0 + chH; off += sliceH) {
+          cover.textContent = `Готовлю PDF… раздел ${i + 1} из ${pages.length}`;
+          const h = Math.min(sliceH, c0 + chH - off);
+          win.style.height = h + 'px';
+          pg.style.position = 'relative'; pg.style.top = (-off) + 'px';
+          const part = await html2canvas(win, {
+            scale: SCALE, useCORS: true, backgroundColor: BG, logging: false,
+            width: W, height: h, windowWidth: W, windowHeight: Math.max(h, window.innerHeight || h), x: 0, y: 0, scrollX: 0, scrollY: 0,
+            onclone: doc => {
+              for (const el of [doc.documentElement, doc.body]) {
+                el.style.setProperty('overflow', 'visible', 'important');
+                el.style.setProperty('background', BG, 'important');
+              }
             }
-          }
-        });
-        ctx.drawImage(part, 0, Math.round(off * SCALE), full.width, Math.round(h * SCALE));
-        part.width = part.height = 0;
+          });
+          pdf.addImage(part.toDataURL('image/jpeg', 0.88), 'JPEG', 0, (off - c0) * K, PW, h * K);
+          part.width = part.height = 0;
+        }
       }
       pg.style.position = ''; pg.style.top = '';
-      let w = PW, h = full.height * PW / full.width;
-      if (h > PH) { w = w * PH / h; h = PH; }
-      if (i > 0) pdf.addPage();
-      pdf.setFillColor(11, 11, 18); pdf.rect(0, 0, PW, PH, 'F');
-      pdf.addImage(full.toDataURL('image/jpeg', 0.85), 'JPEG', (PW - w) / 2, 0, w, h);
-      full.width = full.height = 0;
     }
     pdf.setProperties({ title: name.replace(/\.pdf$/, ''), creator: 'Akabane, отчёт v' + PDF_BUILD });
     return out === 'blob' ? pdf.output('blob') : pdf.output('datauristring');
@@ -2195,7 +2194,15 @@ function generatePatientReportBody(session, embedded=false) {
   const sedPoints = [...new Set(therapy.filter(x=>x.kind==='Седация').map(x=>x.point))];
   const tonPoints = [...new Set(therapy.filter(x=>x.kind==='Тонизация').map(x=>x.point))];
   const style = embedded ? reportStyle() : '';
-  const pointCards = therapy.map(item => {
+  // Одна карточка на точку: левая и правая сторона одного меридиана вместе
+  const cardItems = [];
+  for (const it of therapy) {
+    const same = cardItems.find(c => c.kind === it.kind && c.organ === it.organ && c.point === it.point);
+    if (same) { if (it.side && !same.sides.includes(it.side)) same.sides.push(it.side); }
+    else cardItems.push({ ...it, sides: it.side ? [it.side] : [] });
+  }
+  for (const c of cardItems) c.side = c.sides.length > 1 ? 'Левая и Правая' : (c.sides[0] || '');
+  const pointCards = cardItems.map(item => {
     const a = item.atlas;
     const img = a?.images?.[0]?.src ? `<img class="point-img" src="${a.images[0].src}" alt="${escapeHTML(item.point)}">` : `<div class="no-img">Фото точки<br>не встроено</div>`;
     return `<section class="report-page"><div class="page-head"><div><b>${item.point}</b> · ${escapeHTML(a?.title || item.point)}</div><span>${escapeHTML(item.kind)} · ${escapeHTML(item.organ)} ${escapeHTML(item.side)}</span></div><div class="point-grid"><div>${img}</div><div><h3>Локализация</h3><p>${nl2br(shortenText(a?.location || extractSection(a?.text || '', 'Локализация') || 'Открой источник для сверки локализации.', 70))}</p><h3>Функции</h3><p>${nl2br(shortenText(a?.functions || extractSection(a?.text || '', 'Функции'), 90))}</p><h3>Показания</h3><p>${nl2br(shortenText(a?.indications || extractSection(a?.text || '', 'Показания'), 90))}</p><h3>Техника</h3><p>${nl2br(shortenText(a?.technique || extractSection(a?.text || '', 'Техника'), 55))}</p></div></div></section>`;

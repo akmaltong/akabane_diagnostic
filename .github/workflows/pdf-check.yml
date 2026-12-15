@@ -30,16 +30,18 @@ jobs:
         run: |
           mkdir -p pages && pdftoppm -r 40 -png report.pdf pages/p
           python3 scripts/pdf_pages_check.py pages/p
-      - name: Print a small preview of pages 1, 2, 5 and 6 (base64 JPEG)
+      - name: Print a small preview of the first pages and the last one (base64 JPEG)
         if: always()
         run: |
           python3 - <<'PY'
-          import base64, io
+          import base64, io, glob
           from PIL import Image
-          ims = [Image.open(f'pages/p-{n:02d}.png').convert('RGB') for n in (1, 2, 5, 6)]
-          w, h = ims[0].size
-          m = Image.new('RGB', (w * len(ims), h))
-          for i, im in enumerate(ims): m.paste(im, (i * w, 0))
+          files = sorted(glob.glob('pages/p-*.png'))
+          pick = files[:5] + files[-1:]
+          ims = [Image.open(f).convert('RGB') for f in pick]
+          w = max(i.size[0] for i in ims); h = min(max(i.size[1] for i in ims), 900)
+          m = Image.new('RGB', (w * len(ims), h), (255, 255, 255))
+          for i, im in enumerate(ims): m.paste(im.crop((0, 0, im.size[0], min(h, im.size[1]))), (i * w, 0))
           b = io.BytesIO(); m.save(b, 'JPEG', quality=70)
           print('PREVIEW_B64 ' + base64.b64encode(b.getvalue()).decode())
           PY
