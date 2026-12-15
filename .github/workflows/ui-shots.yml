@@ -16,6 +16,20 @@ jobs:
           python3 -m http.server 8080 >/dev/null 2>&1 &
           sleep 2
           node scripts/ui-shots.mjs http://127.0.0.1:8080 shots
+      - name: Print shots as base64 JPEG
+        if: always()
+        run: |
+          pip install pillow -q
+          python3 - <<'X'
+          import base64, io, glob
+          from PIL import Image
+          for f in sorted(glob.glob('shots/*.png')):
+              im = Image.open(f).convert('RGB')
+              if im.width > 400: im = im.resize((int(im.width*0.6), int(im.height*0.6)))
+              im = im.crop((0, 0, im.width, min(im.height, 2600)))
+              b = io.BytesIO(); im.save(b, 'JPEG', quality=62)
+              print('SHOT', f.split('/')[-1][:-4], base64.b64encode(b.getvalue()).decode())
+          X
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ui-shots, path: shots/, retention-days: 7 }
