@@ -15,9 +15,11 @@ jobs:
         with: { node-version: 20 }
       - name: Install tools
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
-          npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
           pip install pillow
+          sudo apt-get update -q || true
+          sudo apt-get install -y -q poppler-utils
+          npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - name: Build the report PDF in a phone-sized browser
         run: |
           python3 -m http.server 8080 >/dev/null 2>&1 &
