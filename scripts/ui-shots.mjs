@@ -38,7 +38,10 @@ const fakeBook = { id: 'demo', version: 1, book: 'Пример книги', chap
     { t: 'item', n: '2', x: 'Второй приём. Положение на животе.', id: 's1-i2' },
     { t: 'step', n: '2', x: 'Тракция. Пример второго этапа.', id: 's2' },
     { t: 'item', n: '1', x: 'Приём тракции. Описание.', id: 's2-i1' }] },
-  { n: 71, title: 'Следующий параграф', blocks: [{ t: 'p', x: 'Текст.' }] }] };
+  { n: 71, ch: 'Глава 2. Пример', title: 'Лечение примера при избытке энергии', blocks: [
+    { t: 'step', n: '1', x: 'Воздействие на пример точек.', id: 's1' },
+    { t: 'item', n: 'Р.5', pt: 1, x: '(седатируется) - пример описания места точки.', id: 's1-i1' },
+    { t: 'item', n: 'GI.4', pt: 1, x: '(тонизируется) - другой пример описания.', id: 's1-i2' }] }] };
 const logo = fs.readFileSync('assets/kungfuman-logo.png');
 const browser = await chromium.launch();
 async function shoot(name, path, { width = 390, height = 844, signedIn = true, after } = {}) {
@@ -88,7 +91,9 @@ await shoot('11-patient', '/patient/index.html?t=tok0');
 await shoot('12-patient-bad', '/patient/index.html');
 await shoot('14-patient-oldlink', '/patient/index.html?id=p0', { signedIn: false });
 await shoot('15-patient-oldlink-staff', '/patient/index.html?id=p0');
-await shoot('16-lib-toc', '/library/index.html');
-await shoot('17-lib-section', '/library/index.html?pid=p0', { after: async p => { await p.evaluate(() => openSec(70)); await p.waitForTimeout(800); await p.click('[data-id="s1-i1"] .chk'); } });
+await shoot('16-lib-shelf', '/library/index.html');
+await shoot('16-lib-toc', '/library/index.html?book=molostov-acupressure');
+await shoot('17-lib-points', '/library/index.html?book=molostov-acupressure&pid=p0#71', { after: click('[data-id="s1-i2"] .chk') });
+await shoot('17-lib-section', '/library/index.html?book=molostov-ch5&pid=p0', { after: async p => { await p.evaluate(() => openSec(70)); await p.waitForTimeout(800); await p.click('[data-id="s1-i1"] .chk'); } });
 await shoot('18-lib-login', '/library/index.html', { signedIn: false });
 await browser.close();

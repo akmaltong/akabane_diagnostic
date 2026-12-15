@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мануальная терапия · Akabane</title>
+<title>Книги · Akabane</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../shared/auth-gate.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
@@ -59,16 +59,23 @@ figcaption{font-size:14px;color:var(--k-text2);margin-top:6px;line-height:1.4}
 .zoom .x{position:fixed;top:10px;right:12px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#232337;color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;z-index:60;display:none;max-width:90vw}
 mark{background:var(--k-gold-d);color:var(--k-gold);border-radius:3px}
+.chhead{font-family:var(--k-head);font-size:19px;font-weight:700;color:var(--k-gold);margin:18px 0 9px}
+.shelf .n{font-size:26px;min-width:38px}
+.shelf .t{font-size:18px}
+.item.pt .num{min-width:52px;color:var(--k-gold);font-family:var(--k-head);font-size:18px}
+.act{display:inline-block;font-size:13px;font-weight:800;border-radius:20px;padding:2px 9px;margin-right:2px}
+.act.sed{color:#9fc7ff;background:rgba(80,140,255,.16)}
+.act.ton{color:#ffc58a;background:rgba(255,150,60,.16)}
 </style>
 </head>
 <body>
 <div class="top">
   <button class="tb" id="back" onclick="goBack()">←</button>
-  <h1 id="title">Мануальная терапия</h1>
+  <h1 id="title">Книги</h1>
   <button class="tb fs" onclick="font(-1)" title="Мельче">A−</button>
   <button class="tb fs" onclick="font(1)" title="Крупнее">A+</button>
 </div>
-<div class="wrap" id="main"><div class="muted">Открываю книгу…</div></div>
+<div class="wrap" id="main"><div class="muted">Открываю книги…</div></div>
 <div class="bar" id="bar"><div class="row">
   <select id="pat"><option value="">Пациент…</option></select>
   <button class="save" id="saveBtn" onclick="saveSession()">Сохранить ✓0</button>
@@ -78,52 +85,62 @@ mark{background:var(--k-gold-d);color:var(--k-gold);border-radius:3px}
 <script>
 const SB_URL='https://ytalluctuccinghqaotw.supabase.co',SB_KEY='sb_publishable_1rbvxxVRGzBVOYUKbMku4w_jEo8dQxd';
 const sb=supabase.createClient(SB_URL,SB_KEY);
-const BUCKET='library', BASE='molostov/ch5/', CACHE='akabane-library-v1', CKEY='https://library.local/';
+const BUCKET='library', CACHE='akabane-library-v2', CKEY='https://library.local/';
+const BOOKS=[
+  {id:'molostov-ch5',base:'molostov/ch5/',author:'В. Д. Молостов',title:'Иглотерапия и мануальная терапия',sub:'Глава 5. Мануальная терапия при остеохондрозах, § 60–74',label:'Мануальная терапия, Молостов',search:'Поиск по главе'},
+  {id:'molostov-acupressure',base:'molostov/acupressure/',author:'В. Д. Молостов',title:'Акупрессура. Лечение 250 болезней',sub:'Топография точек, энергетическая диагностика, лечение по меридианам при избытке и недостатке энергии',label:'Акупрессура, Молостов',search:'Поиск по книге'}
+];
 const qs=new URLSearchParams(location.search);
-let book=null, view='toc', cur=null, query='', patients=[], online=false;
+let book=null, B=null, view='shelf', cur=null, query='', patients=[], online=false;
 const $=id=>document.getElementById(id);
 const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>x.style.display='none',3200)}
 function font(d){let v=+(localStorage.getItem('lib_fs')||17)+d;v=Math.max(14,Math.min(24,v));localStorage.setItem('lib_fs',v);document.body.style.setProperty('--fs',v+'px')}
 font(0);
+try{caches.delete('akabane-library-v1')}catch(_){}
 
 /* ---------- хранение на телефоне (работает без интернета) ---------- */
-async function cacheGet(name){try{const c=await caches.open(CACHE);const r=await c.match(CKEY+name);return r?await r.blob():null}catch(_){return null}}
-async function cachePut(name,blob){try{const c=await caches.open(CACHE);await c.put(CKEY+name,new Response(blob))}catch(_){}}
+async function cacheGet(name){try{const c=await caches.open(CACHE);const r=await c.match(CKEY+B.base+name);return r?await r.blob():null}catch(_){return null}}
+async function cachePut(name,blob){try{const c=await caches.open(CACHE);await c.put(CKEY+B.base+name,new Response(blob))}catch(_){}}
 async function fetchFile(name){
-  const {data,error}=await sb.storage.from(BUCKET).download(BASE+name);
+  const {data,error}=await sb.storage.from(BUCKET).download(B.base+name);
   if(error)throw error;
   await cachePut(name,data);return data;
 }
 async function getFile(name){return (await cacheGet(name))||await fetchFile(name)}
+function savedKey(id){return 'lib_saved2_'+id}
 
-async function loadBook(){
+async function loadBook(id){
+  B=BOOKS.find(x=>x.id===id);if(!B){book=null;return renderShelf()}
+  book=null;$('main').innerHTML='<div class="muted">Открываю книгу…</div>';
   let blob=await cacheGet('book.json');
-  if(blob){book=JSON.parse(await blob.text());route();}
+  if(B.id!==bookParam())return;
+  if(blob){book=JSON.parse(await blob.text());show();}
   try{
     const fresh=await fetchFile('book.json');online=true;
+    if(B.id!==bookParam())return;
     const nb=JSON.parse(await fresh.text());
-    if(!book||nb.version!==book.version){book=nb;route();}
-    prefetchImages();
+    if(!book||nb.version!==book.version){book=nb;show();}
+    prefetchImages(book);
   }catch(err){
     console.warn(err);
-    if(!book){$('main').innerHTML=`<div class="note">Книгу пока не получилось открыть. ${navigator.onLine?'Возможно, ещё не выполнен шаг настройки в Supabase (файл shared/library.sql).':'Нет интернета, а на телефон книга ещё не сохранена. Откройте раздел один раз с интернетом.'}</div>`}
+    if(!book){$('main').innerHTML=`<div class="note">Книгу пока не получилось открыть. ${navigator.onLine?'Попробуйте ещё раз чуть позже.':'Нет интернета, а на телефон книга ещё не сохранена. Откройте её один раз с интернетом.'}</div>`}
   }
 }
 const urls={};
-async function imgUrl(f){if(urls[f])return urls[f];const b=await getFile('img/'+f);return urls[f]=URL.createObjectURL(b)}
-async function prefetchImages(){
-  if(!book)return;
-  const all=[];book.sections.forEach(s=>s.blocks.forEach(b=>{if(b.t==='img')all.push(b.f)}));
-  if(localStorage.getItem('lib_saved_'+book.id)==String(book.version)){return}
+async function imgUrl(f){const k=B.base+f;if(urls[k])return urls[k];const b=await getFile('img/'+f);return urls[k]=URL.createObjectURL(b)}
+async function prefetchImages(bk){
+  if(!bk)return;
+  const all=[];bk.sections.forEach(s=>s.blocks.forEach(b=>{if(b.t==='img')all.push(b.f)}));
+  if(localStorage.getItem(savedKey(bk.id))==String(bk.version))return;
   let n=0;
-  for(const f of all){try{if(!(await cacheGet('img/'+f)))await fetchFile('img/'+f);n++}catch(_){}}
-  if(n===all.length){localStorage.setItem('lib_saved_'+book.id,String(book.version));if(view==='toc')renderToc()}
+  for(const f of all){if(!B||B.id!==bk.id)return;try{if(!(await cacheGet('img/'+f)))await fetchFile('img/'+f);n++}catch(_){}}
+  if(n===all.length){localStorage.setItem(savedKey(bk.id),String(bk.version));if(view==='toc'&&book===bk)renderToc()}
 }
 
 /* ---------- отметки приёмов ---------- */
-function isTreat(s){return /^Мануальная терапия|грыж/i.test(s.title)}
-function marksKey(n){return 'lib_marks_'+n}
+function isTreat(s){return /^Мануальная терапия|грыж|^Лечение/i.test(s.title)}
+function marksKey(n){return 'lib_marks_'+book.id+'_'+n}
 function marks(n){try{return JSON.parse(localStorage.getItem(marksKey(n))||'{}')}catch(_){return{}}}
 function setMarks(n,m){localStorage.setItem(marksKey(n),JSON.stringify(m))}
 function toggle(id){
@@ -136,15 +153,20 @@ function updateBar(){
   $('saveBtn').textContent='Сохранить ✓'+c;$('saveBtn').disabled=!c;
 }
 function first(t,max){const m=t.match(/^(.{8,}?[.!?])\s/);let s=m?m[1]:t;if(max&&s.length>max)s=s.slice(0,max).replace(/\s\S*$/,'')+'…';return s}
+const ACT=/^\(?\s*(седатир\S*|тонизир\S*)\s*\)?\s*[-–—]?\s*/i;
+function itemLine(b){
+  if(b.pt){const m=b.x.match(ACT);return b.n+(m?' ('+m[1].replace(/[),.]+$/,'')+')':'')+' '+first(m?b.x.slice(m[0].length):b.x,70)}
+  return b.n+') '+first(b.x,90);
+}
 async function saveSession(){
   const pid=$('pat').value;if(!pid){toast('Выберите пациента внизу экрана');$('pat').focus();return}
   const m=marks(cur.n);const ids=Object.keys(m);if(!ids.length)return;
   const lines=[];let step=null;
   for(const b of cur.blocks){
     if(b.t==='step')step=b;
-    if(b.t==='item'&&m[b.id]){const sl=step?step.n+'. '+first(step.x,60):'';lines.push((sl?sl+' → ':'')+b.n+') '+first(b.x,90))}
+    if(b.t==='item'&&m[b.id]){const sl=step?step.n+'. '+first(step.x,60):'';lines.push((sl?sl+' → ':'')+itemLine(b))}
   }
-  const note='Мануальная терапия (Молостов, § '+cur.n+' '+cur.title+'):\n'+lines.map(l=>'• '+l).join('\n');
+  const note=B.label+', § '+cur.n+' '+cur.title+':\n'+lines.map(l=>'• '+l).join('\n');
   try{
     const {data:ex}=await sb.from('therapy_sessions').select('id').eq('patient_id',pid);
     const {error}=await sb.from('therapy_sessions').insert({patient_id:pid,session_number:(ex?ex.length:0)+1,session_date:new Date().toISOString(),note});
@@ -161,32 +183,51 @@ async function loadPatients(){
 $('pat').onchange=()=>localStorage.setItem('lib_pid',$('pat').value);
 
 /* ---------- экраны ---------- */
+function bookParam(){return new URLSearchParams(location.search).get('book')}
+function urlFor(id){const p=new URLSearchParams(location.search);if(id)p.set('book',id);else p.delete('book');const q=p.toString();return location.pathname+(q?'?'+q:'')}
+function fsBtns(on){document.querySelectorAll('.fs').forEach(b=>b.style.display=on?'':'none')}
+function renderShelf(){
+  view='shelf';cur=null;book=null;B=null;$('title').textContent='Книги';fsBtns(false);updateBar();
+  $('main').innerHTML=`<div class="small" style="margin-bottom:12px">Книги закрыты для всех, кроме вас. Открытая один раз книга дальше читается без интернета.</div>`+
+  BOOKS.map(b=>`<button class="sec shelf" onclick="openBook('${b.id}')"><span class="n">📖</span><span class="t"><span class="book">${e(b.author)}</span><br>${e(b.title)}<span class="hit">${e(b.sub)}</span>${localStorage.getItem(savedKey(b.id))?'<span class="tag">На телефоне</span>':''}</span></button>`).join('');
+}
+function openBook(id){query='';history.pushState({book:id},'',urlFor(id));loadBook(id)}
 function secText(s){return s.blocks.map(b=>b.x||'').join(' ')}
 function renderToc(){
-  view='toc';cur=null;$('title').textContent='Мануальная терапия';document.querySelectorAll('.fs').forEach(b=>b.style.display='none');updateBar();
-  const saved=book&&localStorage.getItem('lib_saved_'+book.id)==String(book.version);
+  view='toc';cur=null;$('title').textContent=B.title.split('.')[0];fsBtns(false);updateBar();
+  const saved=localStorage.getItem(savedKey(book.id))==String(book.version);
   const q=query.trim().toLowerCase();
   let list=book.sections;
   const hits={};
   if(q){list=list.filter(s=>{const t=(s.title+' '+secText(s)).toLowerCase();const i=t.indexOf(q);if(i<0)return false;hits[s.n]=(s.title+' '+secText(s)).slice(Math.max(0,i-50),i+90);return true})}
-  $('main').innerHTML=`<div class="book">${e(book.book)}</div><div class="chap">${e(book.chapter)}</div>
+  let lastCh=null,h='';
+  for(const s of list){
+    const ch=s.ch||'';if(ch&&ch!==lastCh){h+=`<div class="chhead">${e(ch)}</div>`}lastCh=ch;
+    h+=`<button class="sec" onclick="openSec(${s.n})"><span class="n">§ ${s.n}</span><span class="t">${e(s.title)}${isTreat(s)?'<br><span class="tag">Порядок работы, отметки</span>':''}${hits[s.n]?`<span class="hit">…${e(hits[s.n])}…</span>`:''}</span></button>`;
+  }
+  $('main').innerHTML=`<div class="book">${e(book.book)}</div>${book.chapter?`<div class="chap">${e(book.chapter)}</div>`:''}
   <div class="small">${saved?'Сохранено на телефоне, открывается без интернета':'Сохраняю рисунки на телефон…'}</div>
-  <input class="search" id="q" placeholder="Поиск по главе" value="${e(query)}">
-  ${list.map(s=>`<button class="sec" onclick="openSec(${s.n})"><span class="n">§ ${s.n}</span><span class="t">${e(s.title)}${isTreat(s)?'<br><span class="tag">Порядок работы, отметки приёмов</span>':''}${hits[s.n]?`<span class="hit">…${e(hits[s.n])}…</span>`:''}</span></button>`).join('')||'<div class="muted">Ничего не нашлось</div>'}`;
+  <input class="search" id="q" placeholder="${e(B.search)}" value="${e(query)}">
+  ${h||'<div class="muted">Ничего не нашлось</div>'}`;
   const qi=$('q');qi.oninput=()=>{query=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{renderToc();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
 }
-function openSec(n){history.pushState({sec:n},'','#'+n);renderSec(n)}
+function openSec(n){history.pushState({sec:n,book:book.id},'',urlFor(book.id)+'#'+n);renderSec(n)}
+function itemHtml(b,m,treat){
+  let body;
+  if(b.pt){const a=b.x.match(ACT);const act=a?a[1].replace(/[),.]+$/,''):'';
+    body=(act?`<span class="act ${/^сед/i.test(act)?'sed':'ton'}">${e(act)}</span> `:'')+e(a?b.x.slice(a[0].length):b.x)}
+  else{const f=first(b.x);body=`<b>${e(f)}</b> ${e(b.x.slice(f.length))}`}
+  return `<div class="item${b.pt?' pt':''}${m[b.id]?' done':''}" data-id="${b.id}"><span class="num">${e(b.n)}${b.pt?'':')'}</span><div class="body">${body}</div>${treat?`<button class="chk" onclick="toggle('${b.id}')" aria-label="Сделано">✓</button>`:''}</div>`;
+}
 function renderSec(n,keepScroll){
   const s=book.sections.find(x=>x.n===n);if(!s)return renderToc();
-  document.querySelectorAll('.fs').forEach(b=>b.style.display='');const y=window.scrollY;view='sec';cur=s;$('title').textContent='§ '+s.n;
+  fsBtns(true);const y=window.scrollY;view='sec';cur=s;$('title').textContent='§ '+s.n;
   const m=marks(n),treat=isTreat(s);
-  let h=`<div class="st-h">${e(s.title)}</div><div class="txt">`;
-  if(treat)h+=`<div class="note">Этапы идут строго по порядку книги. Отмечайте выполненные приёмы, внизу выберите пациента и сохраните сеанс в его карточку.</div>`;
-  const bl=s.blocks;
-  for(let i=0;i<bl.length;i++){
-    const b=bl[i];
+  let h=`${s.ch?`<div class="book" style="margin-bottom:4px">${e(s.ch)}</div>`:''}<div class="st-h">${e(s.title)}</div><div class="txt">`;
+  if(treat)h+=`<div class="note">Этапы идут строго по порядку книги. Отмечайте выполненное, внизу выберите пациента и сохраните сеанс в его карточку.</div>`;
+  for(const b of s.blocks){
     if(b.t==='step'){const f=first(b.x);h+=`<div class="step"><span class="num">${e(b.n)}.</span><b>${e(f)}</b> ${e(b.x.slice(f.length))}</div>`}
-    else if(b.t==='item'){const f=first(b.x);h+=`<div class="item${m[b.id]?' done':''}" data-id="${b.id}"><span class="num">${e(b.n)})</span><div class="body"><b>${e(f)}</b> ${e(b.x.slice(f.length))}</div>${treat?`<button class="chk" onclick="toggle('${b.id}')" aria-label="Сделано">✓</button>`:''}</div>`}
+    else if(b.t==='item')h+=itemHtml(b,m,treat);
     else if(b.t==='img'){
       h+=`<figure><span class="ph" onclick="zoomImg(this)"><span class="wait" data-f="${e(b.f)}" style="width:${Math.min(b.w||220,700)}px;height:${Math.round(Math.min(b.w||220,700)*(b.h||150)/(b.w||220))}px">Рисунок…</span></span></figure>`}
     else if(b.t==='cap'){h+=`<figcaption style="text-align:center;margin:-6px 0 14px">${e(b.x)}</figcaption>`}
@@ -205,27 +246,37 @@ function zoomImg(ph){
   $('zimg').src=im.src;$('zcap').textContent=cap;$('zoom').classList.add('on');history.pushState({zoom:1},'');
 }
 function closeZoom(){if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');if(history.state&&history.state.zoom)history.back()}}
-function route(){
+function show(){
   const n=parseInt(location.hash.slice(1));
   if(n&&book.sections.some(s=>s.n===n))renderSec(n);else renderToc();
 }
-window.onpopstate=()=>{if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');return}if(book)route()};
+function route(){
+  const id=bookParam();
+  if(!id)return renderShelf();
+  if(!book||book.id!==id)return loadBook(id);
+  show();
+}
+window.onpopstate=()=>{if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');return}route()};
+function toShelf(){history.replaceState(null,'',urlFor(null));query='';renderShelf();window.scrollTo(0,0)}
+function toToc(){history.replaceState(null,'',urlFor(book.id));renderToc();window.scrollTo(0,0)}
 function goBack(){
   if($('zoom').classList.contains('on')){closeZoom();return}
-  if(view==='sec'){if(history.state&&history.state.sec)history.back();else{history.replaceState(null,'',location.pathname+location.search);renderToc()}return}
+  if(view==='sec'){if(history.state&&history.state.sec)history.back();else toToc();return}
+  if(view==='toc'){if(history.state&&history.state.book)history.back();else toShelf();return}
   location.href=qs.get('pid')?'../crm/index.html':'../index.html';
 }
-// Жест «назад» в приложении: закрываем рисунок, потом параграф, потом выходим
+// Жест «назад» в приложении: рисунок → параграф → оглавление → полка → выход
 window.akabaneBack=function(){
   if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');return true}
-  if(view==='sec'){history.replaceState(null,'',location.pathname+location.search);renderToc();window.scrollTo(0,0);return true}
+  if(view==='sec'){toToc();return true}
+  if(view==='toc'){toShelf();return true}
   return false;
 };
 
 (async()=>{
   const s=await akabaneAuth(sb,{why:'Книги открываются только после входа. На телефоне вход нужен один раз.'});
-  if(!s){$('main').innerHTML='<div class="note">Без входа книгу не открыть.</div>';return}
-  loadPatients();loadBook();
+  if(!s){$('main').innerHTML='<div class="note">Без входа книги не открыть.</div>';return}
+  loadPatients();route();
 })();
 </script>
 </body>
