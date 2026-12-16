@@ -13,12 +13,7 @@ jobs:
       - name: Check the backup password is set
         env:
           BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
-          SECRET_NAMES_JSON: ${{ toJSON(secrets) }}
-          VAR_LEN: ${{ vars.BACKUP_PASSWORD }}
         run: |
-          # names only, never values
-          echo "$SECRET_NAMES_JSON" | python3 -c "import sys,json;print('secret names visible to this run:',sorted(json.load(sys.stdin).keys()))"
-          echo "password length: ${#BACKUP_PASSWORD}; same name saved as a variable: ${#VAR_LEN} characters"
           if [ ${#BACKUP_PASSWORD} -lt 10 ]; then
             echo "::error::Add the secret BACKUP_PASSWORD (at least 10 characters) in Settings > Secrets and variables > Actions"
             exit 1
