@@ -1,0 +1,19 @@
+name: verify-cabinet
+on:
+  push:
+    branches: [verify-cabinet]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Check the cabinet against the real database
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          export ANON_KEY=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" shared/config.js | head -1)
+          python scripts/verify_cabinet.py
