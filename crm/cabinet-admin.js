@@ -19,9 +19,9 @@ function cabCols(){return pats.length?('course_plan' in pats[0]):cabExtraOk}
 function hasCol(o,k){return o&&Object.prototype.hasOwnProperty.call(o,k)}
 function dayKey(v){const d=new Date(v);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function hm(v){return new Date(v).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}
-function dLong(v){return new Date(v).toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'})}
+function dLong(v){const t=new Date(v).toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)}
 function rndToken(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')}
-function firstName(p){const w=String(p?.full_name||'').trim().split(/\s+/);return w.length>1?w[1]:(w[0]||'')}
+function firstName(p){return String(p?.full_name||'').trim().split(/\s+/)[0]||''}
 function cabBase(){return location.hostname==='localhost'?'https://akmaltong.github.io/akabane_diagnostic/':location.origin+location.pathname.replace(/crm\/(index\.html)?$/,'')}
 function cabUrl(p){return p&&p.access_token?cabBase()+'patient/index.html?t='+encodeURIComponent(p.access_token):''}
 function waNum(phone){let n=String(phone||'').replace(/[^\d]/g,'');if(n.startsWith('8')&&n.length===10)n='992'+n.slice(1);if(n.length===9)n='992'+n;return n}
@@ -240,7 +240,7 @@ function tabPlan(p){
 
   <div class="sec-l" style="margin-top:16px">Задания на дом</div>
   <div class="entry">
-    ${d.hw.length?d.hw.map((h,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><input class="fi" style="flex:2" value="${e(h.text)}" placeholder="Что делать" oninput="pdHw('${p.id}',${i},'text',this.value)"><input class="fi" style="flex:1" value="${e(h.freq)}" placeholder="Как часто" oninput="pdHw('${p.id}',${i},'freq',this.value)"><button class="btn btn-ic" onclick="rmHw('${p.id}',${i})" title="Убрать">✕</button></div>`).join(''):'<div style="font-size:12px;color:var(--text3);margin-bottom:8px">Заданий пока нет</div>'}
+    ${d.hw.length?d.hw.map((h,i)=>`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><input class="fi" style="flex:1 1 100%" value="${e(h.text)}" placeholder="Что делать" oninput="pdHw('${p.id}',${i},'text',this.value)"><input class="fi" style="flex:1" value="${e(h.freq)}" placeholder="Как часто" oninput="pdHw('${p.id}',${i},'freq',this.value)"><button class="btn btn-ic" onclick="rmHw('${p.id}',${i})" title="Убрать">✕</button></div>`).join(''):'<div style="font-size:12px;color:var(--text3);margin-bottom:8px">Заданий пока нет</div>'}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-s" onclick="addHw('${p.id}')">+ Своё задание</button>${HW_PRESETS.map((h,i)=>`<span class="zchip" onclick="addHw('${p.id}',${i})">+ ${e(h.text)}</span>`).join('')}</div>
   </div>
   <div class="card-acts" style="margin:10px 0 18px"><button class="btn btn-au" onclick="savePlan('${p.id}')">Сохранить план и задания</button>${d.dirty?'<span style="font-size:12px;color:var(--amber);align-self:center">Есть несохранённые изменения</span>':''}</div>
@@ -315,7 +315,7 @@ function renderToday(){
   const sBtn=(a,k,l)=>`<button class="btn ${a.status===k?'btn-go':'btn-s'}" style="font-size:11px;padding:5px 10px" onclick="setApStatus('${a.id}','${k}')">${l}</button>`;
   el.innerHTML=`
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-    <div><div style="font-family:var(--k-head);font-size:20px;font-weight:700;text-transform:capitalize">${e(dLong(now))}</div>
+    <div><div style="font-family:var(--k-head);font-size:20px;font-weight:700">${e(dLong(now))}</div>
     <div style="font-size:12px;color:var(--text3)">Онлайн-запись: ${cabExtraOk?(bk.enabled?'<span style="color:var(--green)">включена</span>':'выключена'):'нужен SQL'} · Напоминания: ${cabExtraOk?(rm.enabled?'<span style="color:var(--green)">включены</span>':'выключены'):'нужен SQL'}</div></div>
     <button class="btn btn-s" onclick="openBookSettings()">⚙ Запись и напоминания</button>
   </div>
@@ -327,10 +327,9 @@ function renderToday(){
     <div style="font-size:11px;color:var(--text3);margin-top:6px">Клиент увидит ответ в чате кабинета, когда вы нажмёте кнопку.</div></div>`}).join('')}<div style="margin-bottom:16px"></div>`:''}
 
   <div class="sec-l">Приёмы сегодня (${ap.length+cal.length})</div>
-  ${ap.length?ap.map(a=>{const p=gp(a.patient_id);return`<div class="entry"><div class="entry-row"><div><span style="font-size:16px;font-weight:800;margin-right:8px">${hm(a.start_at)}</span>${pl(a.patient_id)}${a.note?`<div style="font-size:12px;color:var(--text3)">${e(a.note)}</div>`:''}</div>
+  ${[...ap.map(a=>({t:new Date(a.start_at),a})),...cal.map(c=>({t:new Date(c.start_at),c}))].sort((x,y)=>x.t-y.t).map(({a,c})=>{if(c)return calRow(c);const p=gp(a.patient_id);return`<div class="entry"><div class="entry-row"><div><span style="font-size:16px;font-weight:800;margin-right:8px">${hm(a.start_at)}</span>${pl(a.patient_id)}${a.note?`<div style="font-size:12px;color:var(--text3)">${e(a.note)}</div>`:''}</div>
     <div style="display:flex;gap:6px">${p&&wa(p.phone)?`<a class="btn btn-ic" href="${e(wa(p.phone))}" target="_blank" title="WhatsApp">💬</a>`:''}${p?.phone?`<a class="btn btn-ic" href="tel:${e(pHref(p.phone))}" title="Позвонить">📞</a>`:''}</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${sBtn(a,'came','Пришёл')}${sBtn(a,'missed','Не пришёл')}${sBtn(a,'moved','Перенос')}<button class="btn btn-v" style="font-size:11px;padding:5px 10px" onclick="openSessMod('${a.patient_id}')">+ Сеанс</button><button class="btn btn-s" style="font-size:11px;padding:5px 10px" onclick="openDiag('${a.patient_id}')">▶ Диагностика</button></div></div>`}).join(''):''}
-  ${cal.map(c=>`<div class="entry" style="opacity:.85"><span style="font-size:16px;font-weight:800;margin-right:8px">${hm(c.start_at)}</span>${e(c.title||'Событие')} <span style="font-size:11px;color:var(--text3)">· из календаря</span></div>`).join('')}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${sBtn(a,'came','Пришёл')}${sBtn(a,'missed','Не пришёл')}${sBtn(a,'moved','Перенос')}<button class="btn btn-v" style="font-size:11px;padding:5px 10px" onclick="openSessMod('${a.patient_id}')">+ Сеанс</button><button class="btn btn-s" style="font-size:11px;padding:5px 10px" onclick="openDiag('${a.patient_id}')">▶ Диагностика</button></div></div>`}).join('')}
   ${!ap.length&&!cal.length?'<div class="empty-st">Сегодня приёмов нет</div>':''}
 
   ${alerts.length?`<div class="sec-l" style="margin-top:16px">Самочувствие: стоит обратить внимание</div>${alerts.map(c=>`<div class="entry">${pl(c.patient_id)} <span style="font-size:12px;color:var(--text3)">· ${fdt(c.created_at)}</span><div class="entry-note">Боль ${c.pain??'—'} · Сон ${c.sleep??'—'} · Энергия ${c.energy??'—'}${c.note?' · «'+e(c.note)+'»':''}</div></div>`).join('')}`:''}
@@ -339,6 +338,7 @@ function renderToday(){
 
   ${soon.length?`<div class="sec-l" style="margin-top:16px">Ближайшие дни</div><div class="entry">${soon.slice(0,12).map(a=>`<div style="padding:4px 0"><span style="color:var(--text2);font-size:12px">${fdts(a.start_at)} ${hm(a.start_at)}</span> · ${pl(a.patient_id)}</div>`).join('')}</div>`:''}`;
 }
+function calRow(c){return`<div class="entry" style="opacity:.85"><span style="font-size:16px;font-weight:800;margin-right:8px">${hm(c.start_at)}</span>${e(c.title||'Событие')} <span style="font-size:11px;color:var(--text3)">· из календаря</span></div>`}
 function goPat(id){selId=id;tab='overview';nav='patients';document.body.classList.add('pat-open');render()}
 
 async function acceptBooking(rid){

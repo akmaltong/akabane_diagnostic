@@ -96,7 +96,7 @@ function compare(first,last,lang){
 /* Черновик итога для клиента (правила, без ИИ). Специалист правит текст перед сохранением. */
 function summaryDraft(o){
   const {name,diags,sessions,plan,homework}=o,L=[];
-  const first=(name||'').trim().split(/\s+/).slice(-1)[0]||'';
+  const first=(name||'').trim().split(/\s+/)[0]||'';
   L.push(first?`${first}, вот итог нашей работы на сегодня.`:'Вот итог нашей работы на сегодня.');
   if(diags&&diags.length){
     const last=parse(diags[0].result_json);

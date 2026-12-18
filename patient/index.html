@@ -165,7 +165,17 @@ tg:{hello:'Ассалому алейкум',cabinet:'Кабинети шахсӣ
 };
 const t=k=>(T[lang]&&T[lang][k]!==undefined)?T[lang][k]:T.ru[k];
 const loc=()=>lang==='tg'?'tg-TJ':'ru-RU';
-function fmtDate(v,o){try{return new Date(v).toLocaleString(loc(),o)}catch(_){return new Date(v).toLocaleString('ru-RU',o)}}
+const TG_OK=(()=>{try{return Intl.DateTimeFormat.supportedLocalesOf(['tg']).length>0}catch(_){return false}})();
+const TG_M=['январ','феврал','март','апрел','май','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+const TG_W=['якшанбе','душанбе','сешанбе','чоршанбе','панҷшанбе','ҷумъа','шанбе'],TG_WS=['яш','дш','сш','чш','пш','ҷм','шн'];
+function fmtTg(d,o){const p=[];
+  if(o.weekday)p.push((o.weekday==='long'?TG_W:TG_WS)[d.getDay()]+(o.day?',':''));
+  if(o.day)p.push(d.getDate());
+  if(o.month)p.push(o.month==='short'?TG_M[d.getMonth()].slice(0,3):TG_M[d.getMonth()]);
+  if(o.year)p.push(d.getFullYear());
+  if(o.hour)p.push(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));
+  return p.join(' ')}
+function fmtDate(v,o){const d=new Date(v);if(lang==='tg'&&!TG_OK)return fmtTg(d,o||{});try{return d.toLocaleString(loc(),o)}catch(_){return d.toLocaleString('ru-RU',o)}}
 const fDay=v=>fmtDate(v,{day:'numeric',month:'long',weekday:'short'});
 const fTime=v=>fmtDate(v,{hour:'2-digit',minute:'2-digit'});
 const fFull=v=>fDay(v)+', '+fTime(v);
@@ -344,7 +354,7 @@ function renderDiag(){
   let cmp='';
   if(ds.length>1){
     const first=Cabinet.parse(ds[ds.length-1].result_json),c=Cabinet.compare(first,last,lang);
-    cmp=`<div class="cmp"><div><div class="mut small">${esc(t('before'))} · ${esc(fDay(ds[ds.length-1].created_at))}</div>${Cabinet.wheel(first,{lang,size:220})}</div><div><div class="mut small">${esc(t('after'))} · ${esc(fDay(ds[0].created_at))}</div>${Cabinet.wheel(last,{lang,size:220})}</div></div><div style="margin-top:8px;font-weight:600">${esc(c.text)}</div>`;
+    cmp=`<div class="cmp"><div><div class="mut small">${esc(t('before'))} · ${esc(fDay(ds[ds.length-1].created_at))}</div>${Cabinet.wheel(first,{lang,size:220})}</div><div><div class="mut small">${esc(t('after'))} · ${esc(fDay(ds[0].created_at))}</div>${Cabinet.wheel(last,{lang,size:220})}</div></div><div style="margin-top:10px;font-size:14px;line-height:1.5">${esc(c.text)}</div>`;
   }
   return`<div class="card"><div class="h">🧭 ${esc(t('diag'))}</div>
   <div class="mut small">${esc(t('lastDiag'))} · ${esc(fFull(ds[0].created_at))}</div>
