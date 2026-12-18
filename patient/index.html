@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0b0b12">
+<meta name="theme-color" content="#0e0d0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,7 +16,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../shared/auth-gate.js"></script>
 <script src="../shared/cabinet-common.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<script src="../shared/icons.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="../shared/theme.css">
 <style>
 :root{--bg:var(--k-bg);--card:var(--k-surface);--card2:var(--k-surface2);--line:var(--k-border);--mut:var(--k-text2);--text:var(--k-text);--gold:var(--k-gold);--violet:var(--k-violet)}
@@ -27,13 +28,13 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--k-font);p
 .brand{color:var(--gold);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
 .lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .lang button{background:transparent;border:0;color:var(--mut);padding:6px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.lang button.on{background:var(--k-violet-d);color:#c9c2ff}
+.lang button.on{background:var(--k-violet-d);color:#e6c98a}
 .hello{font-family:var(--k-head);font-size:28px;font-weight:700;line-height:1.1;margin:10px 2px 2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
 .h{font-family:var(--k-head);font-size:21px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 .mut{color:var(--mut);line-height:1.5}
 .small{font-size:13px}
-.btn{display:block;width:100%;text-align:center;background:var(--violet);color:#fff;border:0;border-radius:14px;padding:13px;margin-top:10px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn{display:block;width:100%;text-align:center;background:var(--violet);color:var(--k-on-accent);border:0;border-radius:14px;padding:13px;margin-top:10px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .btn:disabled{opacity:.5}
 .btn2{background:var(--card2);border:1px solid var(--line);color:var(--text)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -41,7 +42,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--k-font);p
 textarea,input[type=text],input[type=tel],input[type=password]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:12px;margin-top:8px;font:inherit}
 textarea{min-height:84px}
 .next{display:flex;gap:14px;align-items:center}
-.next-date{min-width:74px;text-align:center;border:1px solid rgba(216,179,93,.4);border-radius:16px;padding:8px 6px;background:var(--k-gold-d)}
+.next-date{min-width:74px;text-align:center;border:1px solid rgba(201,164,92,.4);border-radius:16px;padding:8px 6px;background:var(--k-gold-d)}
 .next-d{font-family:var(--k-head);font-size:30px;font-weight:700;color:var(--gold);line-height:1}
 .next-m{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .next-t{font-size:20px;font-weight:700}
@@ -49,7 +50,7 @@ textarea{min-height:84px}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--violet),var(--k-green));border-radius:8px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--mut);background:var(--card2)}
-.pill.on{border-color:var(--violet);color:#fff;background:var(--k-violet-d)}
+.pill.on{border-color:var(--violet);color:var(--k-accent-h);background:var(--k-violet-d)}
 .summary{white-space:pre-wrap;line-height:1.6;border-left:3px solid var(--gold);padding:4px 0 4px 12px}
 .hw{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
 .hw:first-of-type{border-top:0}
@@ -71,7 +72,7 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px;font-size:13px}
 th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 .badge{display:inline-block;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;white-space:nowrap}
-.excess{background:#471818;color:#ff9b9b}.normal{background:#12301d;color:#7be89f}.deficiency{background:#10244a;color:#8dbaff}.severe{background:#4b250b;color:#ffb56a}
+.excess{background:#3a201a;color:#eba08a}.normal{background:#1d2a20;color:#9cc4a5}.deficiency{background:#1c2633;color:#a9c3e0}.severe{background:#3d2a14;color:#e8b878}
 .list-row{padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
 .slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .slot{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;cursor:pointer}
@@ -80,22 +81,22 @@ th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em
 .msg{padding:10px 12px;border-radius:14px;background:var(--card2);margin-top:8px}
 .msg.patient{border-left:3px solid var(--violet)}
 .msg.doctor{border-left:3px solid var(--gold)}
-.file-link{display:inline-block;margin-top:8px;color:#f4d184;text-decoration:none;border:1px solid rgba(224,184,82,.35);border-radius:10px;padding:7px 10px}
+.file-link{display:inline-block;margin-top:8px;color:#e6c98a;text-decoration:none;border:1px solid rgba(201,164,92,.35);border-radius:10px;padding:7px 10px}
 .file-pick{display:flex;align-items:center;gap:8px;margin-top:8px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--mut);cursor:pointer;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .file-pick input{display:none}
-.err{background:#351515;border:1px solid #743030;color:#ff9b9b;border-radius:12px;padding:10px;margin:10px 0}
-.ok{background:#12301d;border:1px solid #247548;color:#7be89f;border-radius:12px;padding:10px;margin:10px 0}
+.err{background:#3a201a;border:1px solid #6b3426;color:#eba08a;border-radius:12px;padding:10px;margin:10px 0}
+.ok{background:#1d2a20;border:1px solid #3f6b4c;color:#9cc4a5;border-radius:12px;padding:10px;margin:10px 0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;max-width:90vw}
-.install{border-color:rgba(124,106,247,.45);background:linear-gradient(135deg,rgba(124,106,247,.14),transparent)}
+.install{border-color:rgba(201,164,92,.45);background:linear-gradient(135deg,rgba(201,164,92,.14),transparent)}
 .x{float:right;background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer}
-.offer{background:linear-gradient(180deg,#171423,#11111a);border:1px solid rgba(224,184,82,.35);border-radius:22px;margin:12px 0;padding:18px}
+.offer{background:linear-gradient(180deg,#1c1915,#12110e);border:1px solid rgba(201,164,92,.35);border-radius:22px;margin:12px 0;padding:18px}
 .offer-top{display:flex;justify-content:space-between;gap:12px;cursor:pointer}
 .offer h2{margin:8px 0;font-size:24px;line-height:1.1}
 .price{color:var(--gold);font-size:30px;font-weight:900;margin-top:12px}
 .caret{color:var(--gold);font-size:20px;font-weight:900}
-.offer-body{display:none;border-top:1px solid rgba(224,184,82,.22);margin-top:16px;padding-top:16px}
+.offer-body{display:none;border-top:1px solid rgba(201,164,92,.22);margin-top:16px;padding-top:16px}
 .offer.open .offer-body{display:block}
-.pay-card{border:1px solid rgba(224,184,82,.38);border-radius:18px;padding:18px;background:radial-gradient(circle at 85% 10%,rgba(124,106,247,.25),transparent 35%),linear-gradient(135deg,#171225,#0d0d14);min-height:140px}
+.pay-card{border:1px solid rgba(201,164,92,.38);border-radius:18px;padding:18px;background:radial-gradient(circle at 85% 10%,rgba(201,164,92,.25),transparent 35%),linear-gradient(135deg,#1c1915,#0e0d0b);min-height:140px}
 .chip{width:52px;height:38px;border-radius:8px;background:linear-gradient(135deg,#f0c45c,#9c762d);margin-bottom:24px}
 .card-number{font-size:22px;letter-spacing:.12em;font-weight:900;color:#fff;word-spacing:.25em}
 .card-owner{margin-top:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-size:12px}
@@ -134,7 +135,7 @@ ru:{hello:'Здравствуйте',cabinet:'Личный кабинет',next:
  before:'Было',after:'Стало',details:'Подробно по всем точкам',all:'Все диагностики',
  st:{excess:'Избыток энергии',normal:'Норма',deficiency:'Недостаток энергии',severe:'Выраженный недостаток'},
  left:'лево',right:'право',organ:'Орган',side:'Сторона',time:'Время',state:'Состояние',sec:'с',
- sessions:'Мои сеансы',visits:'Посещения',came:'Посещено сеансов',vs:{came:'✅ Был(а)',missed:'✖ Пропуск',moved:'↻ Перенос',planned:'• Запланирован'},
+ sessions:'Мои сеансы',visits:'Посещения',came:'Посещено сеансов',vs:{came:'✓ Был(а)',missed:'✖ Пропуск',moved:'↻ Перенос',planned:'• Запланирован'},
  bookH:'Запись на сеанс',pick:'Выберите удобное время',noSlots:'Свободного времени в ближайшие дни нет. Напишите Акмалу в сообщениях.',bookNote:'Пожелание (по желанию)',send:'Отправить заявку',
  booked:'Заявка отправлена. Акмал подтвердит время.',pending:'Ваши заявки',taken:'Это время уже занято, выберите другое.',tooMany:'У вас уже 3 заявки. Дождитесь ответа Акмала.',
  msgs:'Сообщения',write:'Написать Акмалу',attach:'Прикрепить файл или фото',sendMsg:'Отправить',noMsgs:'Сообщений пока нет',me:'Вы',akmal:'Акмал',enterMsg:'Введите сообщение или прикрепите файл',
@@ -152,7 +153,7 @@ tg:{hello:'Ассалому алейкум',cabinet:'Кабинети шахсӣ
  before:'Буд',after:'Шуд',details:'Муфассал оид ба ҳамаи нуқтаҳо',all:'Ҳамаи ташхисҳо',
  st:{excess:'Зиёдатии энергия',normal:'Меъёр',deficiency:'Камбуди энергия',severe:'Камбуди шадид'},
  left:'чап',right:'рост',organ:'Узв',side:'Тараф',time:'Вақт',state:'Ҳолат',sec:'с',
- sessions:'Ҷаласаҳои ман',visits:'Ташрифҳо',came:'Ҷаласаҳои гузаронида',vs:{came:'✅ Омад',missed:'✖ Наомад',moved:'↻ Интиқол',planned:'• Ба нақша гирифта'},
+ sessions:'Ҷаласаҳои ман',visits:'Ташрифҳо',came:'Ҷаласаҳои гузаронида',vs:{came:'✓ Омад',missed:'✖ Наомад',moved:'↻ Интиқол',planned:'• Ба нақша гирифта'},
  bookH:'Сабти ном ба ҷаласа',pick:'Вақти қулайро интихоб кунед',noSlots:'Дар рӯзҳои наздик вақти холӣ нест. Ба Акмал паём нависед.',bookNote:'Хоҳиш (ихтиёрӣ)',send:'Фиристодани дархост',
  booked:'Дархост фиристода шуд. Акмал вақтро тасдиқ мекунад.',pending:'Дархостҳои шумо',taken:'Ин вақт аллакай банд аст, дигарашро интихоб кунед.',tooMany:'Шумо аллакай 3 дархост доред. Ҷавоби Акмалро интизор шавед.',
  msgs:'Паёмҳо',write:'Ба Акмал нависед',attach:'Файл ё акс замима кунед',sendMsg:'Фиристодан',noMsgs:'Ҳоло паём нест',me:'Шумо',akmal:'Акмал',enterMsg:'Паём нависед ё файл замима кунед',
@@ -282,9 +283,9 @@ function upcoming(){return(D.appointments||[]).filter(a=>a.status==='planned'&&n
 function cameCount(){const c=(D.appointments||[]).filter(a=>a.status==='came').length;return Math.max(c,(D.sessions||[]).length)}
 function renderNext(){
   const n=upcoming()[0];
-  if(!n)return`<div class="h">📅 ${esc(t('next'))}</div><div class="mut">${esc(t('noNext'))}</div>${D.booking_enabled?`<button class="btn" onclick="openBooking()">${esc(t('book'))}</button>`:''}`;
+  if(!n)return`<div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-calendar"/></svg> ${esc(t('next'))}</div><div class="mut">${esc(t('noNext'))}</div>${D.booking_enabled?`<button class="btn" onclick="openBooking()">${esc(t('book'))}</button>`:''}`;
   const d=new Date(n.start_at);
-  return`<div class="h">📅 ${esc(t('next'))}</div>
+  return`<div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-calendar"/></svg> ${esc(t('next'))}</div>
   <div class="next"><div class="next-date"><div class="next-d">${d.getDate()}</div><div class="next-m">${esc(fmtDate(d,{month:'short'}))}</div></div>
   <div><div class="next-t">${esc(fTime(d))}</div><div class="mut small">${esc(fmtDate(d,{weekday:'long'}))}</div></div></div>
   <div class="row2"><button class="btn btn2" onclick="addToCal()">${esc(t('toCal'))}</button><button class="btn btn2" onclick="askMove()">${esc(t('move'))}</button></div>`;
@@ -302,15 +303,15 @@ function renderCourse(){
   const p=D.plan||{},done=cameCount(),total=Number(p.total)||0;
   if(!total&&!done)return'';
   const dirs=(p.directions||[]).map(id=>Cabinet.DIRECTIONS.find(x=>x.id===id)).filter(Boolean);
-  return`<div class="card"><div class="h">🌿 ${esc(t('course'))}</div>
+  return`<div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-leaf"/></svg> ${esc(t('course'))}</div>
   <div style="font-size:17px;font-weight:700">${esc(total?t('sessionOf')(Math.min(done,total),total):t('sessionsDone')(done))}</div>
   ${total?`<div class="bar"><div style="width:${Math.min(100,Math.round(done/total*100))}%"></div></div>`:''}
-  ${dirs.length?`<div class="pills">${dirs.map(d=>`<span class="pill on">${d.ic} ${esc(d[lang]||d.ru)}</span>`).join('')}</div>`:''}
+  ${dirs.length?`<div class="pills">${dirs.map(d=>`<span class="pill on">${KI(d.ic)} ${esc(d[lang]||d.ru)}</span>`).join('')}</div>`:''}
   ${p.goal?`<div class="mut small" style="margin-top:10px"><b>${esc(t('goal'))}:</b> ${esc(p.goal)}</div>`:''}</div>`;
 }
 function renderSummary(){
   if(!D.summary)return'';
-  return`<div class="card"><div class="h">✍️ ${esc(t('summary'))}</div><div class="summary">${esc(D.summary)}</div>${D.summary_at?`<div class="note">${esc(fDay(D.summary_at))}</div>`:''}</div>`;
+  return`<div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-edit"/></svg> ${esc(t('summary'))}</div><div class="summary">${esc(D.summary)}</div>${D.summary_at?`<div class="note">${esc(fDay(D.summary_at))}</div>`:''}</div>`;
 }
 /* Домашние задания + самочувствие */
 function renderHw(){
@@ -321,8 +322,8 @@ function renderHw(){
   const done=(lastToday&&lastToday.homework_done)||[];
   const v=k=>lastToday&&lastToday[k]!=null?lastToday[k]:(k==='pain'?3:6);
   const sl=(k,ends)=>`<div class="slider"><label>${esc(t(k))} <b id="v-${k}">${v(k)}</b></label><input type="range" min="0" max="10" value="${v(k)}" id="r-${k}" oninput="document.getElementById('v-${k}').textContent=this.value"><div class="ends"><span>0 · ${esc(ends[0])}</span><span>10 · ${esc(ends[1])}</span></div></div>`;
-  return`${hw.length?`<div class="card"><div class="h">🏠 ${esc(t('hw'))}</div>${hw.map((h,i)=>`<label class="hw"><input type="checkbox" id="hw-${i}" ${done.includes(i)?'checked':''}><div><div>${esc(h.text)}</div>${h.freq?`<div class="mut small">${esc(h.freq)}</div>`:''}</div></label>`).join('')}</div>`:''}
-  <div class="card"><div class="h">💚 ${esc(t('feel'))}</div>
+  return`${hw.length?`<div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-home"/></svg> ${esc(t('hw'))}</div>${hw.map((h,i)=>`<label class="hw"><input type="checkbox" id="hw-${i}" ${done.includes(i)?'checked':''}><div><div>${esc(h.text)}</div>${h.freq?`<div class="mut small">${esc(h.freq)}</div>`:''}</div></label>`).join('')}</div>`:''}
+  <div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-heart"/></svg> ${esc(t('feel'))}</div>
   ${sl('pain',t('painEnds'))}${sl('sleep',t('sleepEnds'))}${sl('energy',t('energyEnds'))}
   <textarea id="feelNote" placeholder="${esc(t('noteFeel'))}" style="min-height:56px"></textarea>
   <button class="btn" onclick="saveCheckin()">${esc(t('save'))}</button>
@@ -331,8 +332,8 @@ function renderHw(){
 function spark(ch){
   const W=300,H=90,n=ch.length,x=i=>n<2?W/2:8+i*(W-16)/(n-1),y=v=>H-8-(Number(v)||0)*(H-16)/10;
   const line=(k,col)=>`<polyline fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" points="${ch.map((c,i)=>x(i).toFixed(1)+','+y(c[k]).toFixed(1)).join(' ')}"/>`;
-  return`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line('pain','#e05252')}${line('sleep','#5b8ae6')}${line('energy','#3db87a')}</svg>
-  <div class="legend"><span><i style="background:#e05252"></i>${esc(t('pain'))}</span><span><i style="background:#5b8ae6"></i>${esc(t('sleep'))}</span><span><i style="background:#3db87a"></i>${esc(t('energy'))}</span></div>`;
+  return`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line('pain','#e08468')}${line('sleep','#8fb0d6')}${line('energy','#7fb08a')}</svg>
+  <div class="legend"><span><i style="background:#e08468"></i>${esc(t('pain'))}</span><span><i style="background:#8fb0d6"></i>${esc(t('sleep'))}</span><span><i style="background:#7fb08a"></i>${esc(t('energy'))}</span></div>`;
 }
 async function saveCheckin(){
   const g=k=>Number(document.getElementById('r-'+k).value);
@@ -349,15 +350,16 @@ function table(d){
 }
 function renderDiag(){
   const ds=D.diagnostics||[];
-  if(!ds.length)return`<div class="card"><div class="h">🧭 ${esc(t('diag'))}</div><div class="mut">${esc(t('noDiag'))}</div></div>`;
+  if(!ds.length)return`<div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-compass"/></svg> ${esc(t('diag'))}</div><div class="mut">${esc(t('noDiag'))}</div></div>`;
   const last=Cabinet.parse(ds[0].result_json);
   let cmp='';
   if(ds.length>1){
     const first=Cabinet.parse(ds[ds.length-1].result_json),c=Cabinet.compare(first,last,lang);
     cmp=`<div class="cmp"><div><div class="mut small">${esc(t('before'))} · ${esc(fDay(ds[ds.length-1].created_at))}</div>${Cabinet.wheel(first,{lang,size:220})}</div><div><div class="mut small">${esc(t('after'))} · ${esc(fDay(ds[0].created_at))}</div>${Cabinet.wheel(last,{lang,size:220})}</div></div><div style="margin-top:10px;font-size:14px;line-height:1.5">${esc(c.text)}</div>`;
   }
-  return`<div class="card"><div class="h">🧭 ${esc(t('diag'))}</div>
+  return`<div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-compass"/></svg> ${esc(t('diag'))}</div>
   <div class="mut small">${esc(t('lastDiag'))} · ${esc(fFull(ds[0].created_at))}</div>
+  ${(()=>{const m=Cabinet.meridiansOk(last);return m.total&&window.KRing?`<div class="k-ring" style="margin:12px 0 4px">${KRing(m.n,m.total)}<div><div class="k-ring-t">${lang==='tg'?`${m.n} аз ${m.total} меридиан дар меъёр`:`${m.n} из ${m.total} меридианов в норме`}</div></div></div>`:''})()}
   ${ds.length>1?cmp:Cabinet.wheel(last,{lang,size:300})}
   ${legend()}
   <ul class="points">${Cabinet.plain(last,lang).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
@@ -382,8 +384,8 @@ function renderBook(){
         +(booking.sel?`<textarea id="bookNote" placeholder="${esc(t('bookNote'))}" style="min-height:56px"></textarea><button class="btn" onclick="sendBooking()">${esc(t('send'))} · ${esc(fFull(booking.sel))}</button>`:'');
     }
   }else if(D.booking_enabled)body=`<button class="btn" onclick="openBooking()">${esc(t('pick'))}</button>`;
-  return`<div class="card"><div class="h">🗓 ${esc(t('bookH'))}</div>
-  ${pend.length?`<div class="mut small">${esc(t('pending'))}:</div>${pend.map(b=>`<div class="list-row">⏳ ${esc(fFull(b.slot_start))}</div>`).join('')}`:''}${body}</div>`;
+  return`<div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-calendar"/></svg> ${esc(t('bookH'))}</div>
+  ${pend.length?`<div class="mut small">${esc(t('pending'))}:</div>${pend.map(b=>`<div class="list-row"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-hourglass"/></svg> ${esc(fFull(b.slot_start))}</div>`).join('')}`:''}${body}</div>`;
 }
 async function sendBooking(){
   if(!booking.sel)return;
@@ -399,7 +401,7 @@ function renderSessions(){
   const ss=D.sessions||[],ap=(D.appointments||[]).slice().sort((a,b)=>new Date(b.start_at)-new Date(a.start_at));
   if(!ss.length&&!ap.length)return'';
   const L=t('vs');
-  return`<div class="card"><div class="h">📋 ${esc(t('sessions'))}</div>
+  return`<div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-copy"/></svg> ${esc(t('sessions'))}</div>
   ${ss.slice().reverse().map(s=>`<div class="list-row"><b>${s.n?'#'+esc(s.n)+' · ':''}${esc(fDay(s.date))}</b>${s.direction?` · ${esc(Cabinet.dirName(s.direction,lang))}`:''}${s.client_note?`<div class="mut small">${esc(s.client_note)}</div>`:''}</div>`).join('')}
   ${ap.length?`<details ${ss.length?'':'open'}><summary>${esc(t('visits'))} · ${esc(t('came'))}: ${ap.filter(a=>a.status==='came').length}</summary>${ap.map(a=>`<div class="list-row small">${esc(fFull(a.start_at))} — ${esc(L[a.status]||a.status)}</div>`).join('')}</details>`:''}</div>`;
 }
@@ -426,9 +428,9 @@ function copyCard(){navigator.clipboard?.writeText(document.getElementById('card
 function renderChat(){
   const box=document.getElementById('s-chat');
   if(!document.getElementById('messages')){
-    box.innerHTML=`<div class="h">💬 <span id="chatH"></span></div><div id="messages"></div>
+    box.innerHTML=`<div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-chat"/></svg> <span id="chatH"></span></div><div id="messages"></div>
     <textarea id="msg"></textarea>
-    <label class="file-pick"><input id="file" type="file" onchange="document.getElementById('fileName').textContent=this.files[0]?this.files[0].name:t('attach')">📎 <span id="fileName"></span></label>
+    <label class="file-pick"><input id="file" type="file" onchange="document.getElementById('fileName').textContent=this.files[0]?this.files[0].name:t('attach')"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-clip"/></svg> <span id="fileName"></span></label>
     <button class="btn" id="sendBtn" onclick="sendMsg()"></button>`;
   }
   document.getElementById('chatH').textContent=t('msgs');
@@ -437,7 +439,7 @@ function renderChat(){
   document.getElementById('sendBtn').textContent=t('sendMsg');
   const j=JSON.stringify([D.messages,lang]);if(lastJSON.chat===j)return;lastJSON.chat=j;
   const ms=D.messages||[];
-  document.getElementById('messages').innerHTML=ms.slice(-40).map(m=>`<div class="msg ${esc(m.author)}"><b>${m.author==='patient'?esc(t('me')):esc(t('akmal'))}</b><div style="white-space:pre-wrap">${esc(m.message||'')}</div>${m.file_url?`<a class="file-link" href="${esc(m.file_url)}" target="_blank" rel="noopener">📎 ${esc(m.file_name||'Файл')}</a>`:''}<div class="mut small">${esc(fFull(m.created_at))}</div></div>`).join('')||`<div class="mut">${esc(t('noMsgs'))}</div>`;
+  document.getElementById('messages').innerHTML=ms.slice(-40).map(m=>`<div class="msg ${esc(m.author)}"><b>${m.author==='patient'?esc(t('me')):esc(t('akmal'))}</b><div style="white-space:pre-wrap">${esc(m.message||'')}</div>${m.file_url?`<a class="file-link" href="${esc(m.file_url)}" target="_blank" rel="noopener"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-clip"/></svg> ${esc(m.file_name||'Файл')}</a>`:''}<div class="mut small">${esc(fFull(m.created_at))}</div></div>`).join('')||`<div class="mut">${esc(t('noMsgs'))}</div>`;
 }
 async function uploadFile(file){
   if(!file)return{};
@@ -470,7 +472,7 @@ function renderInstall(){
   const el=document.getElementById('s-install');if(!el)return;
   let hidden=false;try{hidden=localStorage.getItem('cabinet_install_hide')==='1'}catch(_){}
   if(standalone()||hidden||(!installEvt&&!isIOS())){el.innerHTML='';return}
-  el.innerHTML=`<div class="card install"><button class="x" onclick="hideInstall()" aria-label="Закрыть">✕</button><div class="h">📲 ${esc(t('install'))}</div><div class="mut small">${esc(t('installTxt'))}</div>
+  el.innerHTML=`<div class="card install"><button class="x" onclick="hideInstall()" aria-label="Закрыть">✕</button><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-install"/></svg> ${esc(t('install'))}</div><div class="mut small">${esc(t('installTxt'))}</div>
   ${installEvt?`<button class="btn" onclick="doInstall()">${esc(t('installBtn'))}</button>`:`<div class="mut small" style="margin-top:8px">${esc(t('iosHow'))}</div>`}</div>`;
 }
 function hideInstall(){try{localStorage.setItem('cabinet_install_hide','1')}catch(_){}renderInstall()}
@@ -480,8 +482,8 @@ function renderSettings(){
   if(!V2)return'';
   setTimeout(renderPush,0);
   const hp=D.patient&&D.patient.has_pin;
-  return`<div class="card"><div class="h">⚙️ ${esc(t('settings'))}</div>
-  <div id="pinBox">${hp?`<div class="row2"><button class="btn btn2" onclick="pinForm()">${esc(t('pinChange'))}</button><button class="btn btn2" onclick="setPin('')">${esc(t('pinOff'))}</button></div>`:`<button class="btn btn2" onclick="pinForm()">🔒 ${esc(t('pinOn'))}</button>`}</div>
+  return`<div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-gear"/></svg> ${esc(t('settings'))}</div>
+  <div id="pinBox">${hp?`<div class="row2"><button class="btn btn2" onclick="pinForm()">${esc(t('pinChange'))}</button><button class="btn btn2" onclick="setPin('')">${esc(t('pinOff'))}</button></div>`:`<button class="btn btn2" onclick="pinForm()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-lock"/></svg> ${esc(t('pinOn'))}</button>`}</div>
   <div id="pushBox"></div></div>`;
 }
 function pinForm(){document.getElementById('pinBox').innerHTML=`<input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="${esc(t('pinNew'))}"><button class="btn" onclick="setPin(document.getElementById('newPin').value.trim())">${esc(t('save'))}</button>`;document.getElementById('newPin').focus()}
@@ -495,9 +497,9 @@ async function setPin(np){
 function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))}
 async function renderPush(){
   const el=document.getElementById('pushBox');if(!el||!V2||!D||!D.push_key)return;
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){el.innerHTML=isIOS()&&!standalone()?`<div class="mut small" style="margin-top:12px">🔔 ${esc(t('remindIos'))}</div>`:'';return}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){el.innerHTML=isIOS()&&!standalone()?`<div class="mut small" style="margin-top:12px"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-bell"/></svg> ${esc(t('remindIos'))}</div>`:'';return}
   const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
-  el.innerHTML=sub?`<div class="mut small" style="margin-top:12px">🔔 ${esc(t('remindOn'))}</div><button class="btn btn2" onclick="pushOff()">${esc(t('remindOff'))}</button>`:`<button class="btn btn2" onclick="pushOn()">🔔 ${esc(t('remind'))}</button>`;
+  el.innerHTML=sub?`<div class="mut small" style="margin-top:12px"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-bell"/></svg> ${esc(t('remindOn'))}</div><button class="btn btn2" onclick="pushOff()">${esc(t('remindOff'))}</button>`:`<button class="btn btn2" onclick="pushOn()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-bell"/></svg> ${esc(t('remind'))}</button>`;
 }
 async function pushOn(){
   try{

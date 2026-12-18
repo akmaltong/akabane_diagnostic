@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KUNGFU MAN · Akabane</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="shared/theme.css">
+<script src="shared/icons.js"></script>
 <style>
 :root{
-  --bg:#09090d;
-  --card:#13131f;
-  --line:#2a2a40;
-  --gold:#e0b852;
-  --text:#f2f2f6;
-  --mut:#a9a9c8;
-  --violet:#7c6af7;
+  --bg:#0b0a08;
+  --card:#191714;
+  --line:#2e2a23;
+  --gold:#d8b670;
+  --text:#f3eee4;
+  --mut:#b0a795;
+  --violet:#c9a45c;
 }
 :root{--bg:var(--k-bg);--card:var(--k-surface);--line:var(--k-border);--gold:var(--k-gold);--text:var(--k-text);--mut:var(--k-text2);--violet:var(--k-violet)}
 *{box-sizing:border-box}
@@ -22,7 +23,7 @@ body{
   margin:0;
   min-height:100vh;
   background:
-    radial-gradient(circle at top,rgba(224,184,82,.08),transparent 38%),
+    radial-gradient(circle at top,rgba(201,164,92,.08),transparent 38%),
     var(--bg);
   color:var(--text);
   font-family:var(--k-font);
@@ -36,7 +37,7 @@ body{
 }
 .hero-brand{
   height:320px;
-  border:1px solid rgba(224,184,82,.42);
+  border:1px solid rgba(201,164,92,.42);
   border-radius:28px;
   overflow:hidden;
   box-shadow:0 34px 90px rgba(0,0,0,.55);
@@ -47,7 +48,7 @@ body{
   content:'';
   position:absolute;
   inset:0;
-  background:radial-gradient(circle at center,rgba(224,184,82,.10),transparent 60%);
+  background:radial-gradient(circle at center,rgba(201,164,92,.10),transparent 60%);
   z-index:1;
   pointer-events:none;
 }
@@ -61,7 +62,7 @@ body{
   transform-origin:center 40%;
 }
 .card{
-  background:linear-gradient(180deg,var(--card),#10101a);
+  background:linear-gradient(180deg,var(--card),#12110e);
   border:1px solid var(--line);
   border-radius:24px;
   padding:26px;
@@ -100,7 +101,7 @@ a{
   display:block;
   text-align:center;
   text-decoration:none;
-  color:white;
+  color:var(--k-on-accent);
   background:var(--violet);
   border-radius:15px;
   padding:16px;
@@ -109,7 +110,7 @@ a{
 }
 a.main{margin-bottom:12px;padding:18px;font-size:17px}
 a.secondary{
-  background:#1a1a2a;
+  background:#24201a;
   border-color:var(--line);
 }
 @media(max-width:700px){
@@ -133,10 +134,10 @@ a.secondary{
     <div class="brand">KUNGFU MAN · AKABANE</div>
     <h1>Диагностика Акабане</h1>
     <p>Пациенты, сеансы, диагностика и связь с пациентом в одном месте. Пациенты открывают свой кабинет по личной ссылке из карточки.</p>
-    <a class="main" href="crm/index.html">👥 Пациенты</a>
+    <a class="main" href="crm/index.html"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-users"/></svg> Пациенты</a>
     <div class="grid">
-      <a class="secondary" href="doctor/index.html">🩺 Диагностика</a>
-      <a class="secondary" href="library/index.html">📖 Книги</a>
+      <a class="secondary" href="doctor/index.html"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-stetho"/></svg> Диагностика</a>
+      <a class="secondary" href="library/index.html"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-book"/></svg> Книги</a>
     </div>
   </div>
 </div>

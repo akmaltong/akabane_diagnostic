@@ -5,11 +5,11 @@ const ORGAN_SHORT={ru:['Лёгкие','Толст. кишка','Желудок',
   tg:['Шуш','Рӯдаи ғафс','Меъда','Испурч','Дил','Рӯдаи борик','Масона','Гурдаҳо','Пардаи дил','Се гармкунак','Талхадон','Ҷигар']};
 const ORGAN_TG={'Лёгкие':'Шуш','Толстая кишка':'Рӯдаи ғафс','Желудок':'Меъда','Селезёнка/Поджелудочная':'Испурч ва ғадуди зери меъда','Сердце':'Дил','Тонкая кишка':'Рӯдаи борик','Мочевой пузырь':'Масона','Почки':'Гурдаҳо','Перикард':'Пардаи дил','Тройной обогреватель':'Се гармкунак','Жёлчный пузырь':'Талхадон','Печень':'Ҷигар'};
 const DIRECTIONS=[
-  {id:'head',ru:'Массаж головы и лица',tg:'Массажи сар ва рӯй',ic:'🙂'},
-  {id:'manual',ru:'Мануальная терапия',tg:'Терапияи мануалӣ',ic:'🦴'},
-  {id:'visceral',ru:'Висцеральный массаж живота',tg:'Массажи висцералии шикам',ic:'🌀'},
-  {id:'lymph',ru:'Лимфодренажный массаж',tg:'Массажи лимфодренажӣ',ic:'💧'},
-  {id:'acupressure',ru:'Акупрессура и психосоматика',tg:'Акупрессура ва психосоматика',ic:'☯'},
+  {id:'head',ru:'Массаж головы и лица',tg:'Массажи сар ва рӯй',ic:'smile'},
+  {id:'manual',ru:'Мануальная терапия',tg:'Терапияи мануалӣ',ic:'bone'},
+  {id:'visceral',ru:'Висцеральный массаж живота',tg:'Массажи висцералии шикам',ic:'spiral'},
+  {id:'lymph',ru:'Лимфодренажный массаж',tg:'Массажи лимфодренажӣ',ic:'drop'},
+  {id:'acupressure',ru:'Акупрессура и психосоматика',tg:'Акупрессура ва психосоматика',ic:'yinyang'},
 ];
 const ZONES=['Голова','Лицо','Шея','Плечи','Грудной отдел','Поясница','Крестец','Живот','Руки','Кисти','Ноги','Стопы'];
 function dirName(id,lang){const d=DIRECTIONS.find(x=>x.id===id);return d?(d[lang]||d.ru):(id||'')}
@@ -40,7 +40,7 @@ function parse(raw){
   const by=k=>cells.filter(c=>c.cls===k);
   return{cells,excess:by('excess'),normal:by('normal'),deficiency:by('deficiency'),severe:by('severe'),total:cells.filter(c=>c.cls).length};
 }
-const COLORS={excess:'#e05151',normal:'#3fbf6f',deficiency:'#4f8de0',severe:'#e08a2e',none:'#3a3a52'};
+const COLORS={excess:'#e08468',normal:'#7fb08a',deficiency:'#8fb0d6',severe:'#e0a756',none:'#3d372d'};
 /* SVG-колесо: 12 секторов, каждый поделён на левую и правую сторону тела */
 function wheel(d,opt){
   opt=opt||{};const lang=opt.lang||'ru',S=opt.size||300,cx=S/2,cy=S/2,R=S*0.36,r0=S*0.13,lbl=ORGAN_SHORT[lang]||ORGAN_SHORT.ru;
@@ -52,7 +52,7 @@ function wheel(d,opt){
     [['L',a0,am],['R',am,a1]].forEach(([sd,b0,b1])=>{
       const c=cell(i,sd),col=COLORS[(c&&c.cls)||'none'];
       const [x0,y0]=pt(b0,R),[x1,y1]=pt(b1,R),[x2,y2]=pt(b1,r0),[x3,y3]=pt(b0,r0);
-      p+=`<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${r0},${r0} 0 0 0 ${x3.toFixed(1)},${y3.toFixed(1)}Z" fill="${col}" fill-opacity="${c&&c.cls?0.85:0.35}" stroke="#0d0d14" stroke-width="${sd==='L'?2:0.6}"><title>${lbl[i]} · ${sd==='L'?(lang==='tg'?'чап':'лево'):(lang==='tg'?'рост':'право')}${c&&c.time!=null?' · '+c.time+' с':''}</title></path>`;
+      p+=`<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${r0},${r0} 0 0 0 ${x3.toFixed(1)},${y3.toFixed(1)}Z" fill="${col}" fill-opacity="${c&&c.cls?0.85:0.35}" stroke="#0e0d0b" stroke-width="${sd==='L'?2:0.6}"><title>${lbl[i]} · ${sd==='L'?(lang==='tg'?'чап':'лево'):(lang==='tg'?'рост':'право')}${c&&c.time!=null?' · '+c.time+' с':''}</title></path>`;
     });
     const [lx,ly]=pt(am,R+S*0.085);
     p+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="${(S*0.036).toFixed(1)}" fill="currentColor" text-anchor="middle" dominant-baseline="middle">${lbl[i]}</text>`;
@@ -113,5 +113,7 @@ function summaryDraft(o){
   L.push('Это оздоровительная оценка, а не медицинский диагноз. Если что-то беспокоит, напишите мне здесь.');
   return L.join('\n');
 }
-window.Cabinet={ORGANS,ORGAN_TG,DIRECTIONS,ZONES,COLORS,dirName,parse,wheel,plain,compare,summaryDraft,cls};
+/* Meridians in the norm: a meridian counts when every side measured is normal */
+function meridiansOk(d){const by={};(d&&d.cells||[]).forEach(c=>{if(!c.cls)return;by[c.oi]=(by[c.oi]??true)&&c.cls==='normal'});const k=Object.keys(by);return{n:k.filter(x=>by[x]).length,total:k.length}}
+window.Cabinet={meridiansOk,ORGANS,ORGAN_TG,DIRECTIONS,ZONES,COLORS,dirName,parse,wheel,plain,compare,summaryDraft,cls};
 })();

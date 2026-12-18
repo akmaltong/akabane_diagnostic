@@ -72,7 +72,7 @@ function cabModal(id,title,body,foot){
   m.style.display='flex';
   return m;
 }
-function zchips(name,list,sel){return`<div class="zchips">${list.map(x=>{const v=typeof x==='string'?x:x.id,l=typeof x==='string'?x:(x.ic+' '+x.ru);return`<label class="zchip${sel.includes(v)?' on':''}"><input type="checkbox" name="${name}" value="${e(v)}"${sel.includes(v)?' checked':''} onchange="this.parentNode.classList.toggle('on',this.checked)">${e(l)}</label>`}).join('')}</div>`}
+function zchips(name,list,sel){return`<div class="zchips">${list.map(x=>{const v=typeof x==='string'?x:x.id,l=typeof x==='string'?e(x):(KI(x.ic)+' '+e(x.ru));return`<label class="zchip${sel.includes(v)?' on':''}"><input type="checkbox" name="${name}" value="${e(v)}"${sel.includes(v)?' checked':''} onchange="this.parentNode.classList.toggle('on',this.checked)">${l}</label>`}).join('')}</div>`}
 function zvals(name,root){return Array.from((root||document).querySelectorAll(`input[name="${name}"]:checked`)).map(x=>x.value)}
 
 /* ============ 1. Отправить кабинет ============ */
@@ -101,10 +101,10 @@ async function openSendCab(id){
       <textarea class="fta" id="sc-text" style="min-height:110px" oninput="scLinks('${p.id}')">${e(cabMsg(p,sendLang))}</textarea></div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Сообщение уйдёт, только когда вы сами нажмёте «Отправить» в WhatsApp или Telegram.</div>
     <div class="card-acts" style="margin-bottom:14px">
-      ${num?`<a class="btn btn-go" id="sc-wa" target="_blank" rel="noopener">💬 WhatsApp</a>`:'<span style="font-size:12px;color:var(--text3)">Нет телефона для WhatsApp</span>'}
-      <a class="btn btn-s" id="sc-tg" target="_blank" rel="noopener">✈️ Telegram</a>
-      ${navigator.share?`<button class="btn btn-s" onclick="scShare('${p.id}')">📤 Другое…</button>`:''}
-      <button class="btn btn-s" onclick="cabCopy(document.getElementById('sc-text').value,'Текст скопирован')">📋 Текст</button>
+      ${num?`<a class="btn btn-go" id="sc-wa" target="_blank" rel="noopener"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-chat"/></svg> WhatsApp</a>`:'<span style="font-size:12px;color:var(--text3)">Нет телефона для WhatsApp</span>'}
+      <a class="btn btn-s" id="sc-tg" target="_blank" rel="noopener"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-plane"/></svg> Telegram</a>
+      ${navigator.share?`<button class="btn btn-s" onclick="scShare('${p.id}')"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-share"/></svg> Другое…</button>`:''}
+      <button class="btn btn-s" onclick="cabCopy(document.getElementById('sc-text').value,'Текст скопирован')"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-copy"/></svg> Текст</button>
     </div>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
       <div id="sc-qr" style="background:#fff;border-radius:12px;padding:8px;width:176px;height:176px;display:flex;align-items:center;justify-content:center;color:#888;font-size:11px">QR-код…</div>
@@ -164,7 +164,7 @@ function openSessMod(id){
   const body=`
     <div class="fields">
       <div class="fg"><label class="fl">Дата и время</label><input class="fi" id="ss-date" type="datetime-local" value="${e(toLocal(new Date().toISOString()))}"></div>
-      <div class="fg"><label class="fl">Направление</label><select class="fsel" id="ss-dir"><option value="">—</option>${Cabinet.DIRECTIONS.map(d=>`<option value="${d.id}"${d.id===lastDir?' selected':''}>${d.ic} ${e(d.ru)}</option>`).join('')}</select></div>
+      <div class="fg"><label class="fl">Направление</label><select class="fsel" id="ss-dir"><option value="">—</option>${Cabinet.DIRECTIONS.map(d=>`<option value="${d.id}"${d.id===lastDir?' selected':''}>${e(d.ru)}</option>`).join('')}</select></div>
       <div class="fg full"><label class="fl">Зоны</label>${zchips('ss-zone',Cabinet.ZONES,[])}</div>
       <div class="fg full"><label class="fl">Техника, точки</label><input class="fi" id="ss-tech" placeholder="Например: шейно-воротниковая зона, LI4, GB20"></div>
       <div class="fg full"><label class="fl">Реакция клиента</label><input class="fi" id="ss-react" placeholder="Например: ушло напряжение в шее, стало легче дышать"></div>
@@ -198,10 +198,10 @@ async function saveSess(id){
 }
 function sessExtra(s){
   const d=s.details||{},bits=[];
-  if(s.direction)bits.push(`<span class="dir-pill">${e((Cabinet.DIRECTIONS.find(x=>x.id===s.direction)||{}).ic||'')} ${e(Cabinet.dirName(s.direction))}</span>`);
+  if(s.direction)bits.push(`<span class="dir-pill">${(Cabinet.DIRECTIONS.find(x=>x.id===s.direction)||{}).ic?KI(Cabinet.DIRECTIONS.find(x=>x.id===s.direction).ic):''} ${e(Cabinet.dirName(s.direction))}</span>`);
   (d.zones||[]).forEach(z=>bits.push(`<span class="zone-pill">${e(z)}</span>`));
   let h=bits.length?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">${bits.join('')}</div>`:'';
-  if(d.technique)h+=`<div class="entry-note">🖐 ${e(d.technique)}</div>`;
+  if(d.technique)h+=`<div class="entry-note"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-hand"/></svg> ${e(d.technique)}</div>`;
   if(d.reaction)h+=`<div class="entry-note">↳ ${e(d.reaction)}</div>`;
   if(d.client_note)h+=`<div class="entry-note" style="color:var(--green)">Клиенту: ${e(d.client_note)}</div>`;
   return h;
@@ -232,7 +232,7 @@ function tabPlan(p){
     <div class="fields" style="margin-bottom:8px">
       <div class="fg"><label class="fl">Сеансов в курсе</label><input class="fi" type="number" min="1" max="60" value="${e(d.total)}" oninput="pdSet('${p.id}','total',this.value)"></div>
       <div class="fg"><label class="fl">Пройдено</label><div style="padding:9px 0;font-size:14px">${Math.max(came,done)}${tot?' из '+tot:''}</div></div>
-      <div class="fg full"><label class="fl">Направления</label><div class="zchips">${Cabinet.DIRECTIONS.map(x=>`<label class="zchip${d.dirs.includes(x.id)?' on':''}"><input type="checkbox" name="pl-dir" value="${x.id}"${d.dirs.includes(x.id)?' checked':''} onchange="pdDir('${p.id}',this)">${x.ic} ${e(x.ru)}</label>`).join('')}</div></div>
+      <div class="fg full"><label class="fl">Направления</label><div class="zchips">${Cabinet.DIRECTIONS.map(x=>`<label class="zchip${d.dirs.includes(x.id)?' on':''}"><input type="checkbox" name="pl-dir" value="${x.id}"${d.dirs.includes(x.id)?' checked':''} onchange="pdDir('${p.id}',this)">${KI(x.ic)} ${e(x.ru)}</label>`).join('')}</div></div>
       <div class="fg full"><label class="fl">Цель курса (клиент видит)</label><input class="fi" value="${e(d.goal)}" placeholder="Например: убрать боль в пояснице и наладить сон" oninput="pdSet('${p.id}','goal',this.value)"></div>
     </div>
     ${tot?`<div class="pbar"><div style="width:${pct}%"></div></div>`:''}
@@ -252,7 +252,7 @@ function tabPlan(p){
   <div class="entry">
     <textarea class="fta" id="pl-sum" style="min-height:130px" placeholder="Нажмите «Собрать черновик», поправьте текст и сохраните" oninput="pdSet('${p.id}','sum',this.value)">${e(d.sum)}</textarea>
     <div class="card-acts" style="margin-top:8px">
-      <button class="btn btn-s" onclick="draftSummary('${p.id}')">✨ Собрать черновик</button>
+      <button class="btn btn-s" onclick="draftSummary('${p.id}')"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-sparkle"/></svg> Собрать черновик</button>
       <button class="btn btn-v" onclick="saveSummary('${p.id}')">Сохранить в кабинет</button>
       ${p.client_summary_at?`<span style="font-size:12px;color:var(--text3);align-self:center">Клиент видит с ${fdts(p.client_summary_at)}</span>`:''}
     </div>
@@ -317,18 +317,18 @@ function renderToday(){
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
     <div><div style="font-family:var(--k-head);font-size:20px;font-weight:700">${e(dLong(now))}</div>
     <div style="font-size:12px;color:var(--text3)">Онлайн-запись: ${cabExtraOk?(bk.enabled?'<span style="color:var(--green)">включена</span>':'выключена'):'нужен SQL'} · Напоминания: ${cabExtraOk?(rm.enabled?'<span style="color:var(--green)">включены</span>':'выключены'):'нужен SQL'}</div></div>
-    <button class="btn btn-s" onclick="openBookSettings()">⚙ Запись и напоминания</button>
+    <button class="btn btn-s" onclick="openBookSettings()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-gear"/></svg> Запись и напоминания</button>
   </div>
   ${!cabExtraOk?`<div class="entry" style="border-color:var(--amber);margin-bottom:16px">Заявки на запись и самочувствие клиентов появятся здесь. ${SQL_HINT}</div>`:''}
 
-  ${nb.length?`<div class="sec-l">Заявки на запись (${nb.length})</div>${nb.map(r=>{const p=gp(r.patient_id);return`<div class="entry" style="border-color:rgba(106,94,245,.45)">
+  ${nb.length?`<div class="sec-l">Заявки на запись (${nb.length})</div>${nb.map(r=>{const p=gp(r.patient_id);return`<div class="entry" style="border-color:rgba(201,164,92,.45)">
     <div class="entry-row"><div>${pl(r.patient_id)}<div class="entry-date">${e(dLong(r.slot_start))}, ${hm(r.slot_start)} · ${r.slot_minutes||90} мин</div>${r.note?`<div class="entry-note">«${e(r.note)}»</div>`:''}</div></div>
-    <div class="card-acts" style="margin-top:8px"><button class="btn btn-go" onclick="acceptBooking('${r.id}')">Принять</button><button class="btn btn-rm" onclick="declineBooking('${r.id}')">Отклонить</button>${p&&wa(p.phone)?`<a class="btn btn-ic" href="${e(wa(p.phone))}" target="_blank">💬</a>`:''}</div>
+    <div class="card-acts" style="margin-top:8px"><button class="btn btn-go" onclick="acceptBooking('${r.id}')">Принять</button><button class="btn btn-rm" onclick="declineBooking('${r.id}')">Отклонить</button>${p&&wa(p.phone)?`<a class="btn btn-ic" href="${e(wa(p.phone))}" target="_blank"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-chat"/></svg></a>`:''}</div>
     <div style="font-size:11px;color:var(--text3);margin-top:6px">Клиент увидит ответ в чате кабинета, когда вы нажмёте кнопку.</div></div>`}).join('')}<div style="margin-bottom:16px"></div>`:''}
 
   <div class="sec-l">Приёмы сегодня (${ap.length+cal.length})</div>
   ${[...ap.map(a=>({t:new Date(a.start_at),a})),...cal.map(c=>({t:new Date(c.start_at),c}))].sort((x,y)=>x.t-y.t).map(({a,c})=>{if(c)return calRow(c);const p=gp(a.patient_id);return`<div class="entry"><div class="entry-row"><div><span style="font-size:16px;font-weight:800;margin-right:8px">${hm(a.start_at)}</span>${pl(a.patient_id)}${a.note?`<div style="font-size:12px;color:var(--text3)">${e(a.note)}</div>`:''}</div>
-    <div style="display:flex;gap:6px">${p&&wa(p.phone)?`<a class="btn btn-ic" href="${e(wa(p.phone))}" target="_blank" title="WhatsApp">💬</a>`:''}${p?.phone?`<a class="btn btn-ic" href="tel:${e(pHref(p.phone))}" title="Позвонить">📞</a>`:''}</div></div>
+    <div style="display:flex;gap:6px">${p&&wa(p.phone)?`<a class="btn btn-ic" href="${e(wa(p.phone))}" target="_blank" title="WhatsApp"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-chat"/></svg></a>`:''}${p?.phone?`<a class="btn btn-ic" href="tel:${e(pHref(p.phone))}" title="Позвонить"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-phone"/></svg></a>`:''}</div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${sBtn(a,'came','Пришёл')}${sBtn(a,'missed','Не пришёл')}${sBtn(a,'moved','Перенос')}<button class="btn btn-v" style="font-size:11px;padding:5px 10px" onclick="openSessMod('${a.patient_id}')">+ Сеанс</button><button class="btn btn-s" style="font-size:11px;padding:5px 10px" onclick="openDiag('${a.patient_id}')">▶ Диагностика</button></div></div>`}).join('')}
   ${!ap.length&&!cal.length?'<div class="empty-st">Сегодня приёмов нет</div>':''}
 
@@ -355,7 +355,7 @@ async function acceptBooking(rid){
   const gcal=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Массаж: '+(p?.full_name||''))}&dates=${fmt(start)}/${fmt(end)}&details=${encodeURIComponent('Онлайн-запись из кабинета клиента'+(r.note?'\n'+r.note:''))}`;
   await load(true);
   cabModal('acceptMod','Запись принята',`<div style="font-size:13px;line-height:1.6;color:var(--text2)"><b style="color:var(--text)">${e(p?.full_name||'')}</b> · ${e(dLong(start))}, ${hm(start)}<br>Приём добавлен в CRM, клиент видит подтверждение в чате кабинета.<br>Чтобы время было занято и в вашем Google Календаре, добавьте событие:</div>`,
-    `<a class="btn btn-v" href="${e(gcal)}" target="_blank" rel="noopener" onclick="closeMod('acceptMod')">📅 Добавить в Google Календарь</a><button class="btn btn-s" onclick="closeMod('acceptMod')">Готово</button>`);
+    `<a class="btn btn-v" href="${e(gcal)}" target="_blank" rel="noopener" onclick="closeMod('acceptMod')"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-calendar"/></svg> Добавить в Google Календарь</a><button class="btn btn-s" onclick="closeMod('acceptMod')">Готово</button>`);
 }
 async function declineBooking(rid){
   const r=bookReqs.find(x=>x.id===rid);if(!r)return;
@@ -407,7 +407,7 @@ async function saveBookSettings(){
   const st=document.createElement('style');
   st.textContent=`.zchips{display:flex;flex-wrap:wrap;gap:6px}
 .zchip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12px;cursor:pointer;user-select:none}
-.zchip input{display:none}.zchip.on{background:var(--violet-d);border-color:rgba(106,94,245,.5);color:#b4adff}
+.zchip input{display:none}.zchip.on{background:var(--violet-d);border-color:rgba(201,164,92,.5);color:#d8b670}
 .dir-pill{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--gold-d);color:var(--gold)}
 .zone-pill{font-size:11px;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--text2);border:1px solid var(--border2)}
 .pbar{height:8px;border-radius:6px;background:var(--surface2);overflow:hidden}.pbar>div{height:100%;background:linear-gradient(90deg,var(--violet),var(--green))}

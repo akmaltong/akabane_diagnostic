@@ -6,8 +6,9 @@
 <title>Книги · Akabane</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../shared/auth-gate.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="../shared/theme.css">
+<script src="../shared/icons.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:var(--k-bg);color:var(--k-text);font-family:var(--k-font);--fs:17px}
@@ -27,7 +28,7 @@ body{margin:0;background:var(--k-bg);color:var(--k-text);font-family:var(--k-fon
 .sec .hit{display:block;margin-top:6px;font-size:13px;color:var(--k-text2);font-weight:400}
 .st-h{font-family:var(--k-head);font-size:23px;font-weight:700;margin:2px 0 14px;line-height:1.2}
 .txt{font-size:var(--fs);line-height:1.6}
-.txt p{margin:0 0 12px;color:#dcdcea}
+.txt p{margin:0 0 12px;color:#e6dfd2}
 .step{background:var(--k-surface);border:1px solid var(--k-border);border-left:4px solid var(--k-gold);border-radius:12px;padding:12px 13px;margin:18px 0 12px}
 .step .num{color:var(--k-gold);font-family:var(--k-head);font-weight:700;font-size:20px;margin-right:6px}
 .step b{color:var(--k-text)}
@@ -49,7 +50,7 @@ figcaption{font-size:14px;color:var(--k-text2);margin-top:6px;line-height:1.4}
 .bar.on{display:block}
 .bar .row{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
 .bar select{flex:1;min-width:0;padding:11px;border-radius:10px;border:1px solid var(--k-border);background:var(--k-surface2);color:var(--k-text);font-size:15px}
-.save{background:var(--k-violet);border:0;color:#fff;border-radius:10px;padding:11px 14px;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
+.save{background:var(--k-violet);border:0;color:var(--k-on-accent);border-radius:10px;padding:11px 14px;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
 .save:disabled{opacity:.45}
 .note{background:var(--k-surface);border:1px solid var(--k-border);border-radius:12px;padding:12px;margin:12px 0;font-size:14px;color:var(--k-text2)}
 .zoom{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:none;overflow:auto;padding:14px}
@@ -57,18 +58,18 @@ figcaption{font-size:14px;color:var(--k-text2);margin-top:6px;line-height:1.4}
 .zoom img{width:100%;height:auto;background:#f4f1e8;border-radius:8px}
 .zoom .cap{color:#ddd;font-size:15px;margin-top:10px}
 .zoom .x{position:fixed;top:10px;right:12px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#232337;color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;z-index:60;display:none;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#24201a;color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;z-index:60;display:none;max-width:90vw}
 mark{background:var(--k-gold-d);color:var(--k-gold);border-radius:3px}
 .chhead{font-family:var(--k-head);font-size:19px;font-weight:700;color:var(--k-gold);margin:18px 0 9px}
 .shelf .n{font-size:26px;min-width:38px}
 .shelf .t{font-size:18px}
 .item.pt .num{min-width:52px;color:var(--k-gold);font-family:var(--k-head);font-size:18px}
 .act{display:inline-block;font-size:13px;font-weight:800;border-radius:20px;padding:2px 9px;margin-right:2px}
-.act.sed{color:#9fc7ff;background:rgba(80,140,255,.16)}
-.act.ton{color:#ffc58a;background:rgba(255,150,60,.16)}
+.act.sed{color:#a9c3e0;background:rgba(143,176,214,.16)}
+.act.ton{color:#e8b878;background:rgba(224,167,86,.16)}
 .tw{overflow-x:auto;margin:12px 0 16px;-webkit-overflow-scrolling:touch}
 .tw table{border-collapse:collapse;font-size:14px;line-height:1.35}
-.tw td{border:1px solid var(--k-border);padding:6px 8px;vertical-align:top;color:#dcdcea;white-space:pre-line;min-width:48px}
+.tw td{border:1px solid var(--k-border);padding:6px 8px;vertical-align:top;color:#e6dfd2;white-space:pre-line;min-width:48px}
 .tw tr:first-child td{background:var(--k-surface2);font-weight:700;color:var(--k-text)}
 .sec.sm{padding:9px 12px;margin-bottom:6px}
 .sec.sm .n{font-size:16px}
@@ -199,8 +200,8 @@ function fsBtns(on){document.querySelectorAll('.fs').forEach(b=>b.style.display=
 function renderShelf(){
   view='shelf';cur=null;book=null;B=null;$('title').textContent='Книги';fsBtns(false);updateBar();
   $('main').innerHTML=`<div class="small" style="margin-bottom:12px">Книги закрыты для всех, кроме вас. Открытая один раз книга дальше читается без интернета.</div>`+
-  `<button class="sec shelf" onclick="openBook('${REF.id}')"><span class="n">🔎</span><span class="t"><span class="book">${e(REF.author)}</span><br>${e(REF.title)}<span class="hit">${e(REF.sub)}</span>${localStorage.getItem(savedKey(ACU))?'<span class="tag">На телефоне</span>':''}</span></button>`+
-  BOOKS.map(b=>`<button class="sec shelf" onclick="openBook('${b.id}')"><span class="n">📖</span><span class="t"><span class="book">${e(b.author)}</span><br>${e(b.title)}<span class="hit">${e(b.sub)}</span>${localStorage.getItem(savedKey(b.id))?'<span class="tag">На телефоне</span>':''}</span></button>`).join('');
+  `<button class="sec shelf" onclick="openBook('${REF.id}')"><span class="n"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-search"/></svg></span><span class="t"><span class="book">${e(REF.author)}</span><br>${e(REF.title)}<span class="hit">${e(REF.sub)}</span>${localStorage.getItem(savedKey(ACU))?'<span class="tag">На телефоне</span>':''}</span></button>`+
+  BOOKS.map(b=>`<button class="sec shelf" onclick="openBook('${b.id}')"><span class="n"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-book"/></svg></span><span class="t"><span class="book">${e(b.author)}</span><br>${e(b.title)}<span class="hit">${e(b.sub)}</span>${localStorage.getItem(savedKey(b.id))?'<span class="tag">На телефоне</span>':''}</span></button>`).join('');
 }
 function openBook(id){query='';ptQuery='';history.pushState({book:id},'',urlFor(id));route();window.scrollTo(0,0)}
 function bText(b){return b.x||(b.rows?b.rows.map(r=>r.join(' ')).join(' '):'')}

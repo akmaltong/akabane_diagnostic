@@ -6,27 +6,27 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Акабане">
-<meta name="theme-color" content="#0d0d14">
+<meta name="theme-color" content="#0e0d0b">
 <link rel="manifest" href="../manifest.json">
 <link rel="apple-touch-icon" href="../assets/icon-192.png">
 <title>Акабане Диагностика</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="../shared/theme.css">
 <style>
   :root {
-    --bg: #0d0d14;
-    --bg2: #13131f;
-    --bg3: #1a1a2a;
-    --border: #2a2a40;
-    --accent: #7c6af7;
-    --accent2: #5b4fd4;
-    --red: #e05252;
-    --blue: #5280e0;
-    --green: #52c97a;
-    --yellow: #e0b852;
-    --text: #e8e8f0;
-    --text2: #9090b0;
-    --text3: #5a5a7a;
+    --bg: #0e0d0b;
+    --bg2: #191714;
+    --bg3: #24201a;
+    --border: #2e2a23;
+    --accent: #c9a45c;
+    --accent2: #b08d47;
+    --red: #e08468;
+    --blue: #8fb0d6;
+    --green: #7fb08a;
+    --yellow: #d8b670;
+    --text: #f3eee4;
+    --text2: #b0a795;
+    --text3: #7d7464;
     --radius: 10px;
     --font: 'Segoe UI', system-ui, sans-serif;
   }
@@ -68,11 +68,11 @@
 
   /* ── BUTTONS ── */
   .btn { display: block; width: 100%; padding: 13px; border-radius: var(--radius); font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-align: center; }
-  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary { background: var(--accent); color: var(--k-on-accent); }
   .btn-primary:active { background: var(--accent2); }
   .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
   .btn-secondary:active { opacity: 0.7; }
-  .btn-danger { background: #3a1a1a; color: var(--red); border: 1px solid #5a2a2a; }
+  .btn-danger { background: #3a201a; color: var(--red); border: 1px solid #6b3426; }
   .btn:disabled { opacity: 0.4; cursor: default; }
   .btn-row { display: flex; gap: 8px; }
   .btn-row .btn { flex: 1; }
@@ -105,9 +105,9 @@
   #test-controls { display: flex; gap: 8px; flex-shrink: 0; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg2); flex-wrap: wrap; }
   #test-controls .btn-primary, #test-controls .btn-secondary { flex: 1; min-width: 120px; padding: 18px 10px; font-size: 17px; }
   #voice-btn { flex: 0 0 54px !important; min-width: unset !important; padding: 18px 0 !important; font-size: 20px !important; border-radius: var(--radius); border: 2px solid var(--border); background: var(--bg3); cursor: pointer; transition: all .2s; }
-  #voice-btn.listening { border-color: #3db87a; background: rgba(61,184,122,.15); animation: voicePulse 1.4s infinite; }
-  @keyframes voicePulse { 0%,100%{box-shadow:0 0 0 0 rgba(61,184,122,.4)} 50%{box-shadow:0 0 0 8px rgba(61,184,122,0)} }
-  #voice-status { position: absolute; top: 8px; right: 14px; font-size: 11px; color: #3db87a; display: none; }
+  #voice-btn.listening { border-color: #7fb08a; background: rgba(127,176,138,.15); animation: voicePulse 1.4s infinite; }
+  @keyframes voicePulse { 0%,100%{box-shadow:0 0 0 0 rgba(127,176,138,.4)} 50%{box-shadow:0 0 0 8px rgba(127,176,138,0)} }
+  #voice-status { position: absolute; top: 8px; right: 14px; font-size: 11px; color: #7fb08a; display: none; }
   #voice-status.on { display: block; }
   #test-body { position: relative; }
 
@@ -116,9 +116,9 @@
   .results-section-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
   .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
   .tag { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .tag-red { background: rgba(224,82,82,.2); color: var(--red); border: 1px solid rgba(224,82,82,.4); }
-  .tag-blue { background: rgba(82,128,224,.2); color: #7aadff; border: 1px solid rgba(82,128,224,.4); }
-  .tag-green { background: rgba(82,201,122,.2); color: var(--green); border: 1px solid rgba(82,201,122,.4); }
+  .tag-red { background: rgba(224,132,104,.2); color: var(--red); border: 1px solid rgba(224,132,104,.4); }
+  .tag-blue { background: rgba(143,176,214,.2); color: #a9c3e0; border: 1px solid rgba(143,176,214,.4); }
+  .tag-green { background: rgba(127,176,138,.2); color: var(--green); border: 1px solid rgba(127,176,138,.4); }
 
   .measure-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
   .measure-row:last-child { border-bottom: none; }
@@ -169,7 +169,7 @@
   .modal-body { font-size: 14px; line-height: 1.7; color: var(--text2); margin-bottom: 16px; white-space: pre-wrap; }
 
   /* ── TOAST ── */
-  #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: #2a2a3a; color: var(--text); padding: 10px 18px; border-radius: 20px; font-size: 14px; opacity: 0; transition: all .3s; z-index: 200; white-space: nowrap; pointer-events: none; border: 1px solid var(--border); }
+  #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: #2e2a23; color: var(--text); padding: 10px 18px; border-radius: 20px; font-size: 14px; opacity: 0; transition: all .3s; z-index: 200; white-space: nowrap; pointer-events: none; border: 1px solid var(--border); }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* ── PAGES ── */
@@ -197,6 +197,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../shared/auth-gate.js"></script>
+<script src="../shared/icons.js"></script>
 <script>
 const AKABANE_SUPABASE_URL = 'https://ytalluctuccinghqaotw.supabase.co';
 const AKABANE_SUPABASE_KEY = 'sb_publishable_1rbvxxVRGzBVOYUKbMku4w_jEo8dQxd';
@@ -405,9 +406,9 @@ async function openPatientCabinet(){
 
   <!-- TOP BAR -->
   <div id="topbar">
-    <a class="topbar-btn" href="../crm/index.html" style="text-decoration:none">👥 Пациенты</a>
+    <a class="topbar-btn" href="../crm/index.html" style="text-decoration:none"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-users"/></svg> Пациенты</a>
     <h1>Диагностика</h1>
-    <button class="topbar-btn" onclick="showPage('settings')">⚙</button>
+    <button class="topbar-btn" onclick="showPage('settings')"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-gear"/></svg></button>
   </div>
 
   <!-- TEST SCREEN (full-screen overlay) -->
@@ -431,14 +432,14 @@ async function openPatientCabinet(){
         <div id="progress-info">Нажмите «Начать» для старта</div>
       </div>
     </div>
-    <div id="voice-status">🎤 слушаю…</div>
-    <div id="remote-status" style="position:absolute;top:8px;left:14px;font-size:11px;color:#7aadff;opacity:0;transition:opacity .2s">🎛 пульт</div>
+    <div id="voice-status"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-mic"/></svg> слушаю…</div>
+    <div id="remote-status" style="position:absolute;top:8px;left:14px;font-size:11px;color:#a9c3e0;opacity:0;transition:opacity .2s"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-sliders"/></svg> пульт</div>
     <div id="test-controls">
       <button class="btn btn-primary" id="btn-start" onclick="onStartPoint()">▶ Начать</button>
-      <button class="btn btn-secondary" id="btn-feel" onclick="onFeelPoint()" disabled>✅ Ощущение</button>
+      <button class="btn btn-secondary" id="btn-feel" onclick="onFeelPoint()" disabled><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-check"/></svg> Ощущение</button>
       <button class="btn btn-secondary" id="btn-back" onclick="onBackPoint()" disabled title="Перемерить предыдущую точку">↩</button>
       <button class="btn btn-secondary" id="btn-skip" onclick="onSkipPoint()" disabled>⏭</button>
-      <button id="voice-btn" onclick="toggleVoice()" title="Голосовые команды">🎤</button>
+      <button id="voice-btn" onclick="toggleVoice()" title="Голосовые команды"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-mic"/></svg></button>
     </div>
   </div>
 
@@ -462,18 +463,18 @@ async function openPatientCabinet(){
         </div>
 
         <button class="btn btn-primary" onclick="startTest()" style="margin-top:4px">▶ Начать диагностику</button>
-        <button class="btn btn-secondary" onclick="syncUnsyncedToCloud()" style="margin-top:8px;color:#3db87a;border:1px solid rgba(61,184,122,.4);background:rgba(61,184,122,.08)">☁ Синхронизировать в облако</button>
+        <button class="btn btn-secondary" onclick="syncUnsyncedToCloud()" style="margin-top:8px;color:#7fb08a;border:1px solid rgba(127,176,138,.4);background:rgba(127,176,138,.08)"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-cloud"/></svg> Синхронизировать в облако</button>
 
         <div id="results-actions" style="display:none; margin-top:0">
           <div class="btn-row">
-            <button class="btn btn-secondary" onclick="openSendModal()">📤 Отправить отчёт</button>
-            <button class="btn btn-secondary" onclick="openPatientCabinet()">👤 Кабинет пациента</button>
+            <button class="btn btn-secondary" onclick="openSendModal()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-share"/></svg> Отправить отчёт</button>
+            <button class="btn btn-secondary" onclick="openPatientCabinet()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-user"/></svg> Кабинет пациента</button>
           </div>
           <details class="more-acts">
             <summary>Ещё: файлы для компьютера</summary>
             <div class="btn-row" style="margin-top:8px">
-              <button class="btn btn-secondary" onclick="exportMD()">💾 Текст (MD)</button>
-              <button class="btn btn-secondary" onclick="exportJSON()">📦 Данные (JSON)</button>
+              <button class="btn btn-secondary" onclick="exportMD()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-save"/></svg> Текст (MD)</button>
+              <button class="btn btn-secondary" onclick="exportJSON()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-box"/></svg> Данные (JSON)</button>
             </div>
           </details>
         </div>
@@ -484,10 +485,10 @@ async function openPatientCabinet(){
         <div style="margin-bottom:10px">
           <div style="font-size:18px;font-weight:700;margin-bottom:10px">История</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="topbar-btn" onclick="syncUnsyncedToCloud()" style="color:#3db87a;border-color:rgba(61,184,122,.35);background:rgba(61,184,122,.10)">☁ Синхронизировать</button>
-            <button class="topbar-btn" onclick="importJSON()">📥 Импорт</button>
-            <button class="topbar-btn" onclick="exportAllJSON()">📤 Экспорт</button>
-            <button class="topbar-btn" onclick="clearHistory()" style="color:var(--red);margin-left:auto">🗑 Очистить</button>
+            <button class="topbar-btn" onclick="syncUnsyncedToCloud()" style="color:#7fb08a;border-color:rgba(127,176,138,.35);background:rgba(127,176,138,.10)"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-cloud"/></svg> Синхронизировать</button>
+            <button class="topbar-btn" onclick="importJSON()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-download"/></svg> Импорт</button>
+            <button class="topbar-btn" onclick="exportAllJSON()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-share"/></svg> Экспорт</button>
+            <button class="topbar-btn" onclick="clearHistory()" style="color:var(--red);margin-left:auto"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-trash"/></svg> Очистить</button>
           </div>
         </div>
         <input type="text" id="history-search" placeholder="Поиск по пациенту..." oninput="renderHistory()" style="margin-bottom:10px">
@@ -594,9 +595,9 @@ async function openPatientCabinet(){
     </div>
     <div id="history-modal-content"></div>
     <div class="btn-row" style="margin-top:12px">
-      <button class="btn btn-secondary" onclick="historyExportMD()">💾 MD</button>
-      <button class="btn btn-secondary" onclick="historyOpenSend()">📤 Отправить</button>
-      <button class="btn btn-danger" onclick="historyDelete()">🗑</button>
+      <button class="btn btn-secondary" onclick="historyExportMD()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-save"/></svg> MD</button>
+      <button class="btn btn-secondary" onclick="historyOpenSend()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-share"/></svg> Отправить</button>
+      <button class="btn btn-danger" onclick="historyDelete()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-trash"/></svg></button>
     </div>
   </div>
 </div>
@@ -623,9 +624,9 @@ async function openPatientCabinet(){
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0">
       <div style="font-size:16px;font-weight:800">Отчёт пациенту</div>
       <div style="display:flex;gap:6px;align-items:center">
-        <button class="topbar-btn" onclick="copyPatientSummary()">📱 Текст</button>
-        <button class="topbar-btn" onclick="downloadPatientReportHTML()">💾 HTML</button>
-        <button class="topbar-btn" onclick="exportPatientPdf()">📄 PDF</button>
+        <button class="topbar-btn" onclick="copyPatientSummary()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-chat"/></svg> Текст</button>
+        <button class="topbar-btn" onclick="downloadPatientReportHTML()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-save"/></svg> HTML</button>
+        <button class="topbar-btn" onclick="exportPatientPdf()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-file"/></svg> PDF</button>
         <div class="icon-btn" onclick="closeModal('patient-report-modal')">✕</div>
       </div>
     </div>
@@ -685,240 +686,240 @@ const ORGAN_IMAGES = {
 // Inline SVG fallback diagrams
 const ORGAN_SVG = {
   "Лёгкие": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#7c6af7" font-size="12" font-family="system-ui" font-weight="600">Лёгкие · LU11</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#c9a45c" font-size="12" font-family="system-ui" font-weight="600">Лёгкие · LU11</text>
     <!-- palm -->
     <path d="M72 185 Q68 155 70 135 Q72 118 76 110 L79 92 Q80 80 88 81 Q96 82 95 94 L94 110
              Q101 103 108 103 Q115 104 115 114 L115 120
              Q122 113 129 114 Q136 114 135 124 L134 130
              Q140 125 146 128 Q153 132 149 142 L138 162 Q132 175 123 182 L105 190 Z"
-          fill="#1e2235" stroke="#7c6af7" stroke-width="2" stroke-linejoin="round"/>
+          fill="#24201a" stroke="#c9a45c" stroke-width="2" stroke-linejoin="round"/>
     <!-- thumb -->
-    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#1e2235" stroke="#7c6af7" stroke-width="2"/>
+    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#24201a" stroke="#c9a45c" stroke-width="2"/>
     <!-- point glow -->
-    <circle cx="57" cy="113" r="14" fill="#7c6af7" opacity="0.15"/>
-    <circle cx="57" cy="113" r="8" fill="#7c6af7" opacity="0.3" stroke="#7c6af7" stroke-width="1.5"/>
-    <circle cx="57" cy="113" r="4" fill="#7c6af7"/>
+    <circle cx="57" cy="113" r="14" fill="#c9a45c" opacity="0.15"/>
+    <circle cx="57" cy="113" r="8" fill="#c9a45c" opacity="0.3" stroke="#c9a45c" stroke-width="1.5"/>
+    <circle cx="57" cy="113" r="4" fill="#c9a45c"/>
     <!-- meridian line -->
-    <path d="M57 113 Q60 90 68 68 Q76 46 82 30" fill="none" stroke="#7c6af7" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <path d="M57 113 Q60 90 68 68 Q76 46 82 30" fill="none" stroke="#c9a45c" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- lung silhouette -->
-    <path d="M108 38 Q102 26 96 32 Q88 42 91 56 Q93 67 100 70 Q108 67 111 56 Q114 42 108 38Z" fill="#7c6af7" opacity="0.18" stroke="#7c6af7" stroke-width="1"/>
-    <path d="M108 38 Q114 26 120 32 Q128 42 125 56 Q123 67 116 70" fill="#7c6af7" opacity="0.18" stroke="#7c6af7" stroke-width="1"/>
-    <text x="100" y="88" text-anchor="middle" fill="#7c6af7" font-size="9" font-family="system-ui" opacity="0.8">Большой палец (лучевой край)</text>
+    <path d="M108 38 Q102 26 96 32 Q88 42 91 56 Q93 67 100 70 Q108 67 111 56 Q114 42 108 38Z" fill="#c9a45c" opacity="0.18" stroke="#c9a45c" stroke-width="1"/>
+    <path d="M108 38 Q114 26 120 32 Q128 42 125 56 Q123 67 116 70" fill="#c9a45c" opacity="0.18" stroke="#c9a45c" stroke-width="1"/>
+    <text x="100" y="88" text-anchor="middle" fill="#c9a45c" font-size="9" font-family="system-ui" opacity="0.8">Большой палец (лучевой край)</text>
   </svg>`,
 
   "Толстая кишка": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#e0b852" font-size="12" font-family="system-ui" font-weight="600">Толстая кишка · LI1</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#d8b670" font-size="12" font-family="system-ui" font-weight="600">Толстая кишка · LI1</text>
     <path d="M72 185 Q68 155 70 135 Q72 118 76 110 L79 92 Q80 80 88 81 Q96 82 95 94 L94 110
              Q101 103 108 103 Q115 104 115 114 L115 120
              Q122 113 129 114 Q136 114 135 124 L134 130
              Q140 125 146 128 Q153 132 149 142 L138 162 Q132 175 123 182 L105 190 Z"
-          fill="#1e2235" stroke="#e0b852" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#1e2235" stroke="#e0b852" stroke-width="2"/>
+          fill="#24201a" stroke="#d8b670" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#24201a" stroke="#d8b670" stroke-width="2"/>
     <!-- point on index finger tip -->
-    <circle cx="95" cy="82" r="14" fill="#e0b852" opacity="0.15"/>
-    <circle cx="95" cy="82" r="8" fill="#e0b852" opacity="0.3" stroke="#e0b852" stroke-width="1.5"/>
-    <circle cx="95" cy="82" r="4" fill="#e0b852"/>
-    <path d="M95 82 Q98 62 104 44 Q110 28 114 18" fill="none" stroke="#e0b852" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <circle cx="95" cy="82" r="14" fill="#d8b670" opacity="0.15"/>
+    <circle cx="95" cy="82" r="8" fill="#d8b670" opacity="0.3" stroke="#d8b670" stroke-width="1.5"/>
+    <circle cx="95" cy="82" r="4" fill="#d8b670"/>
+    <path d="M95 82 Q98 62 104 44 Q110 28 114 18" fill="none" stroke="#d8b670" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- colon shape -->
-    <path d="M148 44 Q155 36 158 44 Q164 58 158 72 Q152 82 144 80 Q136 76 138 62 Q140 48 148 44Z" fill="#e0b852" opacity="0.18" stroke="#e0b852" stroke-width="1"/>
-    <text x="100" y="188" text-anchor="middle" fill="#e0b852" font-size="9" font-family="system-ui" opacity="0.8">Указательный палец (лучевой край)</text>
+    <path d="M148 44 Q155 36 158 44 Q164 58 158 72 Q152 82 144 80 Q136 76 138 62 Q140 48 148 44Z" fill="#d8b670" opacity="0.18" stroke="#d8b670" stroke-width="1"/>
+    <text x="100" y="188" text-anchor="middle" fill="#d8b670" font-size="9" font-family="system-ui" opacity="0.8">Указательный палец (лучевой край)</text>
   </svg>`,
 
   "Желудок": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#52c97a" font-size="12" font-family="system-ui" font-weight="600">Желудок · ST45</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#7fb08a" font-size="12" font-family="system-ui" font-weight="600">Желудок · ST45</text>
     <!-- foot side view -->
     <path d="M38 155 L38 95 Q38 78 48 74 Q58 70 145 70 Q162 70 166 82 L166 96 Q166 110 152 114 L124 116 L122 155 Z"
-          fill="#1e2235" stroke="#52c97a" stroke-width="2" stroke-linejoin="round"/>
+          fill="#24201a" stroke="#7fb08a" stroke-width="2" stroke-linejoin="round"/>
     <!-- toes -->
-    <ellipse cx="146" cy="68" rx="12" ry="9" fill="#1e2235" stroke="#52c97a" stroke-width="1.5"/>
-    <ellipse cx="162" cy="72" rx="10" ry="8" fill="#1e2235" stroke="#52c97a" stroke-width="1.5"/>
+    <ellipse cx="146" cy="68" rx="12" ry="9" fill="#24201a" stroke="#7fb08a" stroke-width="1.5"/>
+    <ellipse cx="162" cy="72" rx="10" ry="8" fill="#24201a" stroke="#7fb08a" stroke-width="1.5"/>
     <!-- point ST45 on 2nd toe -->
-    <circle cx="164" cy="63" r="14" fill="#52c97a" opacity="0.15"/>
-    <circle cx="164" cy="63" r="8" fill="#52c97a" opacity="0.3" stroke="#52c97a" stroke-width="1.5"/>
-    <circle cx="164" cy="63" r="4" fill="#52c97a"/>
-    <path d="M164 63 Q170 48 172 32 Q174 18 172 10" fill="none" stroke="#52c97a" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <circle cx="164" cy="63" r="14" fill="#7fb08a" opacity="0.15"/>
+    <circle cx="164" cy="63" r="8" fill="#7fb08a" opacity="0.3" stroke="#7fb08a" stroke-width="1.5"/>
+    <circle cx="164" cy="63" r="4" fill="#7fb08a"/>
+    <path d="M164 63 Q170 48 172 32 Q174 18 172 10" fill="none" stroke="#7fb08a" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- stomach -->
     <path d="M42 42 Q38 30 46 26 Q60 20 72 32 Q82 44 76 58 Q68 70 52 68 Q38 64 36 52 Q35 46 42 42Z"
-          fill="#52c97a" opacity="0.18" stroke="#52c97a" stroke-width="1"/>
-    <text x="100" y="188" text-anchor="middle" fill="#52c97a" font-size="9" font-family="system-ui" opacity="0.8">2-й палец стопы (лат. край)</text>
+          fill="#7fb08a" opacity="0.18" stroke="#7fb08a" stroke-width="1"/>
+    <text x="100" y="188" text-anchor="middle" fill="#7fb08a" font-size="9" font-family="system-ui" opacity="0.8">2-й палец стопы (лат. край)</text>
   </svg>`,
 
   "Селезёнка/Поджелудочная": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#e05252" font-size="11" font-family="system-ui" font-weight="600">Селезёнка · SP1</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#e08468" font-size="11" font-family="system-ui" font-weight="600">Селезёнка · SP1</text>
     <path d="M38 155 L38 95 Q38 78 48 74 Q58 70 138 70 Q152 70 156 82 L156 96 Q156 110 142 114 L118 116 L116 155 Z"
-          fill="#1e2235" stroke="#e05252" stroke-width="2" stroke-linejoin="round"/>
-    <ellipse cx="140" cy="67" rx="16" ry="10" fill="#1e2235" stroke="#e05252" stroke-width="1.5"/>
+          fill="#24201a" stroke="#e08468" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="140" cy="67" rx="16" ry="10" fill="#24201a" stroke="#e08468" stroke-width="1.5"/>
     <!-- point SP1 medial big toe -->
-    <circle cx="124" cy="63" r="14" fill="#e05252" opacity="0.15"/>
-    <circle cx="124" cy="63" r="8" fill="#e05252" opacity="0.3" stroke="#e05252" stroke-width="1.5"/>
-    <circle cx="124" cy="63" r="4" fill="#e05252"/>
-    <path d="M124 63 Q118 48 114 32 Q110 18 112 10" fill="none" stroke="#e05252" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <circle cx="124" cy="63" r="14" fill="#e08468" opacity="0.15"/>
+    <circle cx="124" cy="63" r="8" fill="#e08468" opacity="0.3" stroke="#e08468" stroke-width="1.5"/>
+    <circle cx="124" cy="63" r="4" fill="#e08468"/>
+    <path d="M124 63 Q118 48 114 32 Q110 18 112 10" fill="none" stroke="#e08468" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <path d="M165 36 Q174 28 178 38 Q184 52 176 66 Q168 76 158 72 Q150 66 154 52 Q157 40 165 36Z"
-          fill="#e05252" opacity="0.18" stroke="#e05252" stroke-width="1"/>
-    <text x="100" y="188" text-anchor="middle" fill="#e05252" font-size="9" font-family="system-ui" opacity="0.8">Большой палец стопы (медиальный)</text>
+          fill="#e08468" opacity="0.18" stroke="#e08468" stroke-width="1"/>
+    <text x="100" y="188" text-anchor="middle" fill="#e08468" font-size="9" font-family="system-ui" opacity="0.8">Большой палец стопы (медиальный)</text>
   </svg>`,
 
   "Сердце": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#e05252" font-size="12" font-family="system-ui" font-weight="600">Сердце · HT9</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#e08468" font-size="12" font-family="system-ui" font-weight="600">Сердце · HT9</text>
     <path d="M72 185 Q68 155 70 135 Q72 118 76 110 L79 92 Q80 80 88 81 Q96 82 95 94 L94 110
              Q101 103 108 103 Q115 104 115 114 L115 120
              Q122 113 129 114 Q136 114 135 124 L134 130
              Q140 125 146 128 Q153 132 149 142 L138 162 Q132 175 123 182 L105 190 Z"
-          fill="#1e2235" stroke="#e05252" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#1e2235" stroke="#e05252" stroke-width="2"/>
+          fill="#24201a" stroke="#e08468" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#24201a" stroke="#e08468" stroke-width="2"/>
     <!-- point HT9 on little finger radial -->
-    <circle cx="134" cy="125" r="14" fill="#e05252" opacity="0.15"/>
-    <circle cx="134" cy="125" r="8" fill="#e05252" opacity="0.3" stroke="#e05252" stroke-width="1.5"/>
-    <circle cx="134" cy="125" r="4" fill="#e05252"/>
-    <path d="M134 125 Q142 108 148 88 Q154 68 152 50" fill="none" stroke="#e05252" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <circle cx="134" cy="125" r="14" fill="#e08468" opacity="0.15"/>
+    <circle cx="134" cy="125" r="8" fill="#e08468" opacity="0.3" stroke="#e08468" stroke-width="1.5"/>
+    <circle cx="134" cy="125" r="4" fill="#e08468"/>
+    <path d="M134 125 Q142 108 148 88 Q154 68 152 50" fill="none" stroke="#e08468" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- heart -->
     <path d="M88 44 Q88 34 97 34 Q105 34 106 44 Q107 34 116 34 Q125 34 125 44 Q125 56 106 68 Q88 56 88 44Z"
-          fill="#e05252" opacity="0.25" stroke="#e05252" stroke-width="1.2"/>
-    <text x="100" y="188" text-anchor="middle" fill="#e05252" font-size="9" font-family="system-ui" opacity="0.8">Мизинец (лучевой край)</text>
+          fill="#e08468" opacity="0.25" stroke="#e08468" stroke-width="1.2"/>
+    <text x="100" y="188" text-anchor="middle" fill="#e08468" font-size="9" font-family="system-ui" opacity="0.8">Мизинец (лучевой край)</text>
   </svg>`,
 
   "Тонкая кишка": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#5280e0" font-size="12" font-family="system-ui" font-weight="600">Тонкая кишка · SI1</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#8fb0d6" font-size="12" font-family="system-ui" font-weight="600">Тонкая кишка · SI1</text>
     <path d="M72 185 Q68 155 70 135 Q72 118 76 110 L79 92 Q80 80 88 81 Q96 82 95 94 L94 110
              Q101 103 108 103 Q115 104 115 114 L115 120
              Q122 113 129 114 Q136 114 135 124 L134 130
              Q140 125 146 128 Q153 132 149 142 L138 162 Q132 175 123 182 L105 190 Z"
-          fill="#1e2235" stroke="#5280e0" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#1e2235" stroke="#5280e0" stroke-width="2"/>
+          fill="#24201a" stroke="#8fb0d6" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#24201a" stroke="#8fb0d6" stroke-width="2"/>
     <!-- point SI1 little finger ulnar -->
-    <circle cx="149" cy="129" r="14" fill="#5280e0" opacity="0.15"/>
-    <circle cx="149" cy="129" r="8" fill="#5280e0" opacity="0.3" stroke="#5280e0" stroke-width="1.5"/>
-    <circle cx="149" cy="129" r="4" fill="#5280e0"/>
-    <path d="M149 129 Q158 112 162 92 Q166 72 163 54" fill="none" stroke="#5280e0" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <circle cx="149" cy="129" r="14" fill="#8fb0d6" opacity="0.15"/>
+    <circle cx="149" cy="129" r="8" fill="#8fb0d6" opacity="0.3" stroke="#8fb0d6" stroke-width="1.5"/>
+    <circle cx="149" cy="129" r="4" fill="#8fb0d6"/>
+    <path d="M149 129 Q158 112 162 92 Q166 72 163 54" fill="none" stroke="#8fb0d6" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- intestine loops -->
-    <path d="M32 52 Q36 40 48 44 Q60 48 58 62 Q56 74 44 76 Q32 72 30 60 Q29 54 32 52Z" fill="#5280e0" opacity="0.15" stroke="#5280e0" stroke-width="1"/>
-    <path d="M44 76 Q48 86 60 84 Q72 80 70 68" fill="none" stroke="#5280e0" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
-    <text x="100" y="188" text-anchor="middle" fill="#5280e0" font-size="9" font-family="system-ui" opacity="0.8">Мизинец (локтевой край)</text>
+    <path d="M32 52 Q36 40 48 44 Q60 48 58 62 Q56 74 44 76 Q32 72 30 60 Q29 54 32 52Z" fill="#8fb0d6" opacity="0.15" stroke="#8fb0d6" stroke-width="1"/>
+    <path d="M44 76 Q48 86 60 84 Q72 80 70 68" fill="none" stroke="#8fb0d6" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+    <text x="100" y="188" text-anchor="middle" fill="#8fb0d6" font-size="9" font-family="system-ui" opacity="0.8">Мизинец (локтевой край)</text>
   </svg>`,
 
   "Мочевой пузырь": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#7c6af7" font-size="12" font-family="system-ui" font-weight="600">Мочевой пузырь · BL67</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#c9a45c" font-size="12" font-family="system-ui" font-weight="600">Мочевой пузырь · BL67</text>
     <path d="M38 155 L38 95 Q38 78 48 74 Q58 70 145 70 Q162 70 166 82 L166 96 Q166 110 152 114 L124 116 L122 155 Z"
-          fill="#1e2235" stroke="#7c6af7" stroke-width="2" stroke-linejoin="round"/>
-    <ellipse cx="146" cy="68" rx="12" ry="9" fill="#1e2235" stroke="#7c6af7" stroke-width="1.5"/>
-    <ellipse cx="162" cy="72" rx="10" ry="8" fill="#1e2235" stroke="#7c6af7" stroke-width="1.5"/>
+          fill="#24201a" stroke="#c9a45c" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="146" cy="68" rx="12" ry="9" fill="#24201a" stroke="#c9a45c" stroke-width="1.5"/>
+    <ellipse cx="162" cy="72" rx="10" ry="8" fill="#24201a" stroke="#c9a45c" stroke-width="1.5"/>
     <!-- point BL67 little toe lateral -->
-    <circle cx="168" cy="63" r="14" fill="#7c6af7" opacity="0.15"/>
-    <circle cx="168" cy="63" r="8" fill="#7c6af7" opacity="0.3" stroke="#7c6af7" stroke-width="1.5"/>
-    <circle cx="168" cy="63" r="4" fill="#7c6af7"/>
-    <path d="M168 63 Q174 48 176 32 Q178 18 175 10" fill="none" stroke="#7c6af7" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
-    <ellipse cx="44" cy="44" rx="20" ry="16" fill="#7c6af7" opacity="0.15" stroke="#7c6af7" stroke-width="1"/>
-    <path d="M44 60 L44 70" stroke="#7c6af7" stroke-width="1.5" opacity="0.5"/>
-    <text x="100" y="188" text-anchor="middle" fill="#7c6af7" font-size="9" font-family="system-ui" opacity="0.8">5-й палец стопы (лат. край)</text>
+    <circle cx="168" cy="63" r="14" fill="#c9a45c" opacity="0.15"/>
+    <circle cx="168" cy="63" r="8" fill="#c9a45c" opacity="0.3" stroke="#c9a45c" stroke-width="1.5"/>
+    <circle cx="168" cy="63" r="4" fill="#c9a45c"/>
+    <path d="M168 63 Q174 48 176 32 Q178 18 175 10" fill="none" stroke="#c9a45c" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <ellipse cx="44" cy="44" rx="20" ry="16" fill="#c9a45c" opacity="0.15" stroke="#c9a45c" stroke-width="1"/>
+    <path d="M44 60 L44 70" stroke="#c9a45c" stroke-width="1.5" opacity="0.5"/>
+    <text x="100" y="188" text-anchor="middle" fill="#c9a45c" font-size="9" font-family="system-ui" opacity="0.8">5-й палец стопы (лат. край)</text>
   </svg>`,
 
   "Почки": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#e0b852" font-size="12" font-family="system-ui" font-weight="600">Почки · KID1</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#d8b670" font-size="12" font-family="system-ui" font-weight="600">Почки · KID1</text>
     <!-- sole of foot -->
     <path d="M52 178 Q48 150 50 128 Q52 108 58 98 Q66 86 80 82 Q110 78 132 84 Q148 90 152 106 Q156 120 150 138 Q144 154 132 165 Q116 178 96 180 Z"
-          fill="#1e2235" stroke="#e0b852" stroke-width="2" stroke-linejoin="round"/>
+          fill="#24201a" stroke="#d8b670" stroke-width="2" stroke-linejoin="round"/>
     <!-- point KID1 center of sole -->
-    <circle cx="100" cy="116" r="16" fill="#e0b852" opacity="0.15"/>
-    <circle cx="100" cy="116" r="10" fill="#e0b852" opacity="0.3" stroke="#e0b852" stroke-width="1.5"/>
-    <circle cx="100" cy="116" r="5" fill="#e0b852"/>
+    <circle cx="100" cy="116" r="16" fill="#d8b670" opacity="0.15"/>
+    <circle cx="100" cy="116" r="10" fill="#d8b670" opacity="0.3" stroke="#d8b670" stroke-width="1.5"/>
+    <circle cx="100" cy="116" r="5" fill="#d8b670"/>
     <!-- plantar lines -->
-    <path d="M80 110 Q100 106 120 110" fill="none" stroke="#e0b852" stroke-width="1" opacity="0.4"/>
-    <path d="M78 122 Q100 118 122 122" fill="none" stroke="#e0b852" stroke-width="1" opacity="0.4"/>
-    <path d="M100 116 Q94 98 88 82" fill="none" stroke="#e0b852" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <path d="M80 110 Q100 106 120 110" fill="none" stroke="#d8b670" stroke-width="1" opacity="0.4"/>
+    <path d="M78 122 Q100 118 122 122" fill="none" stroke="#d8b670" stroke-width="1" opacity="0.4"/>
+    <path d="M100 116 Q94 98 88 82" fill="none" stroke="#d8b670" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- kidneys -->
     <path d="M30 44 Q24 32 30 26 Q42 18 52 28 Q60 38 54 52 Q48 62 36 60 Q24 56 24 46 Q26 43 30 44Z"
-          fill="#e0b852" opacity="0.18" stroke="#e0b852" stroke-width="1"/>
+          fill="#d8b670" opacity="0.18" stroke="#d8b670" stroke-width="1"/>
     <path d="M168 44 Q174 32 168 26 Q156 18 146 28 Q138 38 144 52 Q150 62 162 60 Q174 56 174 46 Q172 43 168 44Z"
-          fill="#e0b852" opacity="0.18" stroke="#e0b852" stroke-width="1"/>
-    <text x="100" y="197" text-anchor="middle" fill="#e0b852" font-size="9" font-family="system-ui" opacity="0.8">Подошва стопы (центр)</text>
+          fill="#d8b670" opacity="0.18" stroke="#d8b670" stroke-width="1"/>
+    <text x="100" y="197" text-anchor="middle" fill="#d8b670" font-size="9" font-family="system-ui" opacity="0.8">Подошва стопы (центр)</text>
   </svg>`,
 
   "Перикард": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#52c97a" font-size="12" font-family="system-ui" font-weight="600">Перикард · PC9</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#7fb08a" font-size="12" font-family="system-ui" font-weight="600">Перикард · PC9</text>
     <path d="M72 185 Q68 155 70 135 Q72 118 76 110 L79 92 Q80 80 88 81 Q96 82 95 94 L94 110
              Q101 103 108 103 Q115 104 115 114 L115 120
              Q122 113 129 114 Q136 114 135 124 L134 130
              Q140 125 146 128 Q153 132 149 142 L138 162 Q132 175 123 182 L105 190 Z"
-          fill="#1e2235" stroke="#52c97a" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#1e2235" stroke="#52c97a" stroke-width="2"/>
+          fill="#24201a" stroke="#7fb08a" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#24201a" stroke="#7fb08a" stroke-width="2"/>
     <!-- point PC9 middle finger tip -->
-    <circle cx="95" cy="82" r="14" fill="#52c97a" opacity="0.15"/>
-    <circle cx="95" cy="82" r="8" fill="#52c97a" opacity="0.3" stroke="#52c97a" stroke-width="1.5"/>
-    <circle cx="95" cy="82" r="4" fill="#52c97a"/>
-    <path d="M95 82 Q90 64 86 46 Q82 30 84 18" fill="none" stroke="#52c97a" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <circle cx="95" cy="82" r="14" fill="#7fb08a" opacity="0.15"/>
+    <circle cx="95" cy="82" r="8" fill="#7fb08a" opacity="0.3" stroke="#7fb08a" stroke-width="1.5"/>
+    <circle cx="95" cy="82" r="4" fill="#7fb08a"/>
+    <path d="M95 82 Q90 64 86 46 Q82 30 84 18" fill="none" stroke="#7fb08a" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- pericardium - heart with outer ring -->
-    <ellipse cx="148" cy="50" rx="24" ry="20" fill="none" stroke="#52c97a" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
+    <ellipse cx="148" cy="50" rx="24" ry="20" fill="none" stroke="#7fb08a" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
     <path d="M137 50 Q137 40 146 40 Q154 40 155 50 Q156 40 164 40 Q172 40 172 50 Q172 62 155 72 Q137 62 137 50Z"
-          fill="#52c97a" opacity="0.22" stroke="#52c97a" stroke-width="1"/>
-    <text x="100" y="188" text-anchor="middle" fill="#52c97a" font-size="9" font-family="system-ui" opacity="0.8">Средний палец (кончик)</text>
+          fill="#7fb08a" opacity="0.22" stroke="#7fb08a" stroke-width="1"/>
+    <text x="100" y="188" text-anchor="middle" fill="#7fb08a" font-size="9" font-family="system-ui" opacity="0.8">Средний палец (кончик)</text>
   </svg>`,
 
   "Тройной обогреватель": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#e0b852" font-size="11" font-family="system-ui" font-weight="600">Тр. обогреватель · TB1</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#d8b670" font-size="11" font-family="system-ui" font-weight="600">Тр. обогреватель · TB1</text>
     <path d="M72 185 Q68 155 70 135 Q72 118 76 110 L79 92 Q80 80 88 81 Q96 82 95 94 L94 110
              Q101 103 108 103 Q115 104 115 114 L115 120
              Q122 113 129 114 Q136 114 135 124 L134 130
              Q140 125 146 128 Q153 132 149 142 L138 162 Q132 175 123 182 L105 190 Z"
-          fill="#1e2235" stroke="#e0b852" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#1e2235" stroke="#e0b852" stroke-width="2"/>
+          fill="#24201a" stroke="#d8b670" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M72 148 Q60 142 57 130 Q55 119 64 116 Q72 113 76 122" fill="#24201a" stroke="#d8b670" stroke-width="2"/>
     <!-- point TB1 ring finger ulnar -->
-    <circle cx="115" cy="104" r="14" fill="#e0b852" opacity="0.15"/>
-    <circle cx="115" cy="104" r="8" fill="#e0b852" opacity="0.3" stroke="#e0b852" stroke-width="1.5"/>
-    <circle cx="115" cy="104" r="4" fill="#e0b852"/>
-    <path d="M115 104 Q122 86 126 66 Q130 48 128 34" fill="none" stroke="#e0b852" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <circle cx="115" cy="104" r="14" fill="#d8b670" opacity="0.15"/>
+    <circle cx="115" cy="104" r="8" fill="#d8b670" opacity="0.3" stroke="#d8b670" stroke-width="1.5"/>
+    <circle cx="115" cy="104" r="4" fill="#d8b670"/>
+    <path d="M115 104 Q122 86 126 66 Q130 48 128 34" fill="none" stroke="#d8b670" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- 3 warmers stacked -->
-    <rect x="22" y="34" width="34" height="12" rx="3" fill="#e0b852" opacity="0.18" stroke="#e0b852" stroke-width="1"/>
-    <rect x="22" y="52" width="34" height="12" rx="3" fill="#e0b852" opacity="0.18" stroke="#e0b852" stroke-width="1"/>
-    <rect x="22" y="70" width="34" height="12" rx="3" fill="#e0b852" opacity="0.18" stroke="#e0b852" stroke-width="1"/>
-    <text x="39" y="43" text-anchor="middle" fill="#e0b852" font-size="8" font-family="system-ui">верхний</text>
-    <text x="39" y="61" text-anchor="middle" fill="#e0b852" font-size="8" font-family="system-ui">средний</text>
-    <text x="39" y="79" text-anchor="middle" fill="#e0b852" font-size="8" font-family="system-ui">нижний</text>
-    <text x="100" y="188" text-anchor="middle" fill="#e0b852" font-size="9" font-family="system-ui" opacity="0.8">Безымянный палец (локт. край)</text>
+    <rect x="22" y="34" width="34" height="12" rx="3" fill="#d8b670" opacity="0.18" stroke="#d8b670" stroke-width="1"/>
+    <rect x="22" y="52" width="34" height="12" rx="3" fill="#d8b670" opacity="0.18" stroke="#d8b670" stroke-width="1"/>
+    <rect x="22" y="70" width="34" height="12" rx="3" fill="#d8b670" opacity="0.18" stroke="#d8b670" stroke-width="1"/>
+    <text x="39" y="43" text-anchor="middle" fill="#d8b670" font-size="8" font-family="system-ui">верхний</text>
+    <text x="39" y="61" text-anchor="middle" fill="#d8b670" font-size="8" font-family="system-ui">средний</text>
+    <text x="39" y="79" text-anchor="middle" fill="#d8b670" font-size="8" font-family="system-ui">нижний</text>
+    <text x="100" y="188" text-anchor="middle" fill="#d8b670" font-size="9" font-family="system-ui" opacity="0.8">Безымянный палец (локт. край)</text>
   </svg>`,
 
   "Жёлчный пузырь": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#52c97a" font-size="12" font-family="system-ui" font-weight="600">Жёлчный пузырь · GB44</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#7fb08a" font-size="12" font-family="system-ui" font-weight="600">Жёлчный пузырь · GB44</text>
     <path d="M38 155 L38 95 Q38 78 48 74 Q58 70 138 70 Q152 70 156 82 L156 96 Q156 110 142 114 L118 116 L116 155 Z"
-          fill="#1e2235" stroke="#52c97a" stroke-width="2" stroke-linejoin="round"/>
-    <ellipse cx="120" cy="68" rx="12" ry="9" fill="#1e2235" stroke="#52c97a" stroke-width="1.5"/>
-    <ellipse cx="136" cy="70" rx="10" ry="8" fill="#1e2235" stroke="#52c97a" stroke-width="1.5"/>
+          fill="#24201a" stroke="#7fb08a" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="120" cy="68" rx="12" ry="9" fill="#24201a" stroke="#7fb08a" stroke-width="1.5"/>
+    <ellipse cx="136" cy="70" rx="10" ry="8" fill="#24201a" stroke="#7fb08a" stroke-width="1.5"/>
     <!-- point GB44 4th toe lateral -->
-    <circle cx="140" cy="61" r="14" fill="#52c97a" opacity="0.15"/>
-    <circle cx="140" cy="61" r="8" fill="#52c97a" opacity="0.3" stroke="#52c97a" stroke-width="1.5"/>
-    <circle cx="140" cy="61" r="4" fill="#52c97a"/>
-    <path d="M140 61 Q146 46 148 30 Q150 16 147 8" fill="none" stroke="#52c97a" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <circle cx="140" cy="61" r="14" fill="#7fb08a" opacity="0.15"/>
+    <circle cx="140" cy="61" r="8" fill="#7fb08a" opacity="0.3" stroke="#7fb08a" stroke-width="1.5"/>
+    <circle cx="140" cy="61" r="4" fill="#7fb08a"/>
+    <path d="M140 61 Q146 46 148 30 Q150 16 147 8" fill="none" stroke="#7fb08a" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- gallbladder -->
     <path d="M165 36 Q174 28 178 38 Q184 54 176 68 Q168 78 158 74 Q150 68 154 54 Q157 42 165 36Z"
-          fill="#52c97a" opacity="0.18" stroke="#52c97a" stroke-width="1"/>
-    <text x="100" y="188" text-anchor="middle" fill="#52c97a" font-size="9" font-family="system-ui" opacity="0.8">4-й палец стопы (лат. край)</text>
+          fill="#7fb08a" opacity="0.18" stroke="#7fb08a" stroke-width="1"/>
+    <text x="100" y="188" text-anchor="middle" fill="#7fb08a" font-size="9" font-family="system-ui" opacity="0.8">4-й палец стопы (лат. край)</text>
   </svg>`,
 
   "Печень": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-    <rect width="200" height="200" fill="#13131f"/>
-    <text x="100" y="26" text-anchor="middle" fill="#e05252" font-size="12" font-family="system-ui" font-weight="600">Печень · LIV1</text>
+    <rect width="200" height="200" fill="#191714"/>
+    <text x="100" y="26" text-anchor="middle" fill="#e08468" font-size="12" font-family="system-ui" font-weight="600">Печень · LIV1</text>
     <path d="M38 155 L38 95 Q38 78 48 74 Q58 70 138 70 Q152 70 156 82 L156 96 Q156 110 142 114 L118 116 L116 155 Z"
-          fill="#1e2235" stroke="#e05252" stroke-width="2" stroke-linejoin="round"/>
-    <ellipse cx="140" cy="67" rx="16" ry="10" fill="#1e2235" stroke="#e05252" stroke-width="1.5"/>
+          fill="#24201a" stroke="#e08468" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="140" cy="67" rx="16" ry="10" fill="#24201a" stroke="#e08468" stroke-width="1.5"/>
     <!-- point LIV1 big toe medial -->
-    <circle cx="124" cy="60" r="14" fill="#e05252" opacity="0.15"/>
-    <circle cx="124" cy="60" r="8" fill="#e05252" opacity="0.3" stroke="#e05252" stroke-width="1.5"/>
-    <circle cx="124" cy="60" r="4" fill="#e05252"/>
-    <path d="M124 60 Q118 44 112 28 Q108 14 110 6" fill="none" stroke="#e05252" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
+    <circle cx="124" cy="60" r="14" fill="#e08468" opacity="0.15"/>
+    <circle cx="124" cy="60" r="8" fill="#e08468" opacity="0.3" stroke="#e08468" stroke-width="1.5"/>
+    <circle cx="124" cy="60" r="4" fill="#e08468"/>
+    <path d="M124 60 Q118 44 112 28 Q108 14 110 6" fill="none" stroke="#e08468" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>
     <!-- liver -->
     <path d="M155 32 Q175 26 182 40 Q188 58 180 72 Q170 84 155 80 Q138 76 134 60 Q130 44 140 36 Q147 30 155 32Z"
-          fill="#e05252" opacity="0.18" stroke="#e05252" stroke-width="1"/>
-    <text x="100" y="188" text-anchor="middle" fill="#e05252" font-size="9" font-family="system-ui" opacity="0.8">Большой палец стопы (медиальный)</text>
+          fill="#e08468" opacity="0.18" stroke="#e08468" stroke-width="1"/>
+    <text x="100" y="188" text-anchor="middle" fill="#e08468" font-size="9" font-family="system-ui" opacity="0.8">Большой палец стопы (медиальный)</text>
   </svg>`,
 };
 
@@ -1399,21 +1400,22 @@ function showLastResults() {
         <div style="font-size:13px;color:var(--text2);margin-top:10px">${statusText}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;min-width:172px">
-        <div style="display:flex;justify-content:space-between;gap:8px;background:rgba(224,82,82,.12);border:1px solid rgba(224,82,82,.28);border-radius:8px;padding:7px 9px">
+        <div style="display:flex;justify-content:space-between;gap:8px;background:rgba(224,132,104,.12);border:1px solid rgba(224,132,104,.28);border-radius:8px;padding:7px 9px">
           <span style="font-size:12px;color:var(--red);font-weight:700">Избыток</span><b style="color:var(--red)">${ex.length}</b>
         </div>
-        <div style="display:flex;justify-content:space-between;gap:8px;background:rgba(82,128,224,.12);border:1px solid rgba(82,128,224,.28);border-radius:8px;padding:7px 9px">
-          <span style="font-size:12px;color:#7aadff;font-weight:700">Недостаток</span><b style="color:#7aadff">${def.length}</b>
+        <div style="display:flex;justify-content:space-between;gap:8px;background:rgba(143,176,214,.12);border:1px solid rgba(143,176,214,.28);border-radius:8px;padding:7px 9px">
+          <span style="font-size:12px;color:#a9c3e0;font-weight:700">Недостаток</span><b style="color:#a9c3e0">${def.length}</b>
         </div>
-        <div style="display:flex;justify-content:space-between;gap:8px;background:rgba(255,140,0,.12);border:1px solid rgba(255,140,0,.3);border-radius:8px;padding:7px 10px">
-        <span style="font-size:12px;color:#ffb56a;font-weight:700">Гипернедостаток</span><b style="color:#ffb56a">${sev.length}</b>
+        <div style="display:flex;justify-content:space-between;gap:8px;background:rgba(224,167,86,.12);border:1px solid rgba(224,167,86,.3);border-radius:8px;padding:7px 10px">
+        <span style="font-size:12px;color:#e8b878;font-weight:700">Гипернедостаток</span><b style="color:#e8b878">${sev.length}</b>
         </div>
-        <div style="display:flex;justify-content:space-between;gap:8px;background:rgba(82,201,122,.10);border:1px solid rgba(82,201,122,.24);border-radius:8px;padding:7px 9px">
+        <div style="display:flex;justify-content:space-between;gap:8px;background:rgba(127,176,138,.10);border:1px solid rgba(127,176,138,.24);border-radius:8px;padding:7px 9px">
           <span style="font-size:12px;color:var(--green);font-weight:700">Норма</span><b style="color:var(--green)">${normal}</b>
         </div>
       </div>
     </div>
-    <button class="btn btn-secondary" onclick="showResults()" style="margin-top:12px;padding:10px;font-size:14px">📊 Открыть результаты</button>
+    <div style="margin-top:14px">${meridiansOkHTML(s)}</div>
+    <button class="btn btn-secondary" onclick="showResults()" style="margin-top:12px;padding:10px;font-size:14px"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-chart"/></svg> Открыть результаты</button>
   `;
   document.getElementById('last-results-preview').innerHTML = html;
 }
@@ -1428,16 +1430,29 @@ function showResults() {
   openModal('results-modal');
 }
 
+// Ring «8 из 12»: a meridian is in the norm when every side measured is between 4 and 8 s
+function meridiansOkHTML(session) {
+  const by = {};
+  for (const r of (session.results || [])) {
+    const t = Number(r.reaction_time); if (!isFinite(t)) continue;
+    const k = r.organ || r.meridian_id; by[k] = (by[k] ?? true) && t > 4 && t < 8;
+  }
+  const keys = Object.keys(by); if (!keys.length || !window.KRing) return '';
+  const n = keys.filter(k => by[k]).length;
+  return `<div class="k-ring" style="margin:4px 0 14px">${KRing(n, keys.length)}<div><div class="k-ring-t">${n} из ${keys.length} меридианов в норме</div><div class="k-ring-d">${n === keys.length ? 'Дисбаланс не выявлен' : 'Остальные ниже: избыток, недостаток и точки для работы'}</div></div></div>`;
+}
+
 function renderResultsContent(session, container) {
   const toLabel = e => typeof e === 'string' ? e : (e && (e.label || e.organ || e.name) ? (e.label || e.organ + (e.side ? ' (' + e.side + ')' : '')) : String(e || ''));
   const ex = (session.analysis.excess || []).map(toLabel);
   const def = (session.analysis.deficiency || []).map(toLabel);
   const sev = (session.analysis.severe || []).map(toLabel);
   let html = `<div style="font-size:13px;color:var(--text3);margin-bottom:12px">${session.patient} · ${session.date}</div>`;
+  html += meridiansOkHTML(session);
   html += `<div class="btn-row" style="margin-bottom:12px">
-    <button class="btn btn-primary" onclick="openPatientReport()">📄 PDF-отчёт</button>
-    <button class="btn btn-secondary" onclick="copyPatientSummary()">📱 Текст пациенту</button>
-    <button class="btn btn-secondary" onclick="printPatientReport()">🖨 Печать</button>
+    <button class="btn btn-primary" onclick="openPatientReport()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-file"/></svg> PDF-отчёт</button>
+    <button class="btn btn-secondary" onclick="copyPatientSummary()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-chat"/></svg> Текст пациенту</button>
+    <button class="btn btn-secondary" onclick="printPatientReport()"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-print"/></svg> Печать</button>
   </div>`;
 
   // Chart
@@ -1445,7 +1460,7 @@ function renderResultsContent(session, container) {
 
   // Measurements
   html += `<div class="results-section" style="margin-top:14px">
-    <div class="results-section-title">📊 Измерения</div>`;
+    <div class="results-section-title"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-chart"/></svg> Измерения</div>`;
   for (const r of session.results) {
     const m = MERIDIANS.find(x => x.id === r.meridian_id);
     if (!m) continue;
@@ -1453,7 +1468,7 @@ function renderResultsContent(session, container) {
     const isSevere = r.reaction_time >= 14;
     const isDef = !isExcess && !isSevere && r.reaction_time >= 8;
     const cls = isExcess ? 'time-excess' : (isDef || isSevere) ? 'time-deficiency' : 'time-normal';
-    const icon = isExcess ? '🔻' : isSevere ? '🔻🔻' : isDef ? '🔺' : '✅';
+    const icon = isExcess ? '<svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-down"/></svg>' : isSevere ? '<svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-down"/></svg><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-down"/></svg>' : isDef ? '<svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-up"/></svg>' : '<svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-check"/></svg>';
     html += `<div class="measure-row">
       <span class="measure-organ">${r.organ}</span>
       <span class="measure-side">${r.side.slice(0,1)}</span>
@@ -1465,7 +1480,7 @@ function renderResultsContent(session, container) {
   // Excess
   if (ex.length) {
     html += `<div class="results-section">
-      <div class="results-section-title"><span style="color:var(--red)">🔻</span> Седация (Избыток)</div>
+      <div class="results-section-title"><span style="color:var(--red)"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-down"/></svg></span> Седация (Избыток)</div>
       <div class="tags-wrap">`;
     for (const e of ex) {
       const organ = e.split(' (')[0];
@@ -1478,7 +1493,7 @@ function renderResultsContent(session, container) {
   // Deficiency
   if (def.length) {
     html += `<div class="results-section">
-      <div class="results-section-title"><span style="color:#7aadff">🔺</span> Тонизация (Недостаток)</div>
+      <div class="results-section-title"><span style="color:#a9c3e0"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-up"/></svg></span> Тонизация (Недостаток)</div>
       <div class="tags-wrap">`;
     for (const d of def) {
       const organ = d.split(' (')[0];
@@ -1490,7 +1505,7 @@ function renderResultsContent(session, container) {
 
   if (sev.length) {
     html += `<div class="results-section">
-    <div class="results-section-title"><span style="color:#ffb56a">🔻🔻</span> Тонизация (Гипернедостаток ≥14)</div>
+    <div class="results-section-title"><span style="color:#e8b878"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-down"/></svg><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-down"/></svg></span> Тонизация (Гипернедостаток ≥14)</div>
     <div class="tags-wrap">`;
     for (const d of sev) {
       const organ = d.split(' (')[0];
@@ -1500,7 +1515,7 @@ function renderResultsContent(session, container) {
     html += `</div></div>`;
   }
   if (!ex.length && !def.length && !sev.length) {
-    html += `<div class="results-section"><div class="tags-wrap"><span class="tag tag-green">✅ Все меридианы в норме</span></div></div>`;
+    html += `<div class="results-section"><div class="tags-wrap"><span class="tag tag-green"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-check"/></svg> Все меридианы в норме</span></div></div>`;
   }
 
   // Лечение по книге Молостова «Акупрессура»: какой параграф открыть по итогам замера
@@ -1508,7 +1523,7 @@ function renderResultsContent(session, container) {
 
   // Protocol
   html += `<div class="results-section">
-    <div class="results-section-title">💊 Протокол лечения</div>
+    <div class="results-section-title"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-pill"/></svg> Протокол лечения</div>
     <div class="protocol-text">${generateProtocolHTML(session.analysis)}</div>
   </div>`;
 
@@ -1543,7 +1558,7 @@ function bookTreatItems(analysis) {
 }
 function bookTreatHTML(analysis) {
   const items = bookTreatItems(analysis || {});
-  let h = `<div class="results-section"><div class="results-section-title">📖 Лечение по книге «Акупрессура»</div>`;
+  let h = `<div class="results-section"><div class="results-section-title"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-book"/></svg> Лечение по книге «Акупрессура»</div>`;
   if (!items.length) h += `<div style="font-size:13px;color:var(--text2);margin-bottom:6px">Дисбаланса нет, лечить по меридианам не нужно.</div>`;
   for (const it of items) {
     const ex = it.kind === 'ex';
@@ -1634,11 +1649,11 @@ function drawChart(results) {
   const barW = Math.max(4, cW/n - 2);
 
   // Grid lines
-  ctx.strokeStyle = '#2a2a40'; ctx.lineWidth = 1;
+  ctx.strokeStyle = '#2e2a23'; ctx.lineWidth = 1;
   for (let v of [0, 2, 4]) {
     const y = PAD.t + cH - (v/maxT)*cH;
     ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(W-PAD.r, y); ctx.stroke();
-    ctx.fillStyle = '#5a5a7a'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillStyle = '#7d7464'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
     ctx.fillText(v+'с', PAD.l-3, y+3);
   }
 
@@ -1649,7 +1664,7 @@ function drawChart(results) {
     const y = PAD.t + cH - barH;
     const isExcess = m && r.reaction_time < m.min;
     const isDef = m && r.reaction_time > m.max;
-    ctx.fillStyle = isExcess ? '#e05252' : isDef ? '#5280e0' : '#52c97a';
+    ctx.fillStyle = isExcess ? '#e08468' : isDef ? '#8fb0d6' : '#7fb08a';
     ctx.beginPath();
     ctx.roundRect(x - barW/2, y, barW, barH, 2);
     ctx.fill();
@@ -1819,38 +1834,38 @@ function renderSendOptions(session) {
   const s = loadSettings();
   let html = '';
   html += `<div class="send-option" onclick="closeModal('send-modal');exportPatientPdf()">
-    <div class="send-icon" style="background:#2a2618">📄</div>
+    <div class="send-icon" style="background:#2a2618"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-file"/></svg></div>
     <div><div class="send-label">PDF-отчёт пациента</div>
     <div class="send-sub">Сохранить на телефон или отправить в Telegram / WhatsApp</div></div>
   </div>
   <div class="send-option" onclick="closeModal('send-modal');openPatientReport()">
-    <div class="send-icon" style="background:#1f1f30">👁</div>
+    <div class="send-icon" style="background:#1f1f30"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-eye"/></svg></div>
     <div><div class="send-label">Посмотреть отчёт</div>
     <div class="send-sub">Открыть отчёт на экране</div></div>
   </div>`;
   html += `<div class="send-option" onclick="sharePatientSummary()">
-    <div class="send-icon" style="background:#1a2a22">📱</div>
+    <div class="send-icon" style="background:#1a2a22"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-chat"/></svg></div>
     <div><div class="send-label">WhatsApp / Telegram текст</div>
     <div class="send-sub">Скопировать или открыть системную отправку</div></div>
   </div>`;
   // Telegram
   const tgOk = s.tgToken && s.tgChatId;
   html += `<div class="send-option" onclick="doSendTelegram()">
-    <div class="send-icon" style="background:#1a2a3a">✈️</div>
+    <div class="send-icon" style="background:#1a2a3a"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-plane"/></svg></div>
     <div><div class="send-label">Telegram</div>
     <div class="send-sub ${tgOk?'':'notconfigured'}">${tgOk?'Bot → Chat: '+s.tgChatId:'Открыть Telegram с текстом'}</div></div>
   </div>`;
   // Email
   const emailOk = s.emailService && s.emailTemplate && s.emailKey;
   html += `<div class="send-option" onclick="openEmailModal()">
-    <div class="send-icon" style="background:#2a1a1a">📧</div>
+    <div class="send-icon" style="background:#2a1a1a"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-mail"/></svg></div>
     <div><div class="send-label">Email</div>
     <div class="send-sub ${emailOk?'':'notconfigured'}">${emailOk?'Через EmailJS':'Не настроен — нужны EmailJS ключи'}</div></div>
   </div>`;
   // Notion
   const notionOk = s.notionToken && s.notionDb;
   html += `<div class="send-option" onclick="doSendNotion()">
-    <div class="send-icon" style="background:#1a1a2a">📓</div>
+    <div class="send-icon" style="background:#24201a"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-book"/></svg></div>
     <div><div class="send-label">Notion</div>
     <div class="send-sub ${notionOk?'':'notconfigured'}">${notionOk?'База: '+s.notionDb.slice(0,8)+'...':'Не настроен — нужен Integration Token'}</div></div>
   </div>`;
@@ -2054,12 +2069,12 @@ function reportChartDataURL(session) {
   const canvas = document.createElement('canvas');
   canvas.width = 1100; canvas.height = 420;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#11111a'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#12110e'; ctx.fillRect(0,0,canvas.width,canvas.height);
   const pad = {l:46,r:24,t:28,b:92};
   const W = canvas.width-pad.l-pad.r, H = canvas.height-pad.t-pad.b;
   const vals = session.results.map(r=>r.reaction_time);
   const maxT = Math.max(8, ...vals, 1);
-  ctx.strokeStyle = '#2a2a40'; ctx.lineWidth = 1; ctx.font = '16px Segoe UI, Arial'; ctx.fillStyle = '#9090b0';
+  ctx.strokeStyle = '#2e2a23'; ctx.lineWidth = 1; ctx.font = '16px Segoe UI, Arial'; ctx.fillStyle = '#b0a795';
   for (let s=0; s<=maxT; s+=2) {
     const y = pad.t + H - (s/maxT)*H;
     ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(canvas.width-pad.r,y); ctx.stroke();
@@ -2072,7 +2087,7 @@ function reportChartDataURL(session) {
     const x = pad.l + (i+0.5)*(W/n);
     const h = (r.reaction_time/maxT)*H;
     const y = pad.t + H - h;
-    ctx.fillStyle = r.reaction_time < (m?.min??2) ? '#e05252' : r.reaction_time > (m?.max??4) ? '#5280e0' : '#52c97a';
+    ctx.fillStyle = r.reaction_time < (m?.min??2) ? '#e08468' : r.reaction_time > (m?.max??4) ? '#8fb0d6' : '#7fb08a';
     ctx.fillRect(x-barW/2, y, barW, h);
     ctx.save(); ctx.translate(x, canvas.height-18); ctx.rotate(-Math.PI/2); ctx.fillStyle = '#c8c8d8'; ctx.font = '12px Segoe UI, Arial'; ctx.fillText((r.organ||'').slice(0,14)+' '+(r.side||'')[0], 0, 4); ctx.restore();
   });
@@ -2181,9 +2196,9 @@ function showPdfReady(blob, name) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'pdf-ready'; ov.className = 'modal-overlay'; document.body.appendChild(ov); }
   ov.classList.remove('hidden');
   ov.innerHTML = `<div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">PDF готов</div>
-    <div style="color:var(--text2,#9898b8);font-size:13px;margin-bottom:14px">${escapeHTML(name)} · версия отчёта ${PDF_BUILD}</div>
-    ${canShare ? '<button class="btn btn-primary" id="pdf-share" style="width:100%;margin-bottom:8px">📤 Отправить (Telegram, WhatsApp…)</button>' : ''}
-    <button class="btn btn-secondary" id="pdf-save" style="width:100%;margin-bottom:8px">💾 Сохранить на телефон</button>
+    <div style="color:var(--text2,#b0a795);font-size:13px;margin-bottom:14px">${escapeHTML(name)} · версия отчёта ${PDF_BUILD}</div>
+    ${canShare ? '<button class="btn btn-primary" id="pdf-share" style="width:100%;margin-bottom:8px"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-share"/></svg> Отправить (Telegram, WhatsApp…)</button>' : ''}
+    <button class="btn btn-secondary" id="pdf-save" style="width:100%;margin-bottom:8px"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-save"/></svg> Сохранить на телефон</button>
     <button class="btn btn-secondary" style="width:100%" onclick="document.getElementById('pdf-ready').classList.add('hidden')">Закрыть</button></div>`;
   ov.onclick = e => { if (e.target === ov) ov.classList.add('hidden'); };
   const save = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); };
@@ -2197,9 +2212,9 @@ function showPdfReadyNative(b64, name) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'pdf-ready'; ov.className = 'modal-overlay'; document.body.appendChild(ov); }
   ov.classList.remove('hidden');
   ov.innerHTML = `<div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">PDF готов</div>
-    <div style="color:var(--text2,#9898b8);font-size:13px;margin-bottom:14px">${escapeHTML(name)} · версия отчёта ${PDF_BUILD}</div>
-    <button class="btn btn-primary" id="pdf-share" style="width:100%;margin-bottom:8px">📤 Отправить (Telegram, WhatsApp…)</button>
-    <button class="btn btn-secondary" id="pdf-save" style="width:100%;margin-bottom:8px">💾 Сохранить на телефон</button>
+    <div style="color:var(--text2,#b0a795);font-size:13px;margin-bottom:14px">${escapeHTML(name)} · версия отчёта ${PDF_BUILD}</div>
+    <button class="btn btn-primary" id="pdf-share" style="width:100%;margin-bottom:8px"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-share"/></svg> Отправить (Telegram, WhatsApp…)</button>
+    <button class="btn btn-secondary" id="pdf-save" style="width:100%;margin-bottom:8px"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-save"/></svg> Сохранить на телефон</button>
     <button class="btn btn-secondary" style="width:100%" onclick="document.getElementById('pdf-ready').classList.add('hidden')">Закрыть</button></div>`;
   ov.onclick = e => { if (e.target === ov) ov.classList.add('hidden'); };
   document.getElementById('pdf-share').onclick = () => AkabaneNative.savePdf(b64, name, 'share');
@@ -2215,9 +2230,9 @@ const PDF_BUILD = 40;
 async function buildReportPdf(session, name, out) {
   await loadScriptOnce(H2C_SRC);
   await loadScriptOnce(JSPDF_SRC);
-  const BG = '#0b0b12', SCALE = 2, W = 430;   // ширина как на экране телефона
+  const BG = '#0e0d0b', SCALE = 2, W = 430;   // ширина как на экране телефона
   const cover = document.createElement('div');
-  cover.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b0b12;color:#eeeef6;display:flex;align-items:center;justify-content:center;font:600 16px system-ui,sans-serif';
+  cover.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0e0d0b;color:#f3eee4;display:flex;align-items:center;justify-content:center;font:600 16px system-ui,sans-serif';
   cover.textContent = 'Готовлю PDF…';
   const win = document.createElement('div');   // окно высотой с кусок страницы
   win.style.cssText = `position:fixed;left:0;top:0;width:${W}px;overflow:hidden;z-index:-1;background:${BG}`;
@@ -2314,7 +2329,7 @@ function generatePatientReportHTML(session, autoPrint=false) {
 }
 
 function reportStyle() {
-  return `<style>:root{--bg:#0b0b12;--card:#141421;--line:#2a2a40;--text:#eeeef6;--muted:#9898b8;--gold:#d8b35d;--red:#e05252;--blue:#5280e0;--green:#52c97a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,Arial,sans-serif;line-height:1.55}.toolbar{position:sticky;top:0;z-index:5;display:flex;gap:10px;justify-content:center;padding:12px;background:#09090ecc;border-bottom:1px solid var(--line)}button{border:0;border-radius:10px;padding:11px 16px;font-weight:800;background:#7c6af7;color:white}button.secondary{background:#232337;color:var(--text)}.report-page{width:210mm;min-height:297mm;margin:18px auto;padding:18mm;background:linear-gradient(180deg,#151522,#0f0f18);border:1px solid var(--line);box-shadow:0 20px 80px #0008;page-break-after:always}.brand{letter-spacing:.18em;color:var(--gold);font-size:14px;font-weight:900}.title{font-size:42px;line-height:1.05;margin:28mm 0 8mm;font-weight:900}.subtitle{color:var(--muted);font-size:17px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20mm}.box{border:1px solid var(--line);border-radius:16px;padding:14px;background:#10101a}.box small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.box b{font-size:18px}.section-title{font-size:22px;font-weight:900;color:var(--gold);margin:0 0 10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{padding:16px;border-radius:16px;background:#10101a;border:1px solid var(--line)}.metric b{font-size:28px}.red{color:var(--red)}.blue{color:var(--blue)}.green{color:var(--green)}.chart{width:100%;border-radius:16px;border:1px solid var(--line);margin:12px 0 18px}.tags{display:flex;flex-wrap:wrap;gap:8px}.tag{display:inline-block;padding:7px 10px;border-radius:999px;background:#202035;border:1px solid var(--line);font-size:12px}.tag.red{background:#351b1d}.tag.blue{background:#1a2440}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}th{color:var(--gold);font-size:11px;text-transform:uppercase}.page-head{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}.page-head b{color:var(--gold);font-size:24px}.page-head span{color:var(--muted);font-size:13px}.point-grid{display:grid;grid-template-columns:72mm 1fr;gap:16px}.point-img,.no-img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;color:#111}.no-img{height:70mm;display:flex;align-items:center;justify-content:center;text-align:center;color:#888;background:#111827}h3{margin:0 0 6px;color:#8f7cff;text-transform:uppercase;font-size:13px;letter-spacing:.06em}p{margin:0 0 13px;color:#f4f4f6}.footer{margin-top:18mm;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:12px}@media print{body{background:#fff}.toolbar{display:none}.report-page{margin:0;width:210mm;min-height:297mm;box-shadow:none;border:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media(max-width:800px){.report-page{width:100%;min-height:auto;margin:0;border-left:0;border-right:0;padding:20px}.point-grid,.meta,.grid3{grid-template-columns:1fr}.title{font-size:34px;margin-top:40px}}</style>`;
+  return `<style>:root{--bg:#0e0d0b;--card:#191714;--line:#2e2a23;--text:#f3eee4;--muted:#b0a795;--gold:#d8b670;--red:#e08468;--blue:#8fb0d6;--green:#7fb08a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,'Segoe UI',Arial,sans-serif;line-height:1.55}.title,.section-title,.page-head b{font-family:Prata,Georgia,serif;font-weight:400}.toolbar{position:sticky;top:0;z-index:5;display:flex;gap:10px;justify-content:center;padding:12px;background:#09090ecc;border-bottom:1px solid var(--line)}button{border:0;border-radius:10px;padding:11px 16px;font-weight:800;background:#c9a45c;color:#17130c}button.secondary{background:#24201a;color:var(--text)}.report-page{width:210mm;min-height:297mm;margin:18px auto;padding:18mm;background:linear-gradient(180deg,#191714,#12110e);border:1px solid var(--line);box-shadow:0 20px 80px #0008;page-break-after:always}.brand{letter-spacing:.18em;color:var(--gold);font-size:14px;font-weight:900}.title{font-size:42px;line-height:1.05;margin:28mm 0 8mm;font-weight:900}.subtitle{color:var(--muted);font-size:17px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20mm}.box{border:1px solid var(--line);border-radius:16px;padding:14px;background:#12110e}.box small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.box b{font-size:18px}.section-title{font-size:22px;font-weight:900;color:var(--gold);margin:0 0 10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{padding:16px;border-radius:16px;background:#12110e;border:1px solid var(--line)}.metric b{font-size:28px}.red{color:var(--red)}.blue{color:var(--blue)}.green{color:var(--green)}.chart{width:100%;border-radius:16px;border:1px solid var(--line);margin:12px 0 18px}.tags{display:flex;flex-wrap:wrap;gap:8px}.tag{display:inline-block;padding:7px 10px;border-radius:999px;background:#24201a;border:1px solid var(--line);font-size:12px}.tag.red{background:#3a201a}.tag.blue{background:#1c2633}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}th{color:var(--gold);font-size:11px;text-transform:uppercase}.page-head{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}.page-head b{color:var(--gold);font-size:24px}.page-head span{color:var(--muted);font-size:13px}.point-grid{display:grid;grid-template-columns:72mm 1fr;gap:16px}.point-img,.no-img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;color:#111}.no-img{height:70mm;display:flex;align-items:center;justify-content:center;text-align:center;color:#888;background:#111827}h3{margin:0 0 6px;color:#d8b670;text-transform:uppercase;font-size:13px;letter-spacing:.06em}p{margin:0 0 13px;color:#f3eee4}.footer{margin-top:18mm;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:12px}@media print{body{background:#fff}.toolbar{display:none}.report-page{margin:0;width:210mm;min-height:297mm;box-shadow:none;border:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media(max-width:800px){.report-page{width:100%;min-height:auto;margin:0;border-left:0;border-right:0;padding:20px}.point-grid,.meta,.grid3{grid-template-columns:1fr}.title{font-size:34px;margin-top:40px}}</style>`;
 }
 
 function generatePatientReportBody(session, embedded=false) {
@@ -2363,7 +2378,7 @@ function renderHistory() {
       ex ? `<span class="tag tag-red">⬇ Избыток: ${ex}</span>` : '',
       def ? `<span class="tag tag-blue">⬆ Недостаток: ${def}</span>` : '',
       sev ? `<span class="tag tag-orange">⬇⬇ Гипернедостаток: ${sev}</span>` : '',
-      (!ex && !def && !sev) ? `<span class="tag tag-green">✅ Норма</span>` : ''
+      (!ex && !def && !sev) ? `<span class="tag tag-green">Норма</span>` : ''
     ].join('');
     return `<div class="history-item" onclick="openHistorySession(${s.id})">
       <div class="history-name">${s.patient}</div>
@@ -2509,7 +2524,7 @@ function initRecognition() {
 
 function flashVoice() {
   const vs = document.getElementById('voice-status');
-  if (vs) { vs.textContent = '✔ команда'; setTimeout(() => { if(voiceActive) vs.textContent = '🎤 слушаю…'; }, 800); }
+  if (vs) { vs.textContent = '✔ команда'; setTimeout(() => { if(voiceActive) vs.innerHTML = KI('mic')+' слушаю…'; }, 800); }
 }
 
 function updateVoiceBtn() {
@@ -2517,10 +2532,10 @@ function updateVoiceBtn() {
   const vs  = document.getElementById('voice-status');
   if (!btn) return;
   if (voiceActive) {
-    btn.textContent = '🎤'; btn.classList.add('listening');
-    if (vs) { vs.textContent = '🎤 слушаю…'; vs.classList.add('on'); }
+    btn.innerHTML = KI('mic'); btn.classList.add('listening');
+    if (vs) { vs.innerHTML = KI('mic')+' слушаю…'; vs.classList.add('on'); }
   } else {
-    btn.textContent = '🎤'; btn.classList.remove('listening');
+    btn.innerHTML = KI('mic'); btn.classList.remove('listening');
     if (vs) vs.classList.remove('on');
   }
 }
@@ -2572,9 +2587,9 @@ window.AkabaneRemote = (function () {
 
   function flash(text) {
     const el = document.getElementById('remote-status');
-    if (el) { el.textContent = '🎛 ' + text; el.style.opacity = '1'; clearTimeout(flash._t); flash._t = setTimeout(() => el.style.opacity = '0', 700); }
+    if (el) { el.textContent = text; el.style.opacity = '1'; clearTimeout(flash._t); flash._t = setTimeout(() => el.style.opacity = '0', 700); }
     const t = document.getElementById('remote-test');
-    if (t) { t.textContent = '✅ Сигнал получен: ' + text + ' · ' + new Date().toLocaleTimeString('ru'); t.style.color = 'var(--green)'; t.style.borderColor = 'var(--green)'; }
+    if (t) { t.textContent = 'Сигнал получен: ' + text + ' · ' + new Date().toLocaleTimeString('ru'); t.style.color = 'var(--green)'; t.style.borderColor = 'var(--green)'; }
   }
 
   function press(at, label) {

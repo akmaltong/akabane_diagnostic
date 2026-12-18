@@ -1,30 +1,51 @@
 /* Akabane · KUNGFU MAN — one look for every page.
+   Design «Тёмное золото» (Dec 2026): deep black, Kungfuman gold as the one
+   accent colour, Prata for headings and Manrope for text (both have Russian
+   and Tajik letters).
    Each page maps its own colour names onto these, so changing a colour here
-   changes it everywhere. */
+   changes it everywhere. The --k-violet* names are kept so older pages keep
+   working: they now hold the gold accent. */
 :root{
-  --k-bg:#0b0b12;
-  --k-bg2:#11111b;          /* bars, panels */
-  --k-surface:#151522;      /* cards */
-  --k-surface2:#1c1c2c;     /* inputs, secondary buttons */
-  --k-border:#26263a;
-  --k-border2:#33334d;
-  --k-text:#ececf5;
-  --k-text2:#a2a2c0;
-  --k-text3:#6a6a8c;
-  --k-gold:#d8b35d;         /* brand, headings, money */
-  --k-gold-d:rgba(216,179,93,.14);
-  --k-violet:#7c6af7;       /* main action */
-  --k-violet-h:#8b7bff;
-  --k-violet-d:rgba(124,106,247,.16);
-  --k-green:#3db87a;  --k-green-d:rgba(61,184,122,.14);
-  --k-red:#e05252;    --k-red-d:rgba(224,82,82,.14);
-  --k-amber:#e0a045;  --k-amber-d:rgba(224,160,69,.14);
-  --k-blue:#5b8ae6;
-  --k-radius:12px;
-  --k-font:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --k-head:'Rajdhani','DM Sans',system-ui,sans-serif;
+  --k-bg:#0e0d0b;
+  --k-bg2:#12110e;          /* bars, panels */
+  --k-surface:#191714;      /* cards */
+  --k-surface2:#24201a;     /* inputs, secondary buttons */
+  --k-border:#2e2a23;
+  --k-border2:#3d372d;
+  --k-text:#f3eee4;
+  --k-text2:#b0a795;
+  --k-text3:#7d7464;
+  --k-gold:#d8b670;         /* brand, headings, money */
+  --k-gold-d:rgba(201,164,92,.16);
+  --k-accent:#c9a45c;       /* main action */
+  --k-accent-h:#d8b670;
+  --k-accent-d:rgba(201,164,92,.16);
+  --k-on-accent:#17130c;    /* text on a gold button */
+  --k-violet:var(--k-accent);
+  --k-violet-h:var(--k-accent-h);
+  --k-violet-d:var(--k-accent-d);
+  --k-green:#7fb08a;  --k-green-d:rgba(127,176,138,.15);
+  --k-red:#e08468;    --k-red-d:rgba(224,132,104,.15);
+  --k-amber:#e0a756;  --k-amber-d:rgba(224,167,86,.15);
+  --k-blue:#8fb0d6;   --k-blue-d:rgba(143,176,214,.15);
+  --k-radius:14px;
+  --k-font:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --k-head:'Prata',Georgia,'Times New Roman',serif;
+  color-scheme:dark;
 }
 html{-webkit-text-size-adjust:100%}
 body{font-family:var(--k-font)}
-:focus-visible{outline:2px solid var(--k-violet);outline-offset:2px}
-::selection{background:var(--k-violet-d)}
+/* Prata has one weight: never fake a bold one */
+html{font-synthesis-weight:none}
+:focus-visible{outline:2px solid var(--k-accent);outline-offset:2px}
+::selection{background:var(--k-accent-d)}
+
+/* Result ring: how many meridians are in the norm */
+.k-ring{display:flex;align-items:center;gap:14px}
+.k-ring svg{flex:0 0 auto;display:block}
+.k-ring .k-ring-n{font-family:var(--k-head);font-size:26px;fill:var(--k-text)}
+.k-ring .k-ring-s{font-size:11px;fill:var(--k-text2);font-family:var(--k-font)}
+.k-ring-t{font-family:var(--k-head);font-size:19px;line-height:1.25;color:var(--k-text)}
+.k-ring-d{font-size:13px;color:var(--k-text2);margin-top:3px;line-height:1.4}
+/* Small line icons used instead of emoji */
+.k-ic{width:1em;height:1em;display:inline-block;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
