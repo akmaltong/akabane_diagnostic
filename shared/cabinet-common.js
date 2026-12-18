@@ -114,6 +114,6 @@ function summaryDraft(o){
   return L.join('\n');
 }
 /* Meridians in the norm: a meridian counts when every side measured is normal */
-function meridiansOk(d){const by={};(d&&d.cells||[]).forEach(c=>{if(!c.cls)return;by[c.oi]=(by[c.oi]??true)&&c.cls==='normal'});const k=Object.keys(by);return{n:k.filter(x=>by[x]).length,total:k.length}}
+function meridiansOk(d){const c=(d&&d.cells||[]).filter(c=>c.cls);return{n:c.filter(c=>c.cls==='normal').length,total:c.length}}
 window.Cabinet={meridiansOk,ORGANS,ORGAN_TG,DIRECTIONS,ZONES,COLORS,dirName,parse,wheel,plain,compare,summaryDraft,cls};
 })();

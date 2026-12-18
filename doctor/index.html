@@ -1430,16 +1430,12 @@ function showResults() {
   openModal('results-modal');
 }
 
-// Ring «8 из 12»: a meridian is in the norm when every side measured is between 4 and 8 s
+// Ring «N из 24»: a point is in the norm when its reaction time is between 4 and 8 s, as in analyzeResults
 function meridiansOkHTML(session) {
-  const by = {};
-  for (const r of (session.results || [])) {
-    const t = Number(r.reaction_time); if (!isFinite(t)) continue;
-    const k = r.organ || r.meridian_id; by[k] = (by[k] ?? true) && t > 4 && t < 8;
-  }
-  const keys = Object.keys(by); if (!keys.length || !window.KRing) return '';
-  const n = keys.filter(k => by[k]).length;
-  return `<div class="k-ring" style="margin:4px 0 14px">${KRing(n, keys.length)}<div><div class="k-ring-t">${n} из ${keys.length} меридианов в норме</div><div class="k-ring-d">${n === keys.length ? 'Дисбаланс не выявлен' : 'Остальные ниже: избыток, недостаток и точки для работы'}</div></div></div>`;
+  const ts = (session.results || []).map(r => Number(r.reaction_time)).filter(t => isFinite(t));
+  if (!ts.length || !window.KRing) return '';
+  const n = ts.filter(t => t > 4 && t < 8).length, total = ts.length;
+  return `<div class="k-ring" style="margin:4px 0 14px">${KRing(n, total)}<div><div class="k-ring-t">${n} из ${total} показателей в норме</div><div class="k-ring-d">${n === total ? 'Дисбаланс не выявлен' : 'Остальные ниже: избыток, недостаток и точки для работы'}</div></div></div>`;
 }
 
 function renderResultsContent(session, container) {

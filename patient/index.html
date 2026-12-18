@@ -359,7 +359,7 @@ function renderDiag(){
   }
   return`<div class="card"><div class="h"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-compass"/></svg> ${esc(t('diag'))}</div>
   <div class="mut small">${esc(t('lastDiag'))} · ${esc(fFull(ds[0].created_at))}</div>
-  ${(()=>{const m=Cabinet.meridiansOk(last);return m.total&&window.KRing?`<div class="k-ring" style="margin:12px 0 4px">${KRing(m.n,m.total)}<div><div class="k-ring-t">${lang==='tg'?`${m.n} аз ${m.total} меридиан дар меъёр`:`${m.n} из ${m.total} меридианов в норме`}</div></div></div>`:''})()}
+  ${(()=>{const m=Cabinet.meridiansOk(last);return m.total&&window.KRing?`<div class="k-ring" style="margin:12px 0 4px">${KRing(m.n,m.total)}<div><div class="k-ring-t">${lang==='tg'?`${m.n} аз ${m.total} нишондиҳанда дар меъёр`:`${m.n} из ${m.total} показателей в норме`}</div></div></div>`:''})()}
   ${ds.length>1?cmp:Cabinet.wheel(last,{lang,size:300})}
   ${legend()}
   <ul class="points">${Cabinet.plain(last,lang).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
