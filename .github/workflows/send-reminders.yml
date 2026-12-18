@@ -1,0 +1,27 @@
+name: send-reminders
+# Каждый час: проверяет приёмы на ближайшие сутки и шлёт напоминание тем клиентам,
+# кто сам включил напоминания в кабинете. Пока в CRM напоминания выключены
+# (Сегодня → Запись и напоминания), ничего не отправляет.
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: send-reminders
+  cancel-in-progress: false
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install push library
+        run: pip install --quiet pywebpush==2.5.0
+      - name: Send reminders
+        run: python scripts/send_reminders.py
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

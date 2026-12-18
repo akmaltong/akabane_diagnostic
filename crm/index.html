@@ -5,6 +5,7 @@
 <title>Akabane CRM</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../shared/auth-gate.js"></script>
+<script src="../shared/cabinet-common.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
 <link rel="stylesheet" href="../shared/theme.css">
 <style>
@@ -272,6 +273,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--k-font);font-size:
 
 <nav class="sidebar">
   <a class="sb-logo" href="../index.html" title="На главную">KM</a>
+  <div class="nav-btn" data-nav="today" onclick="setNav('today')" title="Сегодня" style="position:relative">📅<span class="nb-l">Сегодня</span><span class="nb-dot" id="todayDot"></span></div>
   <div class="nav-btn active" data-nav="patients" onclick="setNav('patients')" title="Пациенты">👥<span class="nb-l">Пациенты</span></div>
   <div class="nav-btn" data-nav="inbox" onclick="setNav('inbox')" title="Сообщения" style="position:relative">
     💬<span class="nb-l">Чат</span><span class="nb-dot" id="inboxDot"></span>
@@ -310,6 +312,11 @@ body{background:var(--bg);color:var(--text);font-family:var(--k-font);font-size:
     <div id="detailEl" class="detail-panel">
       <div class="detail-empty"><div class="detail-empty-ic">👤</div><div>Выберите пациента</div></div>
     </div>
+  </div>
+
+  <!-- TODAY -->
+  <div id="sec-today" class="section">
+    <div class="analytics-wrap" id="todayEl">Загрузка...</div>
   </div>
 
   <!-- ANALYTICS -->
@@ -460,6 +467,7 @@ async function load(keep=false){
     apOk=!ap.error;appts=ap.error?[]:ap.data||[];
     tpOk=!tp.error;tpts=tp.error?[]:tp.data||[];
     if(!window._syncing){window._syncing=1;setTimeout(async()=>{try{await autoSync()}finally{window._syncing=0}},300)}
+    if(window.loadExtra){try{await loadExtra()}catch(er){console.warn(er)}}
     if(!keep&&pats.length&&!selId)selId=pats[0].id;
     render();
   }catch(er){
@@ -477,6 +485,7 @@ function render(){
   if(nav==='patients'){renderList();renderDetail();}
   else if(nav==='analytics')renderAnalytics();
   else if(nav==='inbox')renderInbox();
+  else if(nav==='today'&&window.renderToday)renderToday();
 }
 
 function renderList(){
@@ -515,6 +524,7 @@ function renderDetail(){
     {id:'diagnostics',lbl:'Диагностики'},
     {id:'visits',lbl:'Посещения ('+visitCount(p.id)+')'},
     {id:'sessions',lbl:'Сеансы'},
+    {id:'plan',lbl:'План и итог'},
     {id:'payments',lbl:'Оплата'},
     {id:'chat',lbl:'Чат'+(unrd(p.id)?' 🔴':'')},
     {id:'card',lbl:'Карточка'},
@@ -534,6 +544,7 @@ function renderDetail(){
       <div class="d-acts">
         <button class="btn btn-v" onclick="openDiag('${p.id}')">▶ Диагностика</button>
         <button class="btn btn-s" onclick="openCab('${p.id}')">Кабинет</button>
+        <button class="btn btn-ic" title="Отправить кабинет клиенту" onclick="openSendCab('${p.id}')">📤</button>
         <button class="btn btn-ic" title="Удалить пациента" onclick="delPat('${p.id}')">🗑</button>
         ${waLink?`<a class="btn btn-ic" href="${e(waLink)}" target="_blank" title="WhatsApp">💬</a>`:''}
         ${p.phone?`<a class="btn btn-ic" href="tel:${e(pHref(p.phone))}" title="Позвонить">📞</a>`:''}
@@ -555,6 +566,7 @@ function renderTab(p){
   else if(tab==='payments')tc.innerHTML=tabPay(p,py);
   else if(tab==='chat'){tc.innerHTML=tabChat(p);scrollChat();}
   else if(tab==='card')tc.innerHTML=tabCard(p);
+  else if(tab==='plan')tc.innerHTML=window.tabPlan?tabPlan(p):'';
 }
 
 function tabOverview(p,se,py,dg){
@@ -572,6 +584,7 @@ function tabOverview(p,se,py,dg){
     <button class="btn btn-v" onclick="openDiag('${p.id}')">▶ Диагностика</button>
     <button class="btn btn-go" onclick="setTab('sessions')">+ Сеанс</button>
     <button class="btn btn-go" onclick="setTab('payments')">+ Оплата</button>
+    <button class="btn btn-v" onclick="openSendCab('${p.id}')">📤 Отправить кабинет</button>
     <button class="btn btn-s" onclick="cpLink('${p.id}')">🔗 Ссылка</button>
     <button class="btn btn-s" onclick="dlCard('${p.id}')">📄 PDF</button>
     <button class="btn btn-s" onclick="location.href='../library/index.html?pid=${p.id}'">📖 Книги</button>
@@ -588,8 +601,8 @@ function tabDiag(dg){
 }
 
 function tabSess(p,se){
-  return`<div style="margin-bottom:12px"><button class="btn btn-go" onclick="addSess('${p.id}')">+ Добавить сеанс</button></div>
-  ${se.length?se.map(s=>`<div class="entry"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--k-head);font-size:15px;font-weight:700">Сеанс ${s.session_number||'—'}</span><span style="font-size:12px;color:var(--text3)">${fdt(s.session_date)}</span></div>${s.note?`<div class="entry-note">${e(s.note)}</div>`:''}</div>`).join(''):'<div class="empty-st">Сеансов пока нет</div>'}`;
+  return`<div style="margin-bottom:12px"><button class="btn btn-go" onclick="window.openSessMod?openSessMod('${p.id}'):addSess('${p.id}')">+ Добавить сеанс</button></div>
+  ${se.length?se.map(s=>`<div class="entry"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--k-head);font-size:15px;font-weight:700">Сеанс ${s.session_number||'—'}</span><span style="font-size:12px;color:var(--text3)">${fdt(s.session_date)}</span></div>${window.sessExtra?sessExtra(s):''}${s.note?`<div class="entry-note">${e(s.note)}</div>`:''}</div>`).join(''):'<div class="empty-st">Сеансов пока нет</div>'}`;
 }
 
 function tabPay(p,py){
@@ -1091,11 +1104,12 @@ document.addEventListener('click',function(ev){
 
 function setupRealtime(){
   try{
-    sb.channel('crm-v2').on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'patients'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'therapy_sessions'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'payments'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'diagnostics'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'appointments'},()=>load(true)).subscribe();
+    sb.channel('crm-v2').on('postgres_changes',{event:'*',schema:'public',table:'messages'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'patients'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'therapy_sessions'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'payments'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'diagnostics'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'appointments'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'booking_requests'},()=>load(true)).on('postgres_changes',{event:'*',schema:'public',table:'patient_checkins'},()=>load(true)).subscribe();
   }catch(er){console.warn(er)}
 }
 
 akabaneAuth(sb).then(()=>{load();setupRealtime();setInterval(()=>load(true),30000)});
 </script>
+<script src="cabinet-admin.js"></script>
 </body>
 </html>

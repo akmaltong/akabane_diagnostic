@@ -13,16 +13,35 @@ const statuses = ['course', 'new', 'course', 'done', 'course', 'paused'];
 const patients = names.map((n, i) => ({ id: `p${i}`, full_name: n, phone: '+992 90 000 00 0' + i, note: i % 2 ? 'Боли в пояснице' : '', status: statuses[i],
   next_visit: iso(now + (i - 1) * day), paid: i % 3 === 0, paid_amount: i % 3 === 0 ? 300 : 0, therapy_sessions: i, created_at: iso(now - i * 5 * day), updated_at: iso(now), access_token: 'tok' + i, calendar_name: n }));
 const meridians = ['LU', 'PC', 'HT', 'SI', 'TE', 'LI', 'SP', 'LR', 'ST', 'GB', 'KI', 'BL'];
-const result = { values: Object.fromEntries(meridians.flatMap((m, k) => [[m + '_L', 8 + (k * 7) % 30], [m + '_R', 10 + (k * 11) % 30]])) };
-const diagnostics = [0, 1, 2].map(i => ({ id: 'd' + i, patient_id: 'p0', created_at: iso(now - i * 7 * day), result_json: result }));
+const result = { values: Object.fromEntries(meridians.flatMap((m, k) => [[m + '_L', 8 + (k * 7) % 30], [m + '_R', 10 + (k * 11) % 30]])),
+  results: Array.from({ length: 24 }, (_, i) => ({ meridian_id: i + 1, reaction_time: [3, 6, 9, 5, 15, 6, 7, 2, 10, 6, 5, 12][i % 12] + (i % 2) })) };
+const resultOld = { results: Array.from({ length: 24 }, (_, i) => ({ meridian_id: i + 1, reaction_time: [2, 9, 12, 16, 15, 3, 9, 2, 14, 10, 4, 18][i % 12] })) };
+const diagnostics = [0, 1, 2].map(i => ({ id: 'd' + i, patient_id: 'p0', created_at: iso(now - i * 7 * day), result_json: i ? resultOld : result }));
 const messages = [
   { id: 'm1', patient_id: 'p0', author: 'patient', message: 'Здравствуйте, можно перенести сеанс на четверг?', created_at: iso(now - 3600e3) },
   { id: 'm2', patient_id: 'p0', author: 'doctor', message: 'Да, четверг в 15:00 свободен.', created_at: iso(now - 1800e3) }];
-const therapy = [1, 2].map(i => ({ id: 's' + i, patient_id: 'p0', session_number: i, session_date: iso(now - i * 3 * day), note: 'Спина, шея', created_at: iso(now - i * 3 * day) }));
+const therapy = [1, 2].map(i => ({ id: 's' + i, patient_id: 'p0', session_number: i, session_date: iso(now - (3 - i) * 3 * day), note: 'Спина, шея', created_at: iso(now - (3 - i) * 3 * day),
+  direction: i === 1 ? 'manual' : 'acupressure', details: { zones: ['Шея', 'Поясница'], technique: 'Шейно-воротниковая зона', reaction: 'Ушло напряжение в шее', client_note: 'Пейте больше воды, вечером тёплый душ' } }));
+patients[0].course_plan = { total: 10, directions: ['manual', 'acupressure'], goal: 'Убрать боль в пояснице и наладить сон' };
+patients[0].homework = [{ text: 'Дыхание животом 5 минут', freq: 'утром и вечером' }, { text: 'Самомассаж стоп', freq: 'перед сном' }];
+patients[0].client_summary = 'Дилноза, вот итог нашей работы на сегодня.\nВ норме: 9 → 14 из 24.';
+patients[0].client_summary_at = iso(now - day);
+patients.forEach(p => { p.portal_pin_hash = null; p.pin_fails = 0; p.pin_locked_until = null; if (!p.course_plan) { p.course_plan = null; p.homework = null; p.client_summary = null; p.client_summary_at = null; } });
+const patient_checkins = [0, 1, 2, 3, 4].map(i => ({ id: 'k' + i, patient_id: 'p0', created_at: iso(now - i * day), pain: 7 - i, sleep: 4 + i, energy: 3 + i, note: i ? '' : 'Утром тянет поясницу', homework_done: i % 2 ? [0] : [0, 1] }));
+const booking_requests = [{ id: 'b1', patient_id: 'p1', slot_start: iso(Math.ceil((now + 2 * day) / 36e5) * 36e5), slot_minutes: 90, note: 'Лучше утром', status: 'new', created_at: iso(now - 3600e3) }];
+const app_settings = [{ key: 'booking', value: { enabled: true, days: [1, 2, 3, 4, 5, 6], start: '10:00', end: '19:00', step: 90, lead_hours: 12, horizon_days: 14 } }, { key: 'reminders', value: { enabled: false, day_before: true, hours_before: 2 } }, { key: 'push', value: {} }];
 const payments = [{ id: 'pay1', patient_id: 'p0', amount: 300, method: 'manual', comment: 'Курс', payment_date: iso(now - day), created_at: iso(now - day) }];
 const appointments = patients.slice(0, 4).map((p, i) => ({ id: 'a' + i, patient_id: p.id, start_at: iso(now + (i - 1) * day / 2), end_at: iso(now + (i - 1) * day / 2 + 3600e3), status: i === 0 ? 'came' : 'planned', calendar_title: p.full_name }));
 const calendar_events = patients.slice(0, 5).map((p, i) => ({ id: 'c' + i, title: 'Массаж ' + p.full_name, start_at: iso(now + i * day / 3), end_at: iso(now + i * day / 3 + 3600e3) }));
-const tables = { patients, diagnostics, messages, therapy_sessions: therapy, payments, appointments, treatment_points: [], calendar_events, app_admins: [] };
+const tables = { patients, diagnostics, messages, therapy_sessions: therapy, payments, appointments, treatment_points: [], calendar_events, app_admins: [], patient_checkins, booking_requests, app_settings, push_subscriptions: [] };
+const slots = Array.from({ length: 10 }, (_, i) => iso(Math.ceil((now + day) / day) * day + Math.floor(i / 4) * day + (5 + (i % 4) * 1.5) * 36e5));
+const portalV2 = { state: 'ok', patient: { full_name: patients[0].full_name, has_pin: false },
+  appointments: appointments.map(a => ({ start_at: a.start_at, end_at: a.end_at, status: a.status })).slice(0, 3),
+  diagnostics: diagnostics.map(d => ({ id: d.id, created_at: d.created_at, result_json: d.result_json })),
+  messages: messages.map(m => ({ author: m.author, message: m.message, created_at: m.created_at })),
+  sessions: therapy.map(t => ({ n: t.session_number, date: t.session_date, direction: t.direction, client_note: t.details.client_note })),
+  plan: patients[0].course_plan, homework: patients[0].homework, summary: patients[0].client_summary, summary_at: patients[0].client_summary_at,
+  checkins: patient_checkins, bookings: [], booking_enabled: true, push_key: null };
 const portal = { patient: patients[0], diagnostics, messages, therapy_sessions: therapy, appointments: appointments.slice(0, 1) };
 const session = { access_token: 'x', refresh_token: 'y', token_type: 'bearer', expires_in: 3600 * 24 * 365, expires_at: Math.floor(now / 1000) + 3600 * 24 * 365,
   user: { id: 'u1', aud: 'authenticated', role: 'authenticated', email: 'demo@example.com' } };
@@ -58,13 +77,16 @@ const fakeAcu = { id: 'molostov-acupressure', version: 1, book: 'Пример к
     { t: 'item', n: 'Р.5', pt: 1, id: 'x1', x: '(седатируется) - пример.' }] }))] };
 const logo = fs.readFileSync('assets/kungfuman-logo.png');
 const browser = await chromium.launch();
-async function shoot(name, path, { width = 390, height = 844, signedIn = true, after } = {}) {
+async function shoot(name, path, { width = 390, height = 844, signedIn = true, after, init } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'ru-RU', timezoneId: 'Asia/Dushanbe' });
+  if (init) await ctx.addInitScript(init);
   if (signedIn) await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [`sb-${REF}-auth-token`, JSON.stringify(session)]);
   await ctx.route(`https://${REF}.supabase.co/**`, async route => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith('/auth/v1/user')) return route.fulfill({ json: session.user });
     if (u.pathname.startsWith('/auth/')) return route.fulfill({ json: session });
+    if (u.pathname.startsWith('/rest/v1/rpc/patient_portal_v2')) return route.fulfill({ json: portalV2 });
+    if (u.pathname.startsWith('/rest/v1/rpc/patient_slots')) return route.fulfill({ json: slots });
     if (u.pathname.startsWith('/rest/v1/rpc/patient_portal')) return route.fulfill({ json: portal });
     if (u.pathname.startsWith('/rest/v1/rpc/')) return route.fulfill({ json: null });
     if (u.pathname.startsWith('/rest/v1/')) {
@@ -116,4 +138,13 @@ await shoot('20-pts-card', '/library/index.html?book=points#p-P5', { height: 140
 await shoot('20-pts-link', '/library/index.html?book=molostov-ch5#71', { after: async p => { await p.waitForTimeout(800); await p.click('.item.pt .num.ptl', { timeout: 5000 }); } });
 await shoot('18-lib-login', '/library/index.html', { signedIn: false });
 await shoot('19-doctor-results', '/doctor/index.html?patient_id=p0', { height: 1700, after: async p => { await p.evaluate(() => { renderResultsContent({ patient: 'Дилноза Каримова', date: '15.12.2026', results: [], analysis: { excess: ['Лёгкие (Левая)', 'Лёгкие (Правая)'], deficiency: ['Почки (Правая)'], severe: ['Печень (Левая)'] } }, document.getElementById('results-content')); openModal('results-modal'); }); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.bk-card').scrollIntoView()); } });
+await shoot('22-crm-today', '/crm/index.html', { height: 1400, after: click('[data-nav=today]') });
+await shoot('23-crm-plan', '/crm/index.html', { height: 2000, after: async p => { await p.click('.pat-row'); await p.evaluate(() => setTab('plan')); } });
+await shoot('24-crm-send', '/crm/index.html', { height: 1200, after: async p => { await p.click('.pat-row'); await p.evaluate(() => openSendCab('p0')); await p.waitForTimeout(2500); } });
+await shoot('25-crm-session', '/crm/index.html', { height: 1100, after: async p => { await p.click('.pat-row'); await p.evaluate(() => openSessMod('p0')); } });
+await shoot('26-crm-settings', '/crm/index.html', { height: 1200, after: async p => { await p.click('[data-nav=today]'); await p.evaluate(() => openBookSettings()); } });
+await shoot('27-crm-sessions-tab', '/crm/index.html', { after: async p => { await p.click('.pat-row'); await p.evaluate(() => setTab('sessions')); } });
+await shoot('28-cabinet', '/patient/index.html?t=tok0', { height: 4200, signedIn: false, after: async p => { await p.waitForTimeout(1500); } });
+await shoot('29-cabinet-tj', '/patient/index.html?t=tok0', { height: 1800, signedIn: false, init: () => localStorage.setItem('cabinet_lang', 'tg') });
+await shoot('30-crm-desktop-today', '/crm/index.html', { width: 1280, height: 900, after: click('[data-nav=today]') });
 await browser.close();

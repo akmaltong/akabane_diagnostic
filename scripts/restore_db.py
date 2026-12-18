@@ -14,7 +14,9 @@ KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "backup"
 APPLY = "--apply" in sys.argv
 ORDER = ["patients", "diagnostics", "messages", "therapy_sessions", "payments",
-         "appointments", "treatment_points", "calendar_events", "app_admins"]
+         "appointments", "treatment_points", "calendar_events", "app_admins",
+         "patient_checkins", "booking_requests", "push_subscriptions", "reminder_log",
+         "app_settings", "app_secrets"]
 if not KEY:
     sys.exit("SUPABASE_SERVICE_KEY is missing")
 

@@ -10,7 +10,12 @@ URL = os.environ.get("SUPABASE_URL", "https://ytalluctuccinghqaotw.supabase.co")
 KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "backup"
 TABLES = ["patients", "diagnostics", "messages", "therapy_sessions", "payments",
-          "appointments", "treatment_points", "calendar_events", "app_admins"]
+          "appointments", "treatment_points", "calendar_events", "app_admins",
+          "patient_checkins", "booking_requests", "push_subscriptions", "reminder_log",
+          "app_settings", "app_secrets"]
+# Tables from shared/client-cabinet.sql: skipped (not failed) until that file is run.
+OPTIONAL = {"patient_checkins", "booking_requests", "push_subscriptions", "reminder_log",
+            "app_settings", "app_secrets"}
 BUCKET = "chat-files"
 
 if not KEY:
@@ -46,6 +51,9 @@ for t in TABLES:
                 break
             start += step
     except Exception as e:
+        if t in OPTIONAL and getattr(e, "code", None) in (404, 400):
+            print(f"{t}: not created yet, skipped")
+            continue
         failed.append(t)
         print(f"{t}: FAILED ({type(e).__name__})")
         continue

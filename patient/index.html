@@ -2,447 +2,516 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Akabane Patient</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мой кабинет">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icon-192.png">
+<title>Мой кабинет · KUNGFU MAN</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../shared/auth-gate.js"></script>
+<script src="../shared/cabinet-common.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
 <link rel="stylesheet" href="../shared/theme.css">
 <style>
-:root{
-  --bg:#0d0d14;
-  --card:#13131f;
-  --card2:#1a1a2a;
-  --line:#2a2a40;
-  --mut:#9696b8;
-  --text:#e8e8f0;
-  --gold:#e0b852;
-  --violet:#7c6af7;
-}
 :root{--bg:var(--k-bg);--card:var(--k-surface);--card2:var(--k-surface2);--line:var(--k-border);--mut:var(--k-text2);--text:var(--k-text);--gold:var(--k-gold);--violet:var(--k-violet)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--k-font)}
-.app{max-width:820px;margin:auto;padding:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
-.brand{color:var(--gold);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-.title{font-family:var(--k-head);font-size:26px;font-weight:700;letter-spacing:.01em;margin:8px 0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--k-font);padding-bottom:env(safe-area-inset-bottom)}
+.app{max-width:760px;margin:auto;padding:14px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top) + 6px) 2px 4px}
+.brand{color:var(--gold);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang button{background:transparent;border:0;color:var(--mut);padding:6px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.lang button.on{background:var(--k-violet-d);color:#c9c2ff}
+.hello{font-family:var(--k-head);font-size:28px;font-weight:700;line-height:1.1;margin:10px 2px 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.h{font-family:var(--k-head);font-size:21px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 .mut{color:var(--mut);line-height:1.5}
 .small{font-size:13px}
-.btn{display:block;width:100%;text-align:center;background:var(--violet);color:white;border:0;border-radius:14px;padding:14px;margin-top:10px;font-weight:900;text-decoration:none;cursor:pointer}
-.btn2{background:#1a1a2a;border:1px solid var(--line)}
-textarea{width:100%;background:#1a1a2a;border:1px solid var(--line);border-radius:14px;color:#fff;padding:13px;margin-top:8px;font:inherit;min-height:90px}
-.file-pick{display:flex;align-items:center;gap:8px;margin-top:8px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--mut);cursor:pointer;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.file-pick input{display:none}
-.msg{padding:12px;border-radius:14px;background:#1a1a2a;margin-top:8px}
+.btn{display:block;width:100%;text-align:center;background:var(--violet);color:#fff;border:0;border-radius:14px;padding:13px;margin-top:10px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:disabled{opacity:.5}
+.btn2{background:var(--card2);border:1px solid var(--line);color:var(--text)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2 .btn{margin-top:8px}
+textarea,input[type=text],input[type=tel],input[type=password]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:12px;margin-top:8px;font:inherit}
+textarea{min-height:84px}
+.next{display:flex;gap:14px;align-items:center}
+.next-date{min-width:74px;text-align:center;border:1px solid rgba(216,179,93,.4);border-radius:16px;padding:8px 6px;background:var(--k-gold-d)}
+.next-d{font-family:var(--k-head);font-size:30px;font-weight:700;color:var(--gold);line-height:1}
+.next-m{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.next-t{font-size:20px;font-weight:700}
+.bar{height:12px;border-radius:8px;background:var(--card2);overflow:hidden;border:1px solid var(--line);margin:10px 0 6px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--violet),var(--k-green));border-radius:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--mut);background:var(--card2)}
+.pill.on{border-color:var(--violet);color:#fff;background:var(--k-violet-d)}
+.summary{white-space:pre-wrap;line-height:1.6;border-left:3px solid var(--gold);padding:4px 0 4px 12px}
+.hw{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+.hw:first-of-type{border-top:0}
+.hw input{width:22px;height:22px;margin-top:1px;accent-color:var(--k-green)}
+.slider{margin-top:12px}
+.slider label{display:flex;justify-content:space-between;font-size:14px}
+.slider b{color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--violet)}
+.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--k-text3)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.points{margin:10px 0 0;padding-left:20px;line-height:1.6}
+.note{font-size:12px;color:var(--k-text3);margin-top:10px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;text-align:center}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+summary{cursor:pointer;color:var(--mut);font-size:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px;font-size:13px}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.badge{display:inline-block;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.excess{background:#471818;color:#ff9b9b}.normal{background:#12301d;color:#7be89f}.deficiency{background:#10244a;color:#8dbaff}.severe{background:#4b250b;color:#ffb56a}
+.list-row{padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.slot{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;cursor:pointer}
+.slot.on{border-color:var(--violet);background:var(--k-violet-d)}
+.day{margin-top:10px;font-size:13px;color:var(--gold);font-weight:700}
+.msg{padding:10px 12px;border-radius:14px;background:var(--card2);margin-top:8px}
 .msg.patient{border-left:3px solid var(--violet)}
 .msg.doctor{border-left:3px solid var(--gold)}
 .file-link{display:inline-block;margin-top:8px;color:#f4d184;text-decoration:none;border:1px solid rgba(224,184,82,.35);border-radius:10px;padding:7px 10px}
+.file-pick{display:flex;align-items:center;gap:8px;margin-top:8px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--mut);cursor:pointer;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.file-pick input{display:none}
 .err{background:#351515;border:1px solid #743030;color:#ff9b9b;border-radius:12px;padding:10px;margin:10px 0}
 .ok{background:#12301d;border:1px solid #247548;color:#7be89f;border-radius:12px;padding:10px;margin:10px 0}
-
-.offer{background:linear-gradient(180deg,#171423,#11111a);border:1px solid rgba(224,184,82,.35);border-radius:22px;margin:18px 0;padding:20px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;max-width:90vw}
+.install{border-color:rgba(124,106,247,.45);background:linear-gradient(135deg,rgba(124,106,247,.14),transparent)}
+.x{float:right;background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer}
+.offer{background:linear-gradient(180deg,#171423,#11111a);border:1px solid rgba(224,184,82,.35);border-radius:22px;margin:12px 0;padding:18px}
 .offer-top{display:flex;justify-content:space-between;gap:12px;cursor:pointer}
-.offer h2{margin:8px 0;font-size:28px;line-height:1.1}
-.price{color:var(--gold);font-size:34px;font-weight:950;margin-top:14px}
+.offer h2{margin:8px 0;font-size:24px;line-height:1.1}
+.price{color:var(--gold);font-size:30px;font-weight:900;margin-top:12px}
 .caret{color:var(--gold);font-size:20px;font-weight:900}
-.offer-body{display:none;border-top:1px solid rgba(224,184,82,.22);margin-top:18px;padding-top:18px}
+.offer-body{display:none;border-top:1px solid rgba(224,184,82,.22);margin-top:16px;padding-top:16px}
 .offer.open .offer-body{display:block}
-.pay-card{border:1px solid rgba(224,184,82,.38);border-radius:18px;padding:18px;background:radial-gradient(circle at 85% 10%,rgba(124,106,247,.25),transparent 35%),linear-gradient(135deg,#171225,#0d0d14);min-height:145px}
-.chip{width:52px;height:38px;border-radius:8px;background:linear-gradient(135deg,#f0c45c,#9c762d);margin-bottom:26px}
-.card-number{font-size:25px;letter-spacing:.12em;font-weight:900;color:#fff;word-spacing:.25em}
-.card-owner{margin-top:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-size:13px}
-.copy-row{display:grid;grid-template-columns:1fr 180px;gap:10px;margin-top:12px}
-
-.diag-item{background:#1a1a2a;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
-.diag-head{display:flex;justify-content:space-between;gap:12px;cursor:pointer}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.badge{display:inline-block;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:900;white-space:nowrap}
-.excess{background:#471818;color:#ff9b9b}
-.normal{background:#12301d;color:#7be89f}
-.deficiency{background:#10244a;color:#8dbaff}
-.severe{background:#4b250b;color:#ffb56a}
-.diag-body{display:none;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
-.diag-item.open .diag-body{display:block}
-.summary-box{border:1px solid var(--line);border-radius:16px;padding:14px;background:#10101a;line-height:1.55;margin-bottom:14px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:640px}
-th,td{text-align:left;border-bottom:1px solid var(--line);padding:11px 8px;font-size:14px;color:#c8c8ee}
-th{color:#aaa7d8;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.no-id{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;padding:24px}
-@media(max-width:650px){
-  .app{padding:12px}
-  .card{padding:16px}
-  .offer h2{font-size:24px}
-  .price{font-size:30px}
-  .copy-row{grid-template-columns:1fr}
-  .card-number{font-size:20px}
-  th,td{font-size:13px}
-}
+.pay-card{border:1px solid rgba(224,184,82,.38);border-radius:18px;padding:18px;background:radial-gradient(circle at 85% 10%,rgba(124,106,247,.25),transparent 35%),linear-gradient(135deg,#171225,#0d0d14);min-height:140px}
+.chip{width:52px;height:38px;border-radius:8px;background:linear-gradient(135deg,#f0c45c,#9c762d);margin-bottom:24px}
+.card-number{font-size:22px;letter-spacing:.12em;font-weight:900;color:#fff;word-spacing:.25em}
+.card-owner{margin-top:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;text-align:center;padding:24px}
+.pin{font-size:28px;letter-spacing:.5em;text-align:center;max-width:220px}
+.spark{width:100%;height:90px;display:block;margin-top:8px}
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="card">
-    <div class="brand">KUNGFU MAN · PATIENT</div>
-    <div class="title">Личный кабинет пациента</div>
-    <div id="patientInfo" class="mut">Загрузка...</div>
-    <div id="status"></div>
-  </div>
-
-  <div class="card" id="visitsCard" style="display:none">
-    <div class="title">Мои сеансы</div>
-    <div id="visits" class="mut"></div>
-  </div>
-
-  <div class="card">
-    <div class="title">Мои диагностики</div>
-    <div id="diagnostics" class="mut">Загрузка...</div>
-  </div>
-
-  <div class="offer" id="offerBox">
-    <div class="offer-top" onclick="toggleOffer()">
-      <div>
-        <div class="brand">Продолжение курса · цена открытия</div>
-        <h2>Курс «Старт» — 3 сеанса</h2>
-        <div class="mut">Первая диагностика была бесплатной — дальше проходим курс</div>
-        <div class="price">600 сомони</div>
-        <div class="mut small">3 сеанса по 200 сомони · 90 минут каждый</div>
-        <div class="mut small">Отдельная диагностика в другой день — тоже бесплатно</div>
-        <div class="mut small">Дальше — курс на месяц: 1200 сомони</div>
-      </div>
-      <div class="caret" id="offerCaret">∨</div>
-    </div>
-
-    <div class="offer-body">
-      <div class="pay-card">
-        <div class="chip"></div>
-        <div class="card-number" id="cardNumber">11 404 60 50</div>
-        <div class="card-owner">Ходжаев Абдулло Абдуллоевич</div>
-      </div>
-      <div class="mut small" style="margin-top:10px">Перевод по номеру телефона на привязанную карту</div>
-      <div class="copy-row">
-        <button class="btn btn2" onclick="copyCard()">Скопировать номер</button>
-        <button class="btn btn2" onclick="scrollToChat()">Отправить чек</button>
-      </div>
-      <div class="mut small" style="margin-top:14px">Приведите друга: после его первого платного визита — бесплатный сеанс 60 минут для вас.</div>
-    </div>
-  </div>
-
-  <div class="card" id="chatCard">
-    <div class="title">Сообщения</div>
-    <div id="messages"></div>
-    <textarea id="msg" placeholder="Написать Акмалу"></textarea>
-    <label class="file-pick"><input id="file" type="file" onchange="document.getElementById('fileName').textContent=this.files[0]?this.files[0].name:'Прикрепить файл или фото'">📎 <span id="fileName">Прикрепить файл или фото</span></label>
-    <button class="btn" onclick="sendMsg()">Отправить</button>
-  </div>
+<div class="app" id="app">
+  <div class="center" id="loading"><div class="mut">Загрузка…</div></div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
 const SUPABASE_URL='https://ytalluctuccinghqaotw.supabase.co';
 const SUPABASE_KEY='sb_publishable_1rbvxxVRGzBVOYUKbMku4w_jEo8dQxd';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const qs=new URLSearchParams(location.search);
-const token=qs.get('t');
 const legacyId=qs.get('id');
-let id=null;
+let token=qs.get('t');
+const LS_T='cabinet_token',LS_P='cabinet_pin:',LS_L='cabinet_lang';
+if(token){try{localStorage.setItem(LS_T,token)}catch(_){}}
+else if(!legacyId){try{token=localStorage.getItem(LS_T)}catch(_){}}
+let pin='';try{pin=localStorage.getItem(LS_P+token)||sessionStorage.getItem(LS_P+token)||''}catch(_){}
+let lang=(()=>{try{return localStorage.getItem(LS_L)||'ru'}catch(_){return'ru'}})();
+let D=null,V2=true,legacyPid=null,booking={open:false,slots:null,sel:null},lastJSON={};
 
-function esc(s){
-  return String(s??'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
-}
-function err(s){
-  document.getElementById('status').innerHTML='<div class="err">'+esc(s)+'</div>';
-}
-function ok(s){
-  document.getElementById('status').innerHTML='<div class="ok">'+esc(s)+'</div>';
-  setTimeout(()=>document.getElementById('status').innerHTML='',2500);
-}
-function toggleOffer(){
-  const box=document.getElementById('offerBox');
-  box.classList.toggle('open');
-  document.getElementById('offerCaret').textContent=box.classList.contains('open')?'∧':'∨';
-}
-function copyCard(){
-  const num=document.getElementById('cardNumber').textContent.replace(/\s+/g,'');
-  navigator.clipboard?.writeText(num);
-  ok('Номер скопирован');
-}
-function scrollToChat(){
-  document.getElementById('chatCard').scrollIntoView({behavior:'smooth',block:'start'});
-}
+/* ===== ТЕКСТЫ: русский и таджикский ===== */
+const T={
+ru:{hello:'Здравствуйте',cabinet:'Личный кабинет',next:'Ближайший сеанс',noNext:'Следующий сеанс пока не назначен.',toCal:'В календарь',move:'Перенести',book:'Записаться',
+ moveText:d=>`Здравствуйте! Хочу перенести сеанс ${d}. Мне удобно: `,course:'Мой курс',sessionOf:(a,b)=>`Сеанс ${a} из ${b}`,sessionsDone:a=>`Пройдено сеансов: ${a}`,goal:'Цель',
+ summary:'Итог от Акмала',hw:'Домашние задания',feel:'Как вы себя чувствуете?',pain:'Боль',sleep:'Сон',energy:'Энергия',painEnds:['нет','сильная'],sleepEnds:['плохо','отлично'],energyEnds:['нет сил','много'],
+ noteFeel:'Что изменилось? (по желанию)',save:'Сохранить',saved:'Сохранено, спасибо!',history:'Последние отметки',
+ diag:'Моя диагностика',noDiag:'Диагностик пока нет.',lastDiag:'Последняя диагностика',disclaimer:'Это оздоровительная оценка по методу Акабане, а не медицинский диагноз.',
+ before:'Было',after:'Стало',details:'Подробно по всем точкам',all:'Все диагностики',
+ st:{excess:'Избыток энергии',normal:'Норма',deficiency:'Недостаток энергии',severe:'Выраженный недостаток'},
+ left:'лево',right:'право',organ:'Орган',side:'Сторона',time:'Время',state:'Состояние',sec:'с',
+ sessions:'Мои сеансы',visits:'Посещения',came:'Посещено сеансов',vs:{came:'✅ Был(а)',missed:'✖ Пропуск',moved:'↻ Перенос',planned:'• Запланирован'},
+ bookH:'Запись на сеанс',pick:'Выберите удобное время',noSlots:'Свободного времени в ближайшие дни нет. Напишите Акмалу в сообщениях.',bookNote:'Пожелание (по желанию)',send:'Отправить заявку',
+ booked:'Заявка отправлена. Акмал подтвердит время.',pending:'Ваши заявки',taken:'Это время уже занято, выберите другое.',tooMany:'У вас уже 3 заявки. Дождитесь ответа Акмала.',
+ msgs:'Сообщения',write:'Написать Акмалу',attach:'Прикрепить файл или фото',sendMsg:'Отправить',noMsgs:'Сообщений пока нет',me:'Вы',akmal:'Акмал',enterMsg:'Введите сообщение или прикрепите файл',
+ settings:'Настройки',pinOn:'Защитить кабинет PIN-кодом',pinChange:'Сменить PIN',pinOff:'Убрать PIN',pinNew:'Новый PIN (4–6 цифр)',pinBad:'PIN — это 4–6 цифр',pinSaved:'PIN сохранён',pinRemoved:'PIN убран',
+ remind:'Напоминать о сеансах',remindOn:'Напоминания включены',remindOff:'Выключить напоминания',remindIos:'Чтобы получать напоминания на iPhone, сначала добавьте кабинет на экран «Домой».',remindDenied:'Разрешите уведомления в настройках телефона.',
+ install:'Установить кабинет на телефон',installTxt:'Кабинет откроется одной кнопкой, как приложение. Без App Store и Google Play.',installBtn:'Установить',iosHow:'Нажмите кнопку «Поделиться» внизу Safari, затем «На экран Домой».',
+ pinTitle:'Введите PIN-код',pinRemember:'Запомнить на этом телефоне',enter:'Войти',pinWrong:n=>`Неверный PIN. Осталось попыток: ${n}`,locked:x=>`Слишком много попыток. Попробуйте после ${x}.`,
+ invalid:'Ссылка недействительна. Попросите у специалиста новую ссылку на личный кабинет.',noLink:'Страница открывается по персональной ссылке специалиста.',
+ offerTag:'Продолжение курса · цена открытия',copy:'Скопировать номер',sendCheck:'Отправить чек',copied:'Номер скопирован'},
+tg:{hello:'Ассалому алейкум',cabinet:'Кабинети шахсӣ',next:'Ҷаласаи наздиктарин',noNext:'Ҷаласаи навбатӣ ҳоло таъин нашудааст.',toCal:'Ба тақвим',move:'Интиқол',book:'Сабти ном',
+ moveText:d=>`Ассалому алейкум! Мехоҳам ҷаласаи ${d}-ро интиқол диҳам. Барои ман қулай аст: `,course:'Курси ман',sessionOf:(a,b)=>`Ҷаласаи ${a} аз ${b}`,sessionsDone:a=>`Ҷаласаҳои гузаронидашуда: ${a}`,goal:'Мақсад',
+ summary:'Хулоса аз Акмал',hw:'Вазифаҳои хонагӣ',feel:'Худро чӣ тавр ҳис мекунед?',pain:'Дард',sleep:'Хоб',energy:'Қувват',painEnds:['нест','сахт'],sleepEnds:['бад','хеле хуб'],energyEnds:['қувват нест','бисёр'],
+ noteFeel:'Чӣ тағйир ёфт? (ихтиёрӣ)',save:'Нигоҳ доштан',saved:'Нигоҳ дошта шуд, ташаккур!',history:'Қайдҳои охирин',
+ diag:'Ташхиси ман',noDiag:'Ҳоло ташхис нест.',lastDiag:'Ташхиси охирин',disclaimer:'Ин арзёбии солимгардонӣ бо усули Акабане аст, на ташхиси тиббӣ.',
+ before:'Буд',after:'Шуд',details:'Муфассал оид ба ҳамаи нуқтаҳо',all:'Ҳамаи ташхисҳо',
+ st:{excess:'Зиёдатии энергия',normal:'Меъёр',deficiency:'Камбуди энергия',severe:'Камбуди шадид'},
+ left:'чап',right:'рост',organ:'Узв',side:'Тараф',time:'Вақт',state:'Ҳолат',sec:'с',
+ sessions:'Ҷаласаҳои ман',visits:'Ташрифҳо',came:'Ҷаласаҳои гузаронида',vs:{came:'✅ Омад',missed:'✖ Наомад',moved:'↻ Интиқол',planned:'• Ба нақша гирифта'},
+ bookH:'Сабти ном ба ҷаласа',pick:'Вақти қулайро интихоб кунед',noSlots:'Дар рӯзҳои наздик вақти холӣ нест. Ба Акмал паём нависед.',bookNote:'Хоҳиш (ихтиёрӣ)',send:'Фиристодани дархост',
+ booked:'Дархост фиристода шуд. Акмал вақтро тасдиқ мекунад.',pending:'Дархостҳои шумо',taken:'Ин вақт аллакай банд аст, дигарашро интихоб кунед.',tooMany:'Шумо аллакай 3 дархост доред. Ҷавоби Акмалро интизор шавед.',
+ msgs:'Паёмҳо',write:'Ба Акмал нависед',attach:'Файл ё акс замима кунед',sendMsg:'Фиристодан',noMsgs:'Ҳоло паём нест',me:'Шумо',akmal:'Акмал',enterMsg:'Паём нависед ё файл замима кунед',
+ settings:'Танзимот',pinOn:'Ҳифзи кабинет бо PIN-рамз',pinChange:'Иваз кардани PIN',pinOff:'Бекор кардани PIN',pinNew:'PIN-и нав (4–6 рақам)',pinBad:'PIN бояд 4–6 рақам бошад',pinSaved:'PIN нигоҳ дошта шуд',pinRemoved:'PIN бекор шуд',
+ remind:'Ёдрас кардани ҷаласаҳо',remindOn:'Ёдраскуниҳо фаъоланд',remindOff:'Хомӯш кардани ёдраскуниҳо',remindIos:'Барои гирифтани ёдраскунӣ дар iPhone, аввал кабинетро ба экрани «Асосӣ» илова кунед.',remindDenied:'Огоҳиномаҳоро дар танзимоти телефон иҷозат диҳед.',
+ install:'Насб кардани кабинет дар телефон',installTxt:'Кабинет бо як тугма мисли барнома кушода мешавад. Бе App Store ва Google Play.',installBtn:'Насб кардан',iosHow:'Тугмаи «Мубодила»-ро дар поёни Safari пахш кунед, баъд «Ба экрани Асосӣ».',
+ pinTitle:'PIN-рамзро ворид кунед',pinRemember:'Дар ин телефон дар хотир нигоҳ доштан',enter:'Даромадан',pinWrong:n=>`PIN нодуруст. Кӯшишҳои боқимонда: ${n}`,locked:x=>`Кӯшишҳо зиёд шуданд. Баъд аз ${x} кӯшиш кунед.`,
+ invalid:'Пайванд нодуруст аст. Аз мутахассис пайванди навро пурсед.',noLink:'Саҳифа бо пайванди шахсии мутахассис кушода мешавад.',
+ offerTag:'Идомаи курс · нархи кушодашавӣ',copy:'Нусхабардории рақам',sendCheck:'Фиристодани чек',copied:'Рақам нусхабардорӣ шуд'}
+};
+const t=k=>(T[lang]&&T[lang][k]!==undefined)?T[lang][k]:T.ru[k];
+const loc=()=>lang==='tg'?'tg-TJ':'ru-RU';
+function fmtDate(v,o){try{return new Date(v).toLocaleString(loc(),o)}catch(_){return new Date(v).toLocaleString('ru-RU',o)}}
+const fDay=v=>fmtDate(v,{day:'numeric',month:'long',weekday:'short'});
+const fTime=v=>fmtDate(v,{hour:'2-digit',minute:'2-digit'});
+const fFull=v=>fDay(v)+', '+fTime(v);
+function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function toast(s,kind){const el=document.getElementById('toast');el.innerHTML=`<div class="${kind==='err'?'err':'ok'}">${esc(s)}</div>`;clearTimeout(toast._t);toast._t=setTimeout(()=>el.innerHTML='',3200)}
+function setLang(l){lang=l;try{localStorage.setItem(LS_L,l)}catch(_){}document.documentElement.lang=l==='tg'?'tg':'ru';lastJSON={};if(D)renderAll();else load()}
 
-/* ЖЁСТКАЯ ШКАЛА АКАБАНЕ
-   0–4  = Избыток энергии
-   5–7  = Норма
-   8–13 = Недостаток энергии
-   14+  = Выраженный недостаток
-*/
-function classifyByTime(t){
-  const n=Number(t);
-  if(Number.isNaN(n)) return '—';
-  if(n>=0 && n<=4) return 'Избыток энергии';
-  if(n>=5 && n<=7) return 'Норма';
-  if(n>=8 && n<=13) return 'Недостаток энергии';
-  if(n>=14) return 'Выраженный недостаток';
-  return '—';
-}
-function statusClass(status){
-  status=String(status);
-  if(status.includes('Избыток')) return 'excess';
-  if(status.includes('Норма')) return 'normal';
-  if(status.includes('Выраженный')) return 'severe';
-  if(status.includes('Недостаток')) return 'deficiency';
-  return '';
-}
-function fallbackStatus(raw){
-  const s=String(raw??'').trim().toLowerCase();
-  if(['excess','izbytok','high','hyper','избыток','избыток энергии'].includes(s)) return 'Избыток энергии';
-  if(['normal','norm','norma','норма'].includes(s)) return 'Норма';
-  if(['deficiency','low','hypo','nedostatok','недостаток','недостаток энергии'].includes(s)) return 'Недостаток энергии';
-  if(['severe','severe_deficiency','expressed_deficiency','critical','выраженный недостаток'].includes(s)) return 'Выраженный недостаток';
-  return raw ? String(raw) : '—';
-}
-function parseTime(v){
-  if(v===undefined || v===null || v==='') return null;
-  if(typeof v==='number' && !Number.isNaN(v)) return v;
-  if(typeof v==='string'){
-    const m=v.replace(',','.').match(/-?\d+(?:\.\d+)?/);
-    if(m){
-      const n=parseFloat(m[0]);
-      return Number.isNaN(n)?null:n;
-    }
+/* ===== ДАННЫЕ ===== */
+function isMissingFn(er){const m=String(er&&(er.message||er.code)||'');return !!er&&(er.code==='PGRST202'||/Could not find the function|does not exist/i.test(m))}
+async function fetchData(){
+  if(V2){
+    const r=await sb.rpc('patient_portal_v2',{p_token:token,p_pin:pin||null});
+    if(!r.error)return r.data;
+    if(!isMissingFn(r.error))throw r.error;
+    V2=false;
   }
-  if(typeof v==='object'){
-    const keys=['reaction_time','time','seconds','sec','value','count','duration','text','label'];
-    for(const k of keys){
-      if(v[k]!==undefined){
-        const n=parseTime(v[k]);
-        if(n!==null) return n;
-      }
-    }
-  }
-  return null;
-}
-function getTime(row){
-  const keys=[
-    'reaction_time','time','seconds','sec','value','count','countSeconds','duration',
-    'burnTime','burn_time','moxaTime','moxa_time',
-    'timeSec','time_sec','secondsCount','seconds_count',
-    'warmTime','warm_time','heatingTime','heating_time',
-    'burn','moxa','timer','secondsText','timeText','displayTime',
-    'timeLabel','durationText','resultTime','t'
-  ];
-  for(const k of keys){
-    if(row && row[k]!==undefined){
-      const n=parseTime(row[k]);
-      if(n!==null) return n;
-    }
-  }
-  return null;
-}
-function getRows(raw){
-  let r=raw||{};
-  if(typeof r==='string'){
-    try{r=JSON.parse(r)}catch(e){r={}};
-  }
-  if(Array.isArray(r)) return r;
-  const candidates=[
-    r.measurements,r.rows,r.points,r.data,r.results,r.items,
-    r.result,r.values,r.meridians,r.channels
-  ];
-  for(const c of candidates){
-    if(Array.isArray(c)) return c;
-  }
-  if(r.norm && Array.isArray(r.norm.measurements)) return r.norm.measurements;
-  return [];
-}
-function normalizeRow(x,i){
-  const time=getTime(x);
-  const rawStatus=x.status||x.state||x.condition||x.result||x.category||x.type;
-  const status=time!==null ? classifyByTime(time) : fallbackStatus(rawStatus);
-  return {
-    n:x.n||x.num||x.number||x.index||(i+1),
-    meridian:x.meridian||x.channel||x.name||x.organ||x.title||'—',
-    side:x.side||x.hand||x.leg||x.position||'—',
-    point:x.point||x.acupoint||x.code||x.pointCode||x.point_code||'—',
-    time,
-    status
-  };
-}
-function normalizeDiagnostic(raw){
-  const rows=getRows(raw).map(normalizeRow);
-  const counts={excess:0,normal:0,deficiency:0,severe:0};
-  rows.forEach(r=>{
-    if(r.status.includes('Избыток')) counts.excess++;
-    else if(r.status.includes('Норма')) counts.normal++;
-    else if(r.status.includes('Выраженный')) counts.severe++;
-    else if(r.status.includes('Недостаток')) counts.deficiency++;
-  });
-  return {rows,counts};
-}
-function conclusion(rows,counts){
-  if(!rows.length) return '';
-  let dominant='смешанная картина';
-  const max=Math.max(counts.excess,counts.normal,counts.deficiency,counts.severe);
-  if(max===counts.excess) dominant='преобладает избыток энергии';
-  else if(max===counts.normal) dominant='показатели преимущественно в норме';
-  else if(max===counts.deficiency) dominant='преобладает недостаток энергии';
-  else if(max===counts.severe) dominant='есть выраженный недостаток энергии';
-
-  const excess=rows.filter(r=>r.status.includes('Избыток')).map(r=>`${r.meridian} (${r.side})`);
-  const deficiency=rows.filter(r=>r.status.includes('Недостаток')).map(r=>`${r.meridian} (${r.side})`);
-
-  return `<div class="summary-box">
-    <b>Заключение</b><br>
-    По результатам диагностики: ${dominant}.
-    ${excess.length?`<br><br><b>Избыток:</b> ${esc(excess.join(', '))}`:''}
-    ${deficiency.length?`<br><b>Недостаток:</b> ${esc(deficiency.join(', '))}`:''}
-  </div>`;
-}
-function renderVisits(items){
-  const L={came:'✅ Были',missed:'✖ Пропуск',moved:'↻ Перенос',planned:'• Запланирован'};
-  const fmt=v=>{const d=new Date(v);return d.toLocaleDateString('ru',{day:'numeric',month:'long',weekday:'short'})+', '+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})};
-  const came=items.filter(x=>x.status==='came').length;
-  const next=items.find(x=>x.status==='planned'&&new Date(x.start_at)>Date.now());
-  let h='<div style="font-size:15px;color:inherit"><b>Посещено сеансов: '+came+'</b></div>';
-  if(next)h+='<div class="small" style="margin-top:4px">Ближайший: '+esc(fmt(next.start_at))+'</div>';
-  h+='<div style="margin-top:10px">'+items.slice().reverse().map(x=>'<div class="small" style="padding:5px 0;border-top:1px solid rgba(255,255,255,.08)">'+esc(fmt(x.start_at))+' — '+(L[x.status]||esc(x.status))+'</div>').join('')+'</div>';
-  document.getElementById('visits').innerHTML=h;
-  document.getElementById('visitsCard').style.display='';
-}
-
-function renderDiagnostics(items){
-  const box=document.getElementById('diagnostics');
-  if(!items || !items.length){
-    box.innerHTML='Диагностик пока нет';
-    return;
-  }
-
-  box.innerHTML=items.map(item=>{
-    const d=normalizeDiagnostic(item.result_json);
-    const c=d.counts;
-    const rows=d.rows;
-
-    const body=rows.length ? `
-      ${conclusion(rows,c)}
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>№</th><th>Меридиан</th><th>Сторона</th><th>Точка</th><th>Время</th><th>Состояние</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rows.map(r=>`<tr>
-              <td>${esc(r.n)}</td>
-              <td>${esc(r.meridian)}</td>
-              <td>${esc(r.side)}</td>
-              <td>${esc(r.point)}</td>
-              <td>${r.time===null?'—':esc(Number(r.time).toFixed(1)+' с')}</td>
-              <td><span class="badge ${statusClass(r.status)}">${esc(r.status)}</span></td>
-            </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-    ` : '<div class="mut">Подробные измерения не найдены в результате.</div>';
-
-    return `<div class="diag-item" onclick="toggleDiag(event,this)">
-      <div class="diag-head">
-        <div>
-          <b>${new Date(item.created_at).toLocaleString()}</b>
-          <div class="mut">Диагностика Акабане</div>
-          <div class="badges">
-            <span class="badge excess">Избыток ${c.excess}</span>
-            <span class="badge normal">Норма ${c.normal}</span>
-            <span class="badge deficiency">Недостаток ${c.deficiency}</span>
-            <span class="badge severe">Выраженный ${c.severe}</span>
-          </div>
-        </div>
-        <div class="caret">∨</div>
-      </div>
-      <div class="diag-body">${body}</div>
-    </div>`;
-  }).join('');
-}
-function toggleDiag(e,el){
-  if(e.target.closest('a')||e.target.closest('button')) return;
-  el.classList.toggle('open');
-}
-
-async function uploadFile(file){
-  if(!file) return {};
-  const safe=file.name.replace(/[^\w.\-а-яА-ЯёЁ]/g,'_');
-  const path=`patient/${id}/${Date.now()}_${safe}`;
-  const up=await sb.storage.from('chat-files').upload(path,file,{upsert:false});
-  if(up.error) throw up.error;
-  const pub=sb.storage.from('chat-files').getPublicUrl(path);
-  return {file_url:pub.data.publicUrl,file_name:file.name,file_type:file.type};
-}
-function renderMsgs(arr){
-  const box=document.getElementById('messages');
-  box.innerHTML=arr.map(m=>`<div class="msg ${esc(m.author)}">
-    <b>${m.author==='patient'?'Пациент':'Акмал'}</b>
-    <div>${esc(m.message||'')}</div>
-    ${m.file_url?`<a class="file-link" href="${esc(m.file_url)}" target="_blank">📎 ${esc(m.file_name||'Файл')}</a>`:''}
-    <div class="mut small">${new Date(m.created_at).toLocaleString()}</div>
-  </div>`).join('') || '<div class="mut">Сообщений пока нет</div>';
-}
-async function sendMsg(){
-  const text=document.getElementById('msg').value.trim();
-  const f=document.getElementById('file').files[0];
-  if(!text && !f){err('Введите сообщение или прикрепите файл');return;}
-  try{
-    const uploaded=await uploadFile(f);
-    const r=await sb.rpc('patient_send_message',{p_token:token,p_message:text||'📎 Файл',p_file_url:uploaded.file_url||null,p_file_name:uploaded.file_name||null,p_file_type:uploaded.file_type||null});
-    if(r.error) throw r.error;
-    if(!r.data) throw new Error('Не удалось отправить сообщение');
-    document.getElementById('msg').value='';
-    document.getElementById('file').value='';document.getElementById('fileName').textContent='Прикрепить файл или фото';
-    await load();
-  }catch(e){err(e.message||e)}
-}
-function closed(text,extra){
-  document.querySelector('.app').innerHTML='<div class="no-id"><h2>Личный кабинет</h2><p class="mut">'+esc(text)+'</p>'+(extra||'')+'</div>';
-}
-function staffSignIn(){
-  window.akabaneAuth(sb,{why:'Войдите как специалист, и кабинет этого пациента откроется.'}).then(()=>location.reload());
+  const r=await sb.rpc('patient_portal',{p_token:token});
+  if(r.error)throw r.error;
+  if(!r.data)return{state:'invalid'};
+  legacyPid=r.data.patient&&r.data.patient.id;
+  return Object.assign({state:'ok',sessions:[],checkins:[],bookings:[],booking_enabled:false},r.data,{patient:{full_name:r.data.patient&&r.data.patient.full_name,has_pin:false}});
 }
 async function load(){
   try{
-    if(!token && legacyId){
-      // Старая ссылка: специалист, вошедший в CRM на этом устройстве, переходит на новую ссылку
-      const s=await sb.auth.getSession();
-      if(s.data&&s.data.session){
-        const p=await sb.from('patients').select('access_token').eq('id',legacyId).maybeSingle();
-        if(p.data&&p.data.access_token){location.replace('?t='+encodeURIComponent(p.data.access_token));return;}
-      }
-      closed('Это ссылка старого вида. Пациенту нужна новая ссылка из карточки в CRM.',
-        '<button class="btn btn2" style="max-width:320px;margin:18px auto 0" onclick="staffSignIn()">Я специалист, войти</button>');
-      return;
-    }
-    if(!token){
-      closed('Страница открывается по персональной ссылке специалиста.');
-      return;
-    }
-    const r=await sb.rpc('patient_portal',{p_token:token});
-    if(r.error) throw r.error;
-    if(!r.data){closed('Ссылка недействительна. Попросите у специалиста новую ссылку на личный кабинет.');return;}
-    const P=r.data.patient;id=P.id;
-    document.getElementById('patientInfo').innerHTML='<b>'+esc(P.full_name)+'</b>'+(P.phone?'<br>'+esc(P.phone):'');
-    if((r.data.appointments||[]).length)renderVisits(r.data.appointments);
-    renderDiagnostics(r.data.diagnostics||[]);
-    renderMsgs(r.data.messages||[]);
-  }catch(e){
-    err(e.message||e);
-    document.getElementById('diagnostics').textContent='Диагностик пока нет';
+    if(!token&&legacyId)return legacy();
+    if(!token)return closed(t('noLink'));
+    const d=await fetchData();
+    if(!d||d.state==='invalid')return closed(t('invalid'));
+    if(d.state==='pin'||d.state==='wrong'||d.state==='locked'){forgetPin();D=null;return pinScreen(d)}
+    D=d;renderAll();
+  }catch(er){
+    if(!D)closed(String(er.message||er));else console.warn(er);
   }
 }
+async function legacy(){
+  const s=await sb.auth.getSession();
+  if(s.data&&s.data.session){
+    const p=await sb.from('patients').select('access_token').eq('id',legacyId).maybeSingle();
+    if(p.data&&p.data.access_token){location.replace('?t='+encodeURIComponent(p.data.access_token));return}
+  }
+  closed('Это ссылка старого вида. Пациенту нужна новая ссылка из карточки в CRM.','<button class="btn btn2" style="max-width:320px;margin:18px auto 0" onclick="staffSignIn()">Я специалист, войти</button>');
+}
+function staffSignIn(){window.akabaneAuth(sb,{why:'Войдите как специалист, и кабинет этого пациента откроется.'}).then(()=>location.reload())}
+function closed(text,extra){lastJSON={};document.getElementById('app').innerHTML='<div class="center"><div class="brand">KUNGFU MAN</div><h2>'+esc(t('cabinet'))+'</h2><p class="mut">'+esc(text)+'</p>'+(extra||'')+'</div>'}
+
+/* ===== PIN ===== */
+function forgetPin(){pin='';try{localStorage.removeItem(LS_P+token);sessionStorage.removeItem(LS_P+token)}catch(_){}}
+function pinScreen(d){
+  lastJSON={};
+  let msg='';
+  if(d.state==='wrong')msg=`<div class="err">${esc(t('pinWrong')(d.left))}</div>`;
+  if(d.state==='locked')msg=`<div class="err">${esc(t('locked')(fTime(d.until)))}</div>`;
+  document.getElementById('app').innerHTML=`<div class="center"><div class="brand">KUNGFU MAN</div><h2>${esc(t('pinTitle'))}</h2>${msg}
+    <input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" onkeydown="if(event.key==='Enter')tryPin()">
+    <label class="mut small" style="margin-top:12px"><input type="checkbox" id="pinRem" checked> ${esc(t('pinRemember'))}</label>
+    <button class="btn" style="max-width:260px" onclick="tryPin()">${esc(t('enter'))}</button>
+    <div class="lang" style="margin-top:18px">${langBtns()}</div></div>`;
+  setTimeout(()=>document.getElementById('pinIn')?.focus(),50);
+}
+function tryPin(){
+  const v=(document.getElementById('pinIn').value||'').trim();if(!v)return;
+  pin=v;try{(document.getElementById('pinRem').checked?localStorage:sessionStorage).setItem(LS_P+token,v)}catch(_){}
+  load();
+}
+
+/* ===== ОТРИСОВКА ===== */
+function langBtns(){return`<button class="${lang==='ru'?'on':''}" onclick="setLang('ru')">RU</button><button class="${lang==='tg'?'on':''}" onclick="setLang('tg')">TJ</button>`}
+function shell(){
+  if(document.getElementById('s-next'))return;
+  document.getElementById('app').innerHTML=`
+  <div class="top"><div class="brand">KUNGFU MAN · AKABANE</div><div class="lang" id="langBox"></div></div>
+  <div class="hello" id="hello"></div>
+  <div id="s-install"></div>
+  <div class="card" id="s-next"></div>
+  <div id="s-course"></div>
+  <div id="s-summary"></div>
+  <div id="s-hw"></div>
+  <div id="s-diag"></div>
+  <div id="s-book"></div>
+  <div id="s-sessions"></div>
+  <div id="s-offer"></div>
+  <div class="card" id="s-chat"></div>
+  <div id="s-settings"></div>`;
+}
+function section(id,data,fn){const j=JSON.stringify([data,lang]);if(lastJSON[id]===j)return;lastJSON[id]=j;const el=document.getElementById(id);if(el)el.innerHTML=fn()}
+function renderAll(){
+  if(!D)return;
+  shell();
+  document.getElementById('langBox').innerHTML=langBtns();
+  document.getElementById('hello').textContent=t('hello')+(D.patient&&D.patient.full_name?', '+D.patient.full_name:'')+'!';
+  renderInstall();
+  section('s-next',[D.appointments,D.booking_enabled],renderNext);
+  section('s-course',[D.plan,D.sessions,D.appointments],renderCourse);
+  section('s-summary',[D.summary,D.summary_at],renderSummary);
+  section('s-hw',[D.homework,D.checkins],renderHw);
+  section('s-diag',D.diagnostics,renderDiag);
+  section('s-book',[D.booking_enabled,D.bookings,booking],renderBook);
+  section('s-sessions',[D.sessions,D.appointments],renderSessions);
+  section('s-offer',1,renderOffer);
+  renderChat();
+  section('s-settings',[D.patient,D.push_key,V2],renderSettings);
+}
+function upcoming(){return(D.appointments||[]).filter(a=>a.status==='planned'&&new Date(a.start_at)>Date.now()-3600e3).sort((a,b)=>new Date(a.start_at)-new Date(b.start_at))}
+function cameCount(){const c=(D.appointments||[]).filter(a=>a.status==='came').length;return Math.max(c,(D.sessions||[]).length)}
+function renderNext(){
+  const n=upcoming()[0];
+  if(!n)return`<div class="h">📅 ${esc(t('next'))}</div><div class="mut">${esc(t('noNext'))}</div>${D.booking_enabled?`<button class="btn" onclick="openBooking()">${esc(t('book'))}</button>`:''}`;
+  const d=new Date(n.start_at);
+  return`<div class="h">📅 ${esc(t('next'))}</div>
+  <div class="next"><div class="next-date"><div class="next-d">${d.getDate()}</div><div class="next-m">${esc(fmtDate(d,{month:'short'}))}</div></div>
+  <div><div class="next-t">${esc(fTime(d))}</div><div class="mut small">${esc(fmtDate(d,{weekday:'long'}))}</div></div></div>
+  <div class="row2"><button class="btn btn2" onclick="addToCal()">${esc(t('toCal'))}</button><button class="btn btn2" onclick="askMove()">${esc(t('move'))}</button></div>`;
+}
+function addToCal(){
+  const n=upcoming()[0];if(!n)return;
+  const s=new Date(n.start_at),e=n.end_at?new Date(n.end_at):new Date(s.getTime()+90*60e3);
+  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KUNGFU MAN//Cabinet//RU','BEGIN:VEVENT','UID:'+z(s)+'@kungfuman','DTSTAMP:'+z(new Date()),'DTSTART:'+z(s),'DTEND:'+z(e),
+    'SUMMARY:'+(lang==='tg'?'Ҷаласа бо Акмал':'Сеанс у Акмала'),'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Reminder','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.download='seans.ics';document.body.appendChild(a);a.click();a.remove();
+}
+function askMove(){const n=upcoming()[0];const ta=document.getElementById('msg');if(ta&&n){ta.value=t('moveText')(fFull(n.start_at));ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}document.getElementById('s-chat').scrollIntoView({behavior:'smooth',block:'start'})}
+function renderCourse(){
+  const p=D.plan||{},done=cameCount(),total=Number(p.total)||0;
+  if(!total&&!done)return'';
+  const dirs=(p.directions||[]).map(id=>Cabinet.DIRECTIONS.find(x=>x.id===id)).filter(Boolean);
+  return`<div class="card"><div class="h">🌿 ${esc(t('course'))}</div>
+  <div style="font-size:17px;font-weight:700">${esc(total?t('sessionOf')(Math.min(done,total),total):t('sessionsDone')(done))}</div>
+  ${total?`<div class="bar"><div style="width:${Math.min(100,Math.round(done/total*100))}%"></div></div>`:''}
+  ${dirs.length?`<div class="pills">${dirs.map(d=>`<span class="pill on">${d.ic} ${esc(d[lang]||d.ru)}</span>`).join('')}</div>`:''}
+  ${p.goal?`<div class="mut small" style="margin-top:10px"><b>${esc(t('goal'))}:</b> ${esc(p.goal)}</div>`:''}</div>`;
+}
+function renderSummary(){
+  if(!D.summary)return'';
+  return`<div class="card"><div class="h">✍️ ${esc(t('summary'))}</div><div class="summary">${esc(D.summary)}</div>${D.summary_at?`<div class="note">${esc(fDay(D.summary_at))}</div>`:''}</div>`;
+}
+/* Домашние задания + самочувствие */
+function renderHw(){
+  if(!V2)return'';
+  const hw=Array.isArray(D.homework)?D.homework:[];
+  const ch=D.checkins||[],last=ch[ch.length-1];
+  const lastToday=last&&new Date(last.created_at).toDateString()===new Date().toDateString()?last:null;
+  const done=(lastToday&&lastToday.homework_done)||[];
+  const v=k=>lastToday&&lastToday[k]!=null?lastToday[k]:(k==='pain'?3:6);
+  const sl=(k,ends)=>`<div class="slider"><label>${esc(t(k))} <b id="v-${k}">${v(k)}</b></label><input type="range" min="0" max="10" value="${v(k)}" id="r-${k}" oninput="document.getElementById('v-${k}').textContent=this.value"><div class="ends"><span>0 · ${esc(ends[0])}</span><span>10 · ${esc(ends[1])}</span></div></div>`;
+  return`${hw.length?`<div class="card"><div class="h">🏠 ${esc(t('hw'))}</div>${hw.map((h,i)=>`<label class="hw"><input type="checkbox" id="hw-${i}" ${done.includes(i)?'checked':''}><div><div>${esc(h.text)}</div>${h.freq?`<div class="mut small">${esc(h.freq)}</div>`:''}</div></label>`).join('')}</div>`:''}
+  <div class="card"><div class="h">💚 ${esc(t('feel'))}</div>
+  ${sl('pain',t('painEnds'))}${sl('sleep',t('sleepEnds'))}${sl('energy',t('energyEnds'))}
+  <textarea id="feelNote" placeholder="${esc(t('noteFeel'))}" style="min-height:56px"></textarea>
+  <button class="btn" onclick="saveCheckin()">${esc(t('save'))}</button>
+  ${ch.length>1?`<div class="mut small" style="margin-top:14px">${esc(t('history'))}</div>${spark(ch.slice(-14))}`:''}</div>`;
+}
+function spark(ch){
+  const W=300,H=90,n=ch.length,x=i=>n<2?W/2:8+i*(W-16)/(n-1),y=v=>H-8-(Number(v)||0)*(H-16)/10;
+  const line=(k,col)=>`<polyline fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" points="${ch.map((c,i)=>x(i).toFixed(1)+','+y(c[k]).toFixed(1)).join(' ')}"/>`;
+  return`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line('pain','#e05252')}${line('sleep','#5b8ae6')}${line('energy','#3db87a')}</svg>
+  <div class="legend"><span><i style="background:#e05252"></i>${esc(t('pain'))}</span><span><i style="background:#5b8ae6"></i>${esc(t('sleep'))}</span><span><i style="background:#3db87a"></i>${esc(t('energy'))}</span></div>`;
+}
+async function saveCheckin(){
+  const g=k=>Number(document.getElementById('r-'+k).value);
+  const hw=(Array.isArray(D.homework)?D.homework:[]).map((_,i)=>document.getElementById('hw-'+i)?.checked?i:null).filter(x=>x!==null);
+  const r=await sb.rpc('patient_checkin',{p_token:token,p_pin:pin||null,p_pain:g('pain'),p_sleep:g('sleep'),p_energy:g('energy'),p_note:(document.getElementById('feelNote').value||'').trim()||null,p_homework_done:hw});
+  if(r.error||!r.data)return toast(r.error?r.error.message:'Ошибка','err');
+  toast(t('saved'));lastJSON['s-hw']='';await load();
+}
+/* Диагностика: колесо, выводы, было/стало */
+function stBadge(c){return c?`<span class="badge ${c}">${esc(t('st')[c])}</span>`:'—'}
+function legend(){return`<div class="legend">${['excess','normal','deficiency','severe'].map(k=>`<span><i style="background:${Cabinet.COLORS[k]}"></i>${esc(t('st')[k])}</span>`).join('')}</div>`}
+function table(d){
+  return`<div class="table-wrap"><table><thead><tr><th>${esc(t('organ'))}</th><th>${esc(t('side'))}</th><th>${esc(t('time'))}</th><th>${esc(t('state'))}</th></tr></thead><tbody>${d.cells.map(c=>`<tr><td>${esc(lang==='tg'?(Cabinet.ORGAN_TG[c.organ]||c.organ):c.organ)}</td><td>${esc(c.side==='L'?t('left'):t('right'))}</td><td>${c.time==null?'—':esc(c.time+' '+t('sec'))}</td><td>${stBadge(c.cls)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderDiag(){
+  const ds=D.diagnostics||[];
+  if(!ds.length)return`<div class="card"><div class="h">🧭 ${esc(t('diag'))}</div><div class="mut">${esc(t('noDiag'))}</div></div>`;
+  const last=Cabinet.parse(ds[0].result_json);
+  let cmp='';
+  if(ds.length>1){
+    const first=Cabinet.parse(ds[ds.length-1].result_json),c=Cabinet.compare(first,last,lang);
+    cmp=`<div class="cmp"><div><div class="mut small">${esc(t('before'))} · ${esc(fDay(ds[ds.length-1].created_at))}</div>${Cabinet.wheel(first,{lang,size:220})}</div><div><div class="mut small">${esc(t('after'))} · ${esc(fDay(ds[0].created_at))}</div>${Cabinet.wheel(last,{lang,size:220})}</div></div><div style="margin-top:8px;font-weight:600">${esc(c.text)}</div>`;
+  }
+  return`<div class="card"><div class="h">🧭 ${esc(t('diag'))}</div>
+  <div class="mut small">${esc(t('lastDiag'))} · ${esc(fFull(ds[0].created_at))}</div>
+  ${ds.length>1?cmp:Cabinet.wheel(last,{lang,size:300})}
+  ${legend()}
+  <ul class="points">${Cabinet.plain(last,lang).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="note">${esc(t('disclaimer'))}</div>
+  <details><summary>${esc(t('details'))}</summary>${table(last)}</details>
+  ${ds.length>1?`<details><summary>${esc(t('all'))} (${ds.length})</summary>${ds.map(x=>{const p=Cabinet.parse(x.result_json);return`<details style="margin-left:6px"><summary>${esc(fFull(x.created_at))} · ${esc(t('st').normal)}: ${p.normal.length}/${p.total}</summary>${Cabinet.wheel(p,{lang,size:240})}${table(p)}</details>`}).join('')}</details>`:''}</div>`;
+}
+/* Запись на сеанс */
+function openBooking(){booking.open=true;booking.sel=null;booking.slots=null;renderAll();document.getElementById('s-book').scrollIntoView({behavior:'smooth',block:'start'});loadSlots()}
+async function loadSlots(){const r=await sb.rpc('patient_slots',{p_token:token,p_pin:pin||null});booking.slots=r.error?[]:(r.data||[]);renderAll()}
+function pickSlot(s){const n=document.getElementById('bookNote')?.value;booking.sel=s;renderAll();if(n)document.getElementById('bookNote').value=n}
+function renderBook(){
+  if(!D.booking_enabled&&!(D.bookings||[]).length)return'';
+  const pend=(D.bookings||[]);
+  let body='';
+  if(booking.open){
+    if(booking.slots===null)body=`<div class="mut">…</div>`;
+    else if(!booking.slots.length)body=`<div class="mut">${esc(t('noSlots'))}</div>`;
+    else{
+      const days={};booking.slots.forEach(s=>{const k=new Date(s).toDateString();(days[k]=days[k]||[]).push(s)});
+      body=`<div class="mut small">${esc(t('pick'))}</div>`+Object.values(days).map(arr=>`<div class="day">${esc(fDay(arr[0]))}</div><div class="slots">${arr.map(s=>`<button class="slot${booking.sel===s?' on':''}" onclick="pickSlot('${esc(s)}')">${esc(fTime(s))}</button>`).join('')}</div>`).join('')
+        +(booking.sel?`<textarea id="bookNote" placeholder="${esc(t('bookNote'))}" style="min-height:56px"></textarea><button class="btn" onclick="sendBooking()">${esc(t('send'))} · ${esc(fFull(booking.sel))}</button>`:'');
+    }
+  }else if(D.booking_enabled)body=`<button class="btn" onclick="openBooking()">${esc(t('pick'))}</button>`;
+  return`<div class="card"><div class="h">🗓 ${esc(t('bookH'))}</div>
+  ${pend.length?`<div class="mut small">${esc(t('pending'))}:</div>${pend.map(b=>`<div class="list-row">⏳ ${esc(fFull(b.slot_start))}</div>`).join('')}`:''}${body}</div>`;
+}
+async function sendBooking(){
+  if(!booking.sel)return;
+  const r=await sb.rpc('patient_book',{p_token:token,p_pin:pin||null,p_slot:booking.sel,p_note:(document.getElementById('bookNote')?.value||'').trim()||null});
+  if(r.error)return toast(r.error.message,'err');
+  const st=r.data&&r.data.state;
+  if(st==='taken'){toast(t('taken'),'err');return loadSlots()}
+  if(st==='too_many')return toast(t('tooMany'),'err');
+  if(st!=='ok')return toast('Ошибка','err');
+  toast(t('booked'));booking={open:false,slots:null,sel:null};await load();
+}
+function renderSessions(){
+  const ss=D.sessions||[],ap=(D.appointments||[]).slice().sort((a,b)=>new Date(b.start_at)-new Date(a.start_at));
+  if(!ss.length&&!ap.length)return'';
+  const L=t('vs');
+  return`<div class="card"><div class="h">📋 ${esc(t('sessions'))}</div>
+  ${ss.slice().reverse().map(s=>`<div class="list-row"><b>${s.n?'#'+esc(s.n)+' · ':''}${esc(fDay(s.date))}</b>${s.direction?` · ${esc(Cabinet.dirName(s.direction,lang))}`:''}${s.client_note?`<div class="mut small">${esc(s.client_note)}</div>`:''}</div>`).join('')}
+  ${ap.length?`<details ${ss.length?'':'open'}><summary>${esc(t('visits'))} · ${esc(t('came'))}: ${ap.filter(a=>a.status==='came').length}</summary>${ap.map(a=>`<div class="list-row small">${esc(fFull(a.start_at))} — ${esc(L[a.status]||a.status)}</div>`).join('')}</details>`:''}</div>`;
+}
+function renderOffer(){
+  return`<div class="offer" id="offerBox"><div class="offer-top" onclick="toggleOffer()"><div>
+    <div class="brand">${esc(t('offerTag'))}</div>
+    <h2>Курс «Старт» — 3 сеанса</h2>
+    <div class="mut">Первая диагностика была бесплатной — дальше проходим курс</div>
+    <div class="price">600 сомони</div>
+    <div class="mut small">3 сеанса по 200 сомони · 90 минут каждый</div>
+    <div class="mut small">Отдельная диагностика в другой день — тоже бесплатно</div>
+    <div class="mut small">Дальше — курс на месяц: 1200 сомони</div>
+  </div><div class="caret" id="offerCaret">∨</div></div>
+  <div class="offer-body">
+    <div class="pay-card"><div class="chip"></div><div class="card-number" id="cardNumber">11 404 60 50</div><div class="card-owner">Ходжаев Абдулло Абдуллоевич</div></div>
+    <div class="mut small" style="margin-top:10px">Перевод по номеру телефона на привязанную карту</div>
+    <div class="row2"><button class="btn btn2" onclick="copyCard()">${esc(t('copy'))}</button><button class="btn btn2" onclick="document.getElementById('s-chat').scrollIntoView({behavior:'smooth'})">${esc(t('sendCheck'))}</button></div>
+    <div class="mut small" style="margin-top:14px">Приведите друга: после его первого платного визита — бесплатный сеанс 60 минут для вас.</div>
+  </div></div>`;
+}
+function toggleOffer(){const b=document.getElementById('offerBox');b.classList.toggle('open');document.getElementById('offerCaret').textContent=b.classList.contains('open')?'∧':'∨'}
+function copyCard(){navigator.clipboard?.writeText(document.getElementById('cardNumber').textContent.replace(/\s+/g,''));toast(t('copied'))}
+/* Сообщения */
+function renderChat(){
+  const box=document.getElementById('s-chat');
+  if(!document.getElementById('messages')){
+    box.innerHTML=`<div class="h">💬 <span id="chatH"></span></div><div id="messages"></div>
+    <textarea id="msg"></textarea>
+    <label class="file-pick"><input id="file" type="file" onchange="document.getElementById('fileName').textContent=this.files[0]?this.files[0].name:t('attach')">📎 <span id="fileName"></span></label>
+    <button class="btn" id="sendBtn" onclick="sendMsg()"></button>`;
+  }
+  document.getElementById('chatH').textContent=t('msgs');
+  document.getElementById('msg').placeholder=t('write');
+  if(!document.getElementById('file').files[0])document.getElementById('fileName').textContent=t('attach');
+  document.getElementById('sendBtn').textContent=t('sendMsg');
+  const j=JSON.stringify([D.messages,lang]);if(lastJSON.chat===j)return;lastJSON.chat=j;
+  const ms=D.messages||[];
+  document.getElementById('messages').innerHTML=ms.slice(-40).map(m=>`<div class="msg ${esc(m.author)}"><b>${m.author==='patient'?esc(t('me')):esc(t('akmal'))}</b><div style="white-space:pre-wrap">${esc(m.message||'')}</div>${m.file_url?`<a class="file-link" href="${esc(m.file_url)}" target="_blank" rel="noopener">📎 ${esc(m.file_name||'Файл')}</a>`:''}<div class="mut small">${esc(fFull(m.created_at))}</div></div>`).join('')||`<div class="mut">${esc(t('noMsgs'))}</div>`;
+}
+async function uploadFile(file){
+  if(!file)return{};
+  const safe=file.name.replace(/[^\w.\-а-яА-ЯёЁ]/g,'_');
+  const folder=legacyPid||('t'+String(token).slice(0,8));
+  const path=`patient/${folder}/${Date.now()}_${safe}`;
+  const up=await sb.storage.from('chat-files').upload(path,file,{upsert:false});
+  if(up.error)throw up.error;
+  return{file_url:sb.storage.from('chat-files').getPublicUrl(path).data.publicUrl,file_name:file.name,file_type:file.type};
+}
+async function sendMsg(){
+  const text=document.getElementById('msg').value.trim(),f=document.getElementById('file').files[0];
+  if(!text&&!f)return toast(t('enterMsg'),'err');
+  const btn=document.getElementById('sendBtn');btn.disabled=true;
+  try{
+    const u=await uploadFile(f);
+    const args={p_token:token,p_message:text||'📎 Файл',p_file_url:u.file_url||null,p_file_name:u.file_name||null,p_file_type:u.file_type||null};
+    const r=V2?await sb.rpc('patient_send_message_v2',Object.assign({p_pin:pin||null},args)):await sb.rpc('patient_send_message',args);
+    if(r.error)throw r.error;if(!r.data)throw new Error('Не удалось отправить сообщение');
+    document.getElementById('msg').value='';document.getElementById('file').value='';document.getElementById('fileName').textContent=t('attach');
+    await load();
+  }catch(er){toast(er.message||String(er),'err')}finally{btn.disabled=false}
+}
+/* Установка на телефон */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function renderInstall(){
+  const el=document.getElementById('s-install');if(!el)return;
+  let hidden=false;try{hidden=localStorage.getItem('cabinet_install_hide')==='1'}catch(_){}
+  if(standalone()||hidden||(!installEvt&&!isIOS())){el.innerHTML='';return}
+  el.innerHTML=`<div class="card install"><button class="x" onclick="hideInstall()" aria-label="Закрыть">✕</button><div class="h">📲 ${esc(t('install'))}</div><div class="mut small">${esc(t('installTxt'))}</div>
+  ${installEvt?`<button class="btn" onclick="doInstall()">${esc(t('installBtn'))}</button>`:`<div class="mut small" style="margin-top:8px">${esc(t('iosHow'))}</div>`}</div>`;
+}
+function hideInstall(){try{localStorage.setItem('cabinet_install_hide','1')}catch(_){}renderInstall()}
+async function doInstall(){if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(_){}installEvt=null;renderInstall()}
+/* Настройки: PIN и напоминания */
+function renderSettings(){
+  if(!V2)return'';
+  setTimeout(renderPush,0);
+  const hp=D.patient&&D.patient.has_pin;
+  return`<div class="card"><div class="h">⚙️ ${esc(t('settings'))}</div>
+  <div id="pinBox">${hp?`<div class="row2"><button class="btn btn2" onclick="pinForm()">${esc(t('pinChange'))}</button><button class="btn btn2" onclick="setPin('')">${esc(t('pinOff'))}</button></div>`:`<button class="btn btn2" onclick="pinForm()">🔒 ${esc(t('pinOn'))}</button>`}</div>
+  <div id="pushBox"></div></div>`;
+}
+function pinForm(){document.getElementById('pinBox').innerHTML=`<input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="${esc(t('pinNew'))}"><button class="btn" onclick="setPin(document.getElementById('newPin').value.trim())">${esc(t('save'))}</button>`;document.getElementById('newPin').focus()}
+async function setPin(np){
+  if(np&&!/^\d{4,6}$/.test(np))return toast(t('pinBad'),'err');
+  const r=await sb.rpc('patient_set_pin',{p_token:token,p_pin:pin||null,p_new_pin:np||null});
+  if(r.error||!r.data||r.data.state!=='ok')return toast(r.error?r.error.message:t('pinBad'),'err');
+  if(np){pin=np;try{localStorage.setItem(LS_P+token,np)}catch(_){}}else forgetPin();
+  toast(np?t('pinSaved'):t('pinRemoved'));lastJSON['s-settings']='';await load();
+}
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))}
+async function renderPush(){
+  const el=document.getElementById('pushBox');if(!el||!V2||!D||!D.push_key)return;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){el.innerHTML=isIOS()&&!standalone()?`<div class="mut small" style="margin-top:12px">🔔 ${esc(t('remindIos'))}</div>`:'';return}
+  const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  el.innerHTML=sub?`<div class="mut small" style="margin-top:12px">🔔 ${esc(t('remindOn'))}</div><button class="btn btn2" onclick="pushOff()">${esc(t('remindOff'))}</button>`:`<button class="btn btn2" onclick="pushOn()">🔔 ${esc(t('remind'))}</button>`;
+}
+async function pushOn(){
+  try{
+    const perm=await Notification.requestPermission();if(perm!=='granted')return toast(t('remindDenied'),'err');
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(D.push_key)});
+    const j=sub.toJSON();
+    const r=await sb.rpc('patient_push_subscribe',{p_token:token,p_pin:pin||null,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+    if(r.error||!r.data)throw new Error(r.error?r.error.message:'Ошибка');
+    toast(t('remindOn'));renderPush();
+  }catch(er){toast(er.message||String(er),'err')}
+}
+async function pushOff(){
+  const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  if(sub){await sb.rpc('patient_push_unsubscribe',{p_token:token,p_pin:pin||null,p_endpoint:sub.endpoint});await sub.unsubscribe()}
+  renderPush();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+
+document.documentElement.lang=lang==='tg'?'tg':'ru';
 load();
-
-// Новые сообщения и диагностики подтягиваются раз в 20 секунд, пока страница открыта
-setInterval(()=>{if(token&&!document.hidden&&!document.getElementById('msg')?.value&&!document.querySelector('#diagnostics .open'))load()},20000);
-
-// Fallback polling каждые 30с
-setInterval(load,30000);
+// Новые сообщения и изменения подтягиваются каждые 30 секунд, пока страница открыта
+setInterval(()=>{if(token&&D&&!document.hidden)load()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load()});
 </script>
 </body>
 </html>
