@@ -89,8 +89,11 @@ const fakeHkRu = { id: 'hecker-ru', version: 1, book: 'Пример русско
     { t: 'item', pt: 1, n: 'LU-9', x: 'тонизировать · источник', id: 'i1', hk: 2 },
     { t: 'h', x: 'Избыток по замеру: седатировать' },
     { t: 'item', pt: 1, n: 'LU-5', x: 'седатировать · пример', id: 'i2', hk: 2 }] },
-  ...['syn', 'pain', 'int', 'psy', 'palp'].map((k, i) => ({ n: 4 + i, ch: 'Рабочие инструменты', title: 'Инструмент: пример ' + k, tool: k, blocks: [{ t: 'p', x: 'Пример пояснения к инструменту.' }] }))],
+  ...['syn', 'pain', 'int', 'psy', 'palp'].map((k, i) => ({ n: 4 + i, ch: 'Рабочие инструменты', title: 'Инструмент: пример ' + k, tool: k, blocks: [{ t: 'p', x: 'Пример пояснения к инструменту.' }] })),
+  ...Array.from({ length: 45 }, (_, k) => ({ n: 9 + k, ch: 'Точки: описания по Хекеру', code: k ? 'EX-' + k : 'LU-9', en: 2, title: (k ? 'EX-' + k : 'LU-9') + ' Пример («Пример названия»)', blocks: [
+    { t: 'img', f: 'h1.jpg', w: 300, h: 200, b: 'hecker/en/' }, { t: 'h', x: 'Точка-источник (юань) лёгких' }, { t: 'p', x: 'Расположение: пример.' }, { t: 'p', x: '• Пример показания' }] }))],
   ptmap: { 'LU-9': 2, 'SI-3': 2 },
+  rupt: { 'LU-9': 9 },
   syn: [
     { id: 's1', org: 'lu', name: 'Пример синдрома А', n: 1, tongue: 'бледный, налёт белый', pulse: 'слабый', sign: 'пример признака', prin: 'Принцип: пример.', pts: [['LU-9', 'пример'], ['BL-13', 'пример']] },
     { id: 's2', org: 'sp', name: 'Пример синдрома Б', n: 1, tongue: 'красный, налёт жёлтый', pulse: 'частый', sign: 'другой пример', prin: 'Принцип: пример.', pts: [['SP-3', 'пример']] }],
@@ -183,6 +186,9 @@ await shoot('39-hk-tool-pain', '/library/index.html?book=hecker-ru&pid=p0#5', { 
 await shoot('40-hk-tool-int', '/library/index.html?book=hecker-ru&pid=p0#6', { height: 2600, init: [hkState, ['hk_tool_hecker-ru_int', JSON.stringify({ ex: { 0: 'b', 1: 'b' }, hc: { 0: 'b' }, org: 'sp', base: 1, syn: 's2' })]] });
 await shoot('41-hk-tool-psy', '/library/index.html?book=hecker-ru&pid=p0#7', { height: 1400, init: [hkState, ['hk_tool_hecker-ru_psy', JSON.stringify({ c: { '0d0': 1, '0s0': 1 }, net: { 0: 1 } })]] });
 await shoot('42-hk-tool-palp', '/library/index.html?book=hecker-ru&pid=p0#8', { height: 1400, init: [hkState, ['hk_tool_hecker-ru_palp', JSON.stringify({ t: { '0m': 1 } })]] });
+await shoot('44-hk-ru-toc-fold', '/library/index.html?book=hecker-ru', { height: 2400 });
+await shoot('45-hk-ru-point', '/library/index.html?book=hecker-ru#9', { height: 1100 });
+await shoot('46-hk-ru-ptlink', '/library/index.html?book=hecker-ru#2', { height: 1100, after: async p => { await p.click('.item.pt .num.ptl', { timeout: 5000 }); await p.waitForTimeout(1500); } });
 await shoot('43-hk-tool-click', '/library/index.html?book=hecker-ru&pid=p0#4', { height: 1400, after: async p => { await p.click('.opt >> text=бледный', { timeout: 5000 }); await p.click('.opt >> text=Выбрать этот синдром', { timeout: 5000 }); await p.waitForTimeout(500); } });
 //SKIP await shoot('22-crm-today', '/crm/index.html', { height: 1400, after: click('[data-nav=today]') });
 //SKIP await shoot('23-crm-plan', '/crm/index.html', { height: 2000, after: async p => { await p.click('.pat-row'); await p.evaluate(() => setTab('plan')); } });
