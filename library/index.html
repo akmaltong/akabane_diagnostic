@@ -239,7 +239,7 @@ function renderToc(){
     const ch=s.ch||'';const fold=!q&&B.fold&&cnt[ch]>40&&!tocOpen[ch];
     if(ch&&ch!==lastCh){h+=`<div class="chhead">${e(ch)}</div>`;if(fold)h+=`<button class="sec" onclick="tocOpen[this.dataset.ch]=1;renderToc()" data-ch="${e(ch)}"><span class="n">${cnt[ch]}</span><span class="t">Показать список<span class="hit">Или найдите точку поиском: код (LU-7) или название</span></span></button>`}lastCh=ch;
     if(fold)continue;
-    h+=`<button class="sec" onclick="openSec(${s.n})"><span class="n">${secLabel(s.n)}</span><span class="t">${e(s.title)}${isTreat(s)?'<br><span class="tag">Порядок работы, отметки</span>':''}${hits[s.n]?`<span class="hit">…${e(hits[s.n])}…</span>`:''}</span></button>`;
+    h+=`<button class="sec" onclick="openSec(${s.n})"><span class="n">${secLabel(s.n)}</span><span class="t">${e(s.title)}${isTreat(s)?`<br><span class="tag">${s.tool?'Рабочий инструмент':'Порядок работы, отметки'}</span>`:''}${hits[s.n]?`<span class="hit">…${e(hits[s.n])}…</span>`:''}</span></button>`;
   }
   $('main').innerHTML=`<div class="book">${e(book.book)}</div>${book.chapter?`<div class="chap">${e(book.chapter)}</div>`:''}
   <div class="small">${B.lazy?'Текст сохранён на телефоне. Рисунки сохраняются, когда вы их открываете.':saved?'Сохранено на телефоне, открывается без интернета':'Сохраняю рисунки на телефон…'}</div>
