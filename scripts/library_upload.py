@@ -72,7 +72,7 @@ elif mode == "upload":
         for f in files:
             full = os.path.join(root, f)
             name = os.path.relpath(full, "out").replace(os.sep, "/")
-            ctype = "application/json" if f.endswith(".json") else "image/jpeg" if f.endswith(".jpg") else "application/octet-stream"
+            ctype = "application/json" if f.endswith(".json") else "image/jpeg" if f.endswith(".jpg") else "application/pdf" if f.endswith(".pdf") else "application/octet-stream"
             body = open(full, "rb").read()
             put_file(name, body, ctype)
             n += 1; size += len(body)
