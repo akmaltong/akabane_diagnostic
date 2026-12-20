@@ -60,6 +60,7 @@ figcaption{font-size:14px;color:var(--k-text2);margin-top:6px;line-height:1.4}
 .zoom .x{position:fixed;top:10px;right:12px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#24201a;color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;z-index:60;display:none;max-width:90vw}
 mark{background:var(--k-gold-d);color:var(--k-gold);border-radius:3px}
+.h3{font-family:var(--k-head);font-size:19px;font-weight:700;color:var(--k-gold);margin:20px 0 8px;line-height:1.25}
 .chhead{font-family:var(--k-head);font-size:19px;font-weight:700;color:var(--k-gold);margin:18px 0 9px}
 .shelf .n{font-size:26px;min-width:38px}
 .shelf .t{font-size:18px}
@@ -99,6 +100,8 @@ const BOOKS=[
   {id:'molostov-ch5',base:'molostov/ch5/',author:'В. Д. Молостов',title:'Иглотерапия и мануальная терапия',sub:'Глава 5. Мануальная терапия при остеохондрозах, § 60–74',label:'Мануальная терапия, Молостов',search:'Поиск по главе'},
   {id:'molostov-acupressure',base:'molostov/acupressure/',author:'В. Д. Молостов',title:'Акупрессура. Лечение 250 болезней',sub:'Топография точек, энергетическая диагностика, лечение по меридианам при избытке и недостатке энергии',label:'Акупрессура, Молостов',search:'Поиск по книге'},
   {id:'molostov-sciatica',base:'molostov/sciatica/',author:'В. Д. Молостов',title:'Лечение радикулита массажем',sub:'Остеохондроз и радикулит: причины, диагностика, массаж по отделам позвоночника, висцеральный массаж',label:'Массаж при радикулите, Молостов',search:'Поиск по книге',treat:/принципы лечения|Висцеральный|и лечение массажем/i},
+  {id:'hecker-ru',base:'hecker/ru/',author:'Хекер и соавт.',title:'Практика акупунктуры: русский разбор',sub:'Контрольные точки, пять шагов при боли и при внутренних болезнях, синдромы органов с точками, связь с замером Акабане',label:'Хекер, русский разбор',search:'Поиск по разбору',nosec:1,treat:/(?!)/},
+  {id:'hecker',base:'hecker/en/',author:'Hecker, Steveling, Peuker, Kastner, Liebchen',title:'Practice of Acupuncture (оригинал на английском)',sub:'Вся книга: 409 точек с рисунками, теория, топография, схемы лечения, синдромы ТКМ',label:'Хекер, оригинал',search:'Поиск по-английски или код точки, например LU-7',nosec:1,lazy:1,pdf:'hecker/original.pdf',treat:/(?!)/},
   {id:'molostov-laws',base:'molostov/laws/',author:'В. Д. Молостов',title:'Законы энергетического лечения',sub:'Из книги «Акупунктура. Мануальная терапия. Массаж», § 20–35: циклы энергии, специфические точки, правила «мать-сын», «муж-жена», «полдень-полночь», диагностика с таблицами',label:'Законы лечения, Молостов',search:'Поиск по главе',treat:/(?!)/}
 ];
 const qs=new URLSearchParams(location.search);
@@ -144,13 +147,14 @@ async function prefetchImages(bk){
   if(!bk)return;
   const all=[];bk.sections.forEach(s=>s.blocks.forEach(b=>{if(b.t==='img')all.push(b.f)}));
   if(localStorage.getItem(savedKey(bk.id))==String(bk.version))return;
+  if(B&&B.lazy)return;
   let n=0;
   for(const f of all){if(!B||B.id!==bk.id)return;try{if(!(await cacheGet('img/'+f)))await fetchFile('img/'+f);n++}catch(_){}}
   if(n===all.length){localStorage.setItem(savedKey(bk.id),String(bk.version));if(view==='toc'&&book===bk)renderToc()}
 }
 
 /* ---------- отметки приёмов ---------- */
-function isTreat(s){return ((B&&B.treat)||/^Мануальная терапия|грыж|^Лечение/i).test(s.title)}
+function isTreat(s){if(s.treat)return true;return ((B&&B.treat)||/^Мануальная терапия|грыж|^Лечение/i).test(s.title)}
 function marksKey(n){return 'lib_marks_'+book.id+'_'+n}
 function marks(n){try{return JSON.parse(localStorage.getItem(marksKey(n))||'{}')}catch(_){return{}}}
 function setMarks(n,m){localStorage.setItem(marksKey(n),JSON.stringify(m))}
@@ -164,7 +168,7 @@ function updateBar(){
   $('saveBtn').textContent='Сохранить ✓'+c;$('saveBtn').disabled=!c;
 }
 function first(t,max){const m=t.match(/^(.{8,}?[.!?])\s/);let s=m?m[1]:t;if(max&&s.length>max)s=s.slice(0,max).replace(/\s\S*$/,'')+'…';return s}
-const ACT=/^\(?\s*(седатир\S*|тонизир\S*)\s*\)?\s*[-–—]?\s*/i;
+const ACT=/^\(?\s*(седатир\S*|тонизир\S*)\s*\)?\s*[-–—·]?\s*/i;
 function itemLine(b){
   if(b.pt){const m=b.x.match(ACT);return b.n+(m?' ('+m[1].replace(/[),.]+$/,'')+')':'')+' '+first(m?b.x.slice(m[0].length):b.x,70)}
   return b.n+') '+first(b.x,90);
@@ -177,7 +181,7 @@ async function saveSession(){
     if(b.t==='step')step=b;
     if(b.t==='item'&&m[b.id]){const sl=step?step.n+'. '+first(step.x,60):'';lines.push((sl?sl+' → ':'')+itemLine(b))}
   }
-  const note=B.label+', § '+cur.n+' '+cur.title+':\n'+lines.map(l=>'• '+l).join('\n');
+  const note=B.label+', '+secLabel(cur.n)+' '+cur.title+':\n'+lines.map(l=>'• '+l).join('\n');
   try{
     const {data:ex}=await sb.from('therapy_sessions').select('id').eq('patient_id',pid);
     const {error}=await sb.from('therapy_sessions').insert({patient_id:pid,session_number:(ex?ex.length:0)+1,session_date:new Date().toISOString(),note});
@@ -194,6 +198,7 @@ async function loadPatients(){
 $('pat').onchange=()=>localStorage.setItem('lib_pid',$('pat').value);
 
 /* ---------- экраны ---------- */
+function secLabel(n){return (B&&B.nosec)?String(n):'§ '+n}
 function bookParam(){return new URLSearchParams(location.search).get('book')}
 function urlFor(id){const p=new URLSearchParams(location.search);if(id)p.set('book',id);else p.delete('book');const q=p.toString();return location.pathname+(q?'?'+q:'')}
 function fsBtns(on){document.querySelectorAll('.fs').forEach(b=>b.style.display=on?'':'none')}
@@ -216,10 +221,11 @@ function renderToc(){
   let lastCh=null,h='';
   for(const s of list){
     const ch=s.ch||'';if(ch&&ch!==lastCh){h+=`<div class="chhead">${e(ch)}</div>`}lastCh=ch;
-    h+=`<button class="sec" onclick="openSec(${s.n})"><span class="n">§ ${s.n}</span><span class="t">${e(s.title)}${isTreat(s)?'<br><span class="tag">Порядок работы, отметки</span>':''}${hits[s.n]?`<span class="hit">…${e(hits[s.n])}…</span>`:''}</span></button>`;
+    h+=`<button class="sec" onclick="openSec(${s.n})"><span class="n">${secLabel(s.n)}</span><span class="t">${e(s.title)}${isTreat(s)?'<br><span class="tag">Порядок работы, отметки</span>':''}${hits[s.n]?`<span class="hit">…${e(hits[s.n])}…</span>`:''}</span></button>`;
   }
   $('main').innerHTML=`<div class="book">${e(book.book)}</div>${book.chapter?`<div class="chap">${e(book.chapter)}</div>`:''}
-  <div class="small">${saved?'Сохранено на телефоне, открывается без интернета':'Сохраняю рисунки на телефон…'}</div>
+  <div class="small">${B.lazy?'Текст сохранён на телефоне. Рисунки сохраняются, когда вы их открываете.':saved?'Сохранено на телефоне, открывается без интернета':'Сохраняю рисунки на телефон…'}</div>
+  ${B.pdf?`<button class="tb" style="margin:4px 0 10px" onclick="openPdf()">Оригинал PDF</button>`:''}
   <input class="search" id="q" placeholder="${e(B.search)}" value="${e(query)}">
   ${h||'<div class="muted">Ничего не нашлось</div>'}`;
   const qi=$('q');qi.oninput=()=>{query=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{renderToc();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
@@ -230,11 +236,11 @@ function itemHtml(b,m,treat){
   if(b.pt){const a=b.x.match(ACT);const act=a?a[1].replace(/[),.]+$/,''):'';
     body=(act?`<span class="act ${/^сед/i.test(act)?'sed':'ton'}">${e(act)}</span> `:'')+e(a?b.x.slice(a[0].length):b.x)}
   else{const f=first(b.x);body=`<b>${e(f)}</b> ${e(b.x.slice(f.length))}`}
-  return `<div class="item${b.pt?' pt':''}${m[b.id]?' done':''}" data-id="${b.id}"><span class="num">${e(b.n)}${b.pt?'':')'}</span><div class="body">${body}</div>${treat?`<button class="chk" onclick="toggle('${b.id}')" aria-label="Сделано">✓</button>`:''}</div>`;
+  return `<div class="item${b.pt?' pt':''}${m[b.id]?' done':''}" data-id="${b.id}"${b.hk?` data-hk="${b.hk}"`:''}><span class="num">${e(b.n)}${b.pt?'':')'}</span><div class="body">${body}</div>${treat?`<button class="chk" onclick="toggle('${b.id}')" aria-label="Сделано">✓</button>`:''}</div>`;
 }
 function renderSec(n,keepScroll){
   const s=book.sections.find(x=>x.n===n);if(!s)return renderToc();
-  fsBtns(true);const y=window.scrollY;view='sec';cur=s;$('title').textContent='§ '+s.n;
+  fsBtns(true);const y=window.scrollY;view='sec';cur=s;$('title').textContent=B.nosec?first(s.title,26):'§ '+s.n;
   const m=marks(n),treat=isTreat(s);
   let h=`${s.ch?`<div class="book" style="margin-bottom:4px">${e(s.ch)}</div>`:''}<div class="st-h">${e(s.title)}</div><div class="txt">`;
   if(treat)h+=`<div class="note">Этапы идут строго по порядку книги. Отмечайте выполненное, внизу выберите пациента и сохраните сеанс в его карточку.</div>`;
@@ -245,10 +251,11 @@ function renderSec(n,keepScroll){
       h+=`<figure><span class="ph" onclick="zoomImg(this)"><span class="wait" data-f="${e(b.f)}" style="width:${Math.min(b.w||220,700)}px;height:${Math.round(Math.min(b.w||220,700)*(b.h||150)/(b.w||220))}px">Рисунок…</span></span></figure>`}
     else if(b.t==='tbl'){h+=`<div class="tw"><table>${b.rows.map(r=>'<tr>'+r.map(c=>`<td>${e(c)}</td>`).join('')+'</tr>').join('')}</table></div>`}
     else if(b.t==='cap'){h+=`<figcaption style="text-align:center;margin:-6px 0 14px">${e(b.x)}</figcaption>`}
+    else if(b.t==='h'){h+=`<div class="h3">${e(b.x)}</div>`}
     else h+=`<p>${e(b.x)}</p>`;
   }
   const idx=book.sections.indexOf(s),pv=book.sections[idx-1],nx=book.sections[idx+1];
-  h+=`</div><div class="pager">${pv?`<button class="tb" onclick="openSec(${pv.n})">← § ${pv.n}</button>`:'<span style="flex:1"></span>'}${nx?`<button class="tb r" onclick="openSec(${nx.n})">§ ${nx.n} →</button>`:'<span style="flex:1"></span>'}</div>`;
+  h+=`</div><div class="pager">${pv?`<button class="tb" onclick="openSec(${pv.n})">← ${secLabel(pv.n)}</button>`:'<span style="flex:1"></span>'}${nx?`<button class="tb r" onclick="openSec(${nx.n})">${secLabel(nx.n)} →</button>`:'<span style="flex:1"></span>'}</div>`;
   $('main').innerHTML=h;window.scrollTo(0,keepScroll?y:0);updateBar();
   document.querySelectorAll('.wait[data-f]').forEach(async el=>{
     try{const u=await imgUrl(el.dataset.f);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}catch(_){el.textContent='Рисунок не загрузился'}
@@ -413,12 +420,22 @@ function renderPt(k){
   });
 }
 function linkCodes(){
+  document.querySelectorAll('.item.pt[data-hk] .num').forEach(el=>{const n=+el.closest('.item').dataset.hk;el.classList.add('ptl');el.onclick=()=>openBookSec('hecker',n)});
+  if(B&&/^hecker/.test(B.id))return;
   ensureIndex().then(P=>{
     if(view!=='sec')return;
     document.querySelectorAll('.item.pt .num').forEach(el=>{const k=nk(el.textContent);if(P.byKey[k]&&!el.onclick){el.classList.add('ptl');el.onclick=()=>openPt(k)}});
   }).catch(()=>{});
 }
+async function openPdf(){
+  toast('Открываю PDF…');
+  try{const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(B.pdf,3600);if(error)throw error;window.open(data.signedUrl,'_blank')}
+  catch(err){toast('PDF не открылся: '+(err.message||err))}
+}
 function show(){
+  const ak=new URLSearchParams(location.search).get('ak');
+  if(ak!==null&&book.ak){const s=book.sections.find(x=>String(x.ak)===ak);const p=new URLSearchParams(location.search);p.delete('ak');
+    if(s){history.replaceState(history.state,'',location.pathname+'?'+p.toString()+'#'+s.n);return renderSec(s.n)}}
   const n=parseInt(location.hash.slice(1));
   if(n&&book.sections.some(s=>s.n===n))renderSec(n);else renderToc();
 }

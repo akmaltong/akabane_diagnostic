@@ -1516,6 +1516,7 @@ function renderResultsContent(session, container) {
 
   // Лечение по книге Молостова «Акупрессура»: какой параграф открыть по итогам замера
   html += bookTreatHTML(session.analysis);
+  html += heckerTreatHTML(session.analysis);
 
   // Protocol
   html += `<div class="results-section">
@@ -1567,6 +1568,52 @@ function bookTreatHTML(analysis) {
   h += `<button class="bk-link" onclick="openBookSec(19)">Как читать результат: § 19 «Энергетическая диагностика» →</button><br>
     <button class="bk-link" onclick="openBookSec(18)">Законы энергетического воздействия: § 18 →</button></div>`;
   return h;
+}
+// ═══════════════════════════════════════════
+// BOOK: Hecker, «Practice of Acupuncture». Русский разбор лежит в закрытом хранилище (hecker/ru/).
+// Здесь только коды точек базовых сочетаний книги; связь с замером Акабане сделана по правилам книги.
+// ═══════════════════════════════════════════
+const HK_ORG = [ // орган, источник, спинная шу, передняя му, нижняя хэ, щелевая, тонизация, седация, парный орган [источник, шу]
+  ['Лёгкие','LU-9','BL-13','LU-1',null,'LU-6','LU-9','LU-5',null],
+  ['Толстая кишка','LI-4','BL-25','ST-25','ST-37','LI-7','LI-11','LI-2',['LU-9','BL-13']],
+  ['Желудок','ST-42','BL-21','CV-12','ST-36','ST-34','ST-41','ST-45',['SP-3','BL-20']],
+  ['Селезёнка/Поджелудочная','SP-3','BL-20','LR-13',null,'SP-8','SP-2','SP-5',null],
+  ['Сердце','HT-7','BL-15','CV-14',null,'HT-6','HT-9','HT-7',null],
+  ['Тонкая кишка','SI-4','BL-27','CV-4','ST-39','SI-6','SI-3','SI-8',['HT-7','BL-15']],
+  ['Мочевой пузырь','BL-64','BL-28','CV-3','BL-40','BL-63','BL-67','BL-65',['KI-3','BL-23']],
+  ['Почки','KI-3','BL-23','GB-25',null,'KI-5','KI-7','KI-1',null],
+  ['Перикард','PC-7','BL-14','CV-17',null,'PC-4','PC-9','PC-7',null],
+  ['Тройной обогреватель','TB-4','BL-22','CV-5','BL-39','TB-7','TB-3','TB-10',['PC-7','BL-14']],
+  ['Жёлчный пузырь','GB-40','BL-19','GB-24','GB-34','GB-36','GB-43','GB-38',['LR-3','BL-18']],
+  ['Печень','LR-3','BL-18','LR-14',null,'LR-6','LR-8','LR-2',null]
+];
+function heckerTreatHTML(analysis) {
+  const items = bookTreatItems(analysis || {});
+  if (!items.length) return '';
+  let h = `<div class="results-section"><div class="results-section-title"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-book"/></svg> Точки по Хекеру</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Базовые сочетания из книги «Practice of Acupuncture». Связь с замером Акабане моя, по правилам книги: сверьте с признаками пациента.</div>`;
+  for (const it of items) {
+    const i = HK_ORG.findIndex(o => o[0] === it.organ); if (i < 0) continue;
+    const o = HK_ORG[i], ex = it.kind === 'ex', fu = !!o[4];
+    let pts;
+    if (!fu) pts = [o[1], o[2]].concat(ex ? [o[3]] : []);
+    else pts = ex ? [o[3], o[4]] : [o[3], o[4], o[8][0], o[8][1]];
+    pts.push(ex ? o[5] : null);
+    pts = pts.filter(Boolean);
+    h += `<button class="bk-card ${ex ? 'ex' : ''}" onclick="openHecker(${i})">
+      <div class="bk-h">${it.organ}: ${ex ? 'избыток, седатировать' : 'недостаток, тонизировать'}</div>
+      <div class="bk-s">${it.sides.length ? it.sides.join(', ') + ' · ' : ''}${ex ? 'сильная стимуляция, 1–5 минут' : 'слабая стимуляция, около 20 минут'}</div>
+      <div class="bk-d">${pts.join(' + ')}${ex ? ' · седация: ' + o[7] : ' · тонизация: ' + o[6]}</div>
+      <div class="bk-s">Точки с отметками и пояснением →</div></button>`;
+  }
+  h += `<button class="bk-link" onclick="openHecker(-1)">Как связан замер с точками Хекера →</button></div>`;
+  return h;
+}
+function openHecker(i) {
+  const cur = window.currentAkabanePatient || {};
+  const pid = /^[0-9a-f-]{36}$/i.test(cur.id || '') ? cur.id : '';
+  try { sessionStorage.setItem('akabane_reopen_results', '1'); } catch (_) {}
+  location.href = '../library/index.html?book=hecker-ru&from=doctor&ak=' + i + (pid ? '&pid=' + encodeURIComponent(pid) : '');
 }
 function openBookSec(n) {
   const cur = window.currentAkabanePatient || {};

@@ -75,6 +75,25 @@ const fakeAcu = { id: 'molostov-acupressure', version: 1, book: 'Пример к
   ...Array.from({ length: 24 }, (_, k) => ({ n: 24 + k, title: 'Лечение примера ' + (24 + k), blocks: [
     { t: 'p', x: 'Болезни, вызывающие пример: пример болезни (70%), другой пример (40%), третий пример (20%) и др. Дальше текст.' },
     { t: 'item', n: 'Р.5', pt: 1, id: 'x1', x: '(седатируется) - пример.' }] }))] };
+// Made-up stand-ins for the Hecker books (the real text stays in the closed storage).
+const fakeHkRu = { id: 'hecker-ru', version: 1, book: 'Пример русского разбора', chapter: 'Пример', ak: { 'Лёгкие': 3 }, sections: [
+  { n: 1, ch: 'Пример главы', title: 'Пример контрольных точек', blocks: [
+    { t: 'p', x: 'Пример абзаца с пояснением.' }, { t: 'h', x: 'Пример подзаголовка' },
+    { t: 'tbl', rows: [['Точка', 'Канал'], ['LU-9', 'пример'], ['LI-4', 'пример']] }, { t: 'p', x: '• Пример пункта списка.' }] },
+  { n: 2, ch: 'Пример главы', title: 'Пример лечения с отметками', treat: 1, blocks: [
+    { t: 'h', x: 'Пример места боли' },
+    { t: 'item', pt: 1, n: 'SI-3', x: 'дальняя точка', id: 'i1', hk: 2 },
+    { t: 'item', pt: 1, n: 'BL-60', x: 'местная точка', id: 'i2', hk: 2 }] },
+  { n: 3, ch: 'Замер Акабане и точки Хекера', title: 'Акабане: Лёгкие', treat: 1, ak: 0, blocks: [
+    { t: 'h', x: 'Недостаток по замеру: тонизировать' },
+    { t: 'item', pt: 1, n: 'LU-9', x: 'тонизировать · источник', id: 'i1', hk: 2 },
+    { t: 'h', x: 'Избыток по замеру: седатировать' },
+    { t: 'item', pt: 1, n: 'LU-5', x: 'седатировать · пример', id: 'i2', hk: 2 }] }] };
+const fakeHkEn = { id: 'hecker', version: 1, book: 'Example original', chapter: 'Example', sections: [
+  { n: 1, ch: 'Example chapter', title: 'Example section', blocks: [{ t: 'p', x: 'Example text.' }] },
+  { n: 2, ch: 'The Channels', code: 'LU-9', title: 'LU-9 Example Name (Example)', blocks: [
+    { t: 'img', f: 'h1.jpg', w: 300, h: 200 }, { t: 'h', x: 'Example subtitle' }, { t: 'p', x: 'Location: example.' },
+    { t: 'tbl', rows: [['LU-9:', 'Example point.']] }] }] };
 const logo = fs.readFileSync('assets/kungfuman-logo.png');
 const browser = await chromium.launch();
 async function shoot(name, path, { width = 390, height = 844, signedIn = true, after, init } = {}) {
@@ -95,7 +114,7 @@ async function shoot(name, path, { width = 390, height = 844, signedIn = true, a
       return route.fulfill({ json: tables[t] || [] });
     }
     if (u.pathname.startsWith('/storage/v1/object/library/')) {
-      if (u.pathname.endsWith('book.json')) return route.fulfill({ json: u.pathname.includes('acupressure') ? fakeAcu : fakeBook });
+      if (u.pathname.endsWith('book.json')) return route.fulfill({ json: u.pathname.includes('hecker/ru/') ? fakeHkRu : u.pathname.includes('hecker/en/') ? fakeHkEn : u.pathname.includes('acupressure') ? fakeAcu : fakeBook });
       return route.fulfill({ body: logo, contentType: 'image/png' });
     }
     if (u.pathname.startsWith('/realtime/')) return route.abort();
@@ -137,7 +156,14 @@ await shoot('20-pts-search', '/library/index.html?book=points', { after: async p
 await shoot('20-pts-card', '/library/index.html?book=points#p-P5', { height: 1400 });
 await shoot('20-pts-link', '/library/index.html?book=molostov-ch5#71', { after: async p => { await p.waitForTimeout(800); await p.click('.item.pt .num.ptl', { timeout: 5000 }); } });
 await shoot('18-lib-login', '/library/index.html', { signedIn: false });
-await shoot('19-doctor-results', '/doctor/index.html?patient_id=p0', { height: 1700, after: async p => { await p.evaluate(() => { renderResultsContent({ patient: 'Дилноза Каримова', date: '15.12.2026', results: [{meridian_id:1,reaction_time:3,organ:'Лёгкие',side:'Левая'},{meridian_id:2,reaction_time:7,organ:'Лёгкие',side:'Правая'},{meridian_id:3,reaction_time:9,organ:'Перикард',side:'Левая'},{meridian_id:4,reaction_time:6,organ:'Перикард',side:'Правая'},{meridian_id:5,reaction_time:15,organ:'Сердце',side:'Левая'},{meridian_id:6,reaction_time:7,organ:'Сердце',side:'Правая'},{meridian_id:7,reaction_time:7,organ:'Тонкая кишка',side:'Левая'},{meridian_id:8,reaction_time:3,organ:'Тонкая кишка',side:'Правая'},{meridian_id:9,reaction_time:10,organ:'Тройной обогреватель',side:'Левая'},{meridian_id:10,reaction_time:7,organ:'Тройной обогреватель',side:'Правая'},{meridian_id:11,reaction_time:5,organ:'Толстая кишка',side:'Левая'},{meridian_id:12,reaction_time:13,organ:'Толстая кишка',side:'Правая'},{meridian_id:13,reaction_time:3,organ:'Селезёнка',side:'Левая'},{meridian_id:14,reaction_time:7,organ:'Селезёнка',side:'Правая'},{meridian_id:15,reaction_time:9,organ:'Печень',side:'Левая'},{meridian_id:16,reaction_time:6,organ:'Печень',side:'Правая'},{meridian_id:17,reaction_time:15,organ:'Желудок',side:'Левая'},{meridian_id:18,reaction_time:7,organ:'Желудок',side:'Правая'},{meridian_id:19,reaction_time:7,organ:'Жёлчный пузырь',side:'Левая'},{meridian_id:20,reaction_time:3,organ:'Жёлчный пузырь',side:'Правая'},{meridian_id:21,reaction_time:10,organ:'Почки',side:'Левая'},{meridian_id:22,reaction_time:7,organ:'Почки',side:'Правая'},{meridian_id:23,reaction_time:5,organ:'Мочевой пузырь',side:'Левая'},{meridian_id:24,reaction_time:13,organ:'Мочевой пузырь',side:'Правая'}], analysis: { excess: ['Лёгкие (Левая)', 'Лёгкие (Правая)'], deficiency: ['Почки (Правая)'], severe: ['Печень (Левая)'] } }, document.getElementById('results-content')); openModal('results-modal'); }); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.bk-card').scrollIntoView()); } });
+await shoot('19-doctor-results', '/doctor/index.html?patient_id=p0', { height: 3200, after: async p => { await p.evaluate(() => { renderResultsContent({ patient: 'Дилноза Каримова', date: '15.12.2026', results: [{meridian_id:1,reaction_time:3,organ:'Лёгкие',side:'Левая'},{meridian_id:2,reaction_time:7,organ:'Лёгкие',side:'Правая'},{meridian_id:3,reaction_time:9,organ:'Перикард',side:'Левая'},{meridian_id:4,reaction_time:6,organ:'Перикард',side:'Правая'},{meridian_id:5,reaction_time:15,organ:'Сердце',side:'Левая'},{meridian_id:6,reaction_time:7,organ:'Сердце',side:'Правая'},{meridian_id:7,reaction_time:7,organ:'Тонкая кишка',side:'Левая'},{meridian_id:8,reaction_time:3,organ:'Тонкая кишка',side:'Правая'},{meridian_id:9,reaction_time:10,organ:'Тройной обогреватель',side:'Левая'},{meridian_id:10,reaction_time:7,organ:'Тройной обогреватель',side:'Правая'},{meridian_id:11,reaction_time:5,organ:'Толстая кишка',side:'Левая'},{meridian_id:12,reaction_time:13,organ:'Толстая кишка',side:'Правая'},{meridian_id:13,reaction_time:3,organ:'Селезёнка',side:'Левая'},{meridian_id:14,reaction_time:7,organ:'Селезёнка',side:'Правая'},{meridian_id:15,reaction_time:9,organ:'Печень',side:'Левая'},{meridian_id:16,reaction_time:6,organ:'Печень',side:'Правая'},{meridian_id:17,reaction_time:15,organ:'Желудок',side:'Левая'},{meridian_id:18,reaction_time:7,organ:'Желудок',side:'Правая'},{meridian_id:19,reaction_time:7,organ:'Жёлчный пузырь',side:'Левая'},{meridian_id:20,reaction_time:3,organ:'Жёлчный пузырь',side:'Правая'},{meridian_id:21,reaction_time:10,organ:'Почки',side:'Левая'},{meridian_id:22,reaction_time:7,organ:'Почки',side:'Правая'},{meridian_id:23,reaction_time:5,organ:'Мочевой пузырь',side:'Левая'},{meridian_id:24,reaction_time:13,organ:'Мочевой пузырь',side:'Правая'}], analysis: { excess: ['Лёгкие (Левая)', 'Лёгкие (Правая)'], deficiency: ['Почки (Правая)'], severe: ['Печень (Левая)'] } }, document.getElementById('results-content')); openModal('results-modal'); }); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.bk-card').scrollIntoView()); } });
+await shoot('31-hk-shelf', '/library/index.html', { height: 1300 });
+await shoot('32-hk-ru-toc', '/library/index.html?book=hecker-ru');
+await shoot('33-hk-ru-sec', '/library/index.html?book=hecker-ru&pid=p0#1', { height: 1100 });
+await shoot('34-hk-ru-treat', '/library/index.html?book=hecker-ru&pid=p0#2', { after: click('[data-id="i1"] .chk') });
+await shoot('35-hk-ak', '/library/index.html?book=hecker-ru&ak=0&pid=p0');
+await shoot('36-hk-link', '/library/index.html?book=hecker-ru#2', { height: 1100, after: async p => { await p.click('.item.pt .num.ptl', { timeout: 5000 }); await p.waitForTimeout(2000); } });
+await shoot('37-hk-en-toc', '/library/index.html?book=hecker');
 await shoot('22-crm-today', '/crm/index.html', { height: 1400, after: click('[data-nav=today]') });
 await shoot('23-crm-plan', '/crm/index.html', { height: 2000, after: async p => { await p.click('.pat-row'); await p.evaluate(() => setTab('plan')); } });
 await shoot('24-crm-send', '/crm/index.html', { height: 1200, after: async p => { await p.click('.pat-row'); await p.evaluate(() => openSendCab('p0')); await p.waitForTimeout(2500); } });

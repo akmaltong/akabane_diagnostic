@@ -37,7 +37,7 @@ jobs:
           pub=$(curl -s "$S/bucket/library" -H "$SH" -H "$AH" | python3 -c "import sys,json;print(json.load(sys.stdin).get('public'))")
           echo "bucket public: $pub"
           [ "$pub" = "False" ] || fail=1
-          for F in molostov/ch5/book.json molostov/acupressure/book.json molostov/sciatica/book.json molostov/laws/book.json; do
+          for F in molostov/ch5/book.json molostov/acupressure/book.json molostov/sciatica/book.json molostov/laws/book.json hecker/ru/book.json hecker/en/book.json hecker/original.pdf; do
             a=$(curl -s -o /dev/null -w "%{http_code}" "$S/object/library/$F" -H "apikey: $KEY")
             p=$(curl -s -o /dev/null -w "%{http_code}" "$S/object/public/library/$F")
             size=$(curl -s -o /dev/null -w "%{size_download}" "$S/object/library/$F" -H "$SH" -H "$AH")
