@@ -76,6 +76,17 @@ mark{background:var(--k-gold-d);color:var(--k-gold);border-radius:3px}
 .sec.sm .n{font-size:16px}
 .sec .n.ptn{font-size:16px;min-width:58px}
 .ptl{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.opt{display:inline-block;border:1px solid var(--k-border);background:var(--k-surface2);color:var(--k-text);border-radius:20px;padding:8px 12px;margin:0 6px 8px 0;font:inherit;font-size:15px;line-height:1.25;cursor:pointer;text-align:left}
+.opt.on{background:var(--k-violet);border-color:var(--k-violet);color:var(--k-on-accent);font-weight:700}
+.tw td .opt{margin:0;width:100%;font-size:14px;padding:7px 9px;border-radius:10px}
+.tstep{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:26px 0 10px;padding-top:12px;border-top:1px solid var(--k-border)}
+.tstep .num{color:var(--k-gold);font-family:var(--k-head);font-weight:700;font-size:22px}
+.tstep b{font-size:18px}.tstep .small{flex-basis:100%}
+.tg{color:var(--k-gold);font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 6px}
+.tcard{background:var(--k-surface);border:1px solid var(--k-border);border-radius:14px;padding:12px 13px;margin:10px 0;font-size:15px;line-height:1.45}
+.tcard.sel{border-color:var(--k-violet);box-shadow:0 0 0 1px var(--k-violet)}
+.kv{margin:3px 0;color:#e6dfd2}.kv b{color:var(--k-text)}
+.trow{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.trow .small{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -100,7 +111,7 @@ const BOOKS=[
   {id:'molostov-ch5',base:'molostov/ch5/',author:'В. Д. Молостов',title:'Иглотерапия и мануальная терапия',sub:'Глава 5. Мануальная терапия при остеохондрозах, § 60–74',label:'Мануальная терапия, Молостов',search:'Поиск по главе'},
   {id:'molostov-acupressure',base:'molostov/acupressure/',author:'В. Д. Молостов',title:'Акупрессура. Лечение 250 болезней',sub:'Топография точек, энергетическая диагностика, лечение по меридианам при избытке и недостатке энергии',label:'Акупрессура, Молостов',search:'Поиск по книге'},
   {id:'molostov-sciatica',base:'molostov/sciatica/',author:'В. Д. Молостов',title:'Лечение радикулита массажем',sub:'Остеохондроз и радикулит: причины, диагностика, массаж по отделам позвоночника, висцеральный массаж',label:'Массаж при радикулите, Молостов',search:'Поиск по книге',treat:/принципы лечения|Висцеральный|и лечение массажем/i},
-  {id:'hecker-ru',base:'hecker/ru/',author:'Хекер и соавт.',title:'Практика акупунктуры: русский разбор',sub:'Контрольные точки, пять шагов при боли и при внутренних болезнях, синдромы органов с точками, связь с замером Акабане',label:'Хекер, русский разбор',search:'Поиск по разбору',nosec:1,treat:/(?!)/},
+  {id:'hecker-ru',base:'hecker/ru/',author:'Хекер и соавт.',title:'Практика акупунктуры: русский разбор',sub:'Рабочие инструменты: синдром по языку и пульсу, боль и внутренние болезни по пяти шагам, психосоматика, контрольные точки. Главы о пульсе и языке, синдромы органов с точками, связь с замером Акабане',label:'Хекер, русский разбор',search:'Поиск по разбору',nosec:1,treat:/(?!)/},
   {id:'hecker',base:'hecker/en/',author:'Hecker, Steveling, Peuker, Kastner, Liebchen',title:'Practice of Acupuncture (оригинал на английском)',sub:'Вся книга: 409 точек с рисунками, теория, топография, схемы лечения, синдромы ТКМ',label:'Хекер, оригинал',search:'Поиск по-английски или код точки, например LU-7',nosec:1,lazy:1,pdf:'hecker/original.pdf',treat:/(?!)/},
   {id:'molostov-laws',base:'molostov/laws/',author:'В. Д. Молостов',title:'Законы энергетического лечения',sub:'Из книги «Акупунктура. Мануальная терапия. Массаж», § 20–35: циклы энергии, специфические точки, правила «мать-сын», «муж-жена», «полдень-полночь», диагностика с таблицами',label:'Законы лечения, Молостов',search:'Поиск по главе',treat:/(?!)/}
 ];
@@ -154,7 +165,7 @@ async function prefetchImages(bk){
 }
 
 /* ---------- отметки приёмов ---------- */
-function isTreat(s){if(s.treat)return true;return ((B&&B.treat)||/^Мануальная терапия|грыж|^Лечение/i).test(s.title)}
+function isTreat(s){if(s.treat||s.tool)return true;return ((B&&B.treat)||/^Мануальная терапия|грыж|^Лечение/i).test(s.title)}
 function marksKey(n){return 'lib_marks_'+book.id+'_'+n}
 function marks(n){try{return JSON.parse(localStorage.getItem(marksKey(n))||'{}')}catch(_){return{}}}
 function setMarks(n,m){localStorage.setItem(marksKey(n),JSON.stringify(m))}
@@ -164,7 +175,7 @@ function toggle(id){
 }
 function updateBar(){
   const on=view==='sec'&&cur&&isTreat(cur);$('bar').classList.toggle('on',on);
-  if(!on)return;const c=Object.keys(marks(cur.n)).length;
+  if(!on)return;const c=cur.tool?toolSel().length:Object.keys(marks(cur.n)).length;
   $('saveBtn').textContent='Сохранить ✓'+c;$('saveBtn').disabled=!c;
 }
 function first(t,max){const m=t.match(/^(.{8,}?[.!?])\s/);let s=m?m[1]:t;if(max&&s.length>max)s=s.slice(0,max).replace(/\s\S*$/,'')+'…';return s}
@@ -175,18 +186,21 @@ function itemLine(b){
 }
 async function saveSession(){
   const pid=$('pat').value;if(!pid){toast('Выберите пациента внизу экрана');$('pat').focus();return}
+  let note;
+  if(cur.tool){if(!toolSel().length)return;note=toolNote()}
+  else{
   const m=marks(cur.n);const ids=Object.keys(m);if(!ids.length)return;
   const lines=[];let step=null;
   for(const b of cur.blocks){
     if(b.t==='step')step=b;
     if(b.t==='item'&&m[b.id]){const sl=step?step.n+'. '+first(step.x,60):'';lines.push((sl?sl+' → ':'')+itemLine(b))}
   }
-  const note=B.label+', '+secLabel(cur.n)+' '+cur.title+':\n'+lines.map(l=>'• '+l).join('\n');
+  note=B.label+', '+secLabel(cur.n)+' '+cur.title+':\n'+lines.map(l=>'• '+l).join('\n');}
   try{
     const {data:ex}=await sb.from('therapy_sessions').select('id').eq('patient_id',pid);
     const {error}=await sb.from('therapy_sessions').insert({patient_id:pid,session_number:(ex?ex.length:0)+1,session_date:new Date().toISOString(),note});
     if(error)throw error;
-    setMarks(cur.n,{});renderSec(cur.n,true);toast('Сеанс сохранён в карточку пациента');
+    if(cur.tool){localStorage.removeItem(tKey());renderToolBody();updateBar()}else{setMarks(cur.n,{});renderSec(cur.n,true)}toast('Сеанс сохранён в карточку пациента');
   }catch(err){toast('Не сохранилось: '+(err.message||err))}
 }
 async function loadPatients(){
@@ -240,6 +254,7 @@ function itemHtml(b,m,treat){
 }
 function renderSec(n,keepScroll){
   const s=book.sections.find(x=>x.n===n);if(!s)return renderToc();
+  if(s.tool&&book.tools&&TOOLS_FN[s.tool])return renderTool(s);
   fsBtns(true);const y=window.scrollY;view='sec';cur=s;$('title').textContent=B.nosec?first(s.title,26):'§ '+s.n;
   const m=marks(n),treat=isTreat(s);
   let h=`${s.ch?`<div class="book" style="margin-bottom:4px">${e(s.ch)}</div>`:''}<div class="st-h">${e(s.title)}</div><div class="txt">`;
@@ -262,6 +277,173 @@ function renderSec(n,keepScroll){
   });
   linkCodes();
 }
+// ===== Рабочие инструменты книги Хекера (разделы с s.tool) =====
+const HKORG={lu:'Лёгкие',ht:'Сердце',sp:'Селезёнка',st:'Желудок',lr:'Печень',ki:'Почки',qx:'Ци и кровь',bg:'Восемь принципов'};
+const HK_BASE={lu:[['LU-9','источник лёгких (чаще берут LU-7)'],['BL-13','спинная шу лёгких']],ht:[['HT-7','источник сердца'],['BL-15','спинная шу сердца']],sp:[['SP-3','источник селезёнки (часто также SP-6)'],['BL-20','спинная шу селезёнки']],st:[['CV-12','передняя му желудка'],['ST-36','нижняя хэ желудка'],['SP-3','при хроническом: источник селезёнки'],['BL-20','при хроническом: спинная шу селезёнки']],lr:[['LR-3','источник печени'],['BL-18','спинная шу печени']],ki:[['KI-3','источник почек'],['BL-23','спинная шу почек']]};
+const PAIN_Q=[['Сила боли','сильная','слабая или умеренная'],['Начало и течение','острое','хроническое'],['Давление на место боли','усиливает боль','облегчает боль'],['Общее состояние','крепкое, хорошее','слабость, усталость']];
+const INT_EX=[['Болезнь','острая','хроническая'],['Реакция организма','сильная','слабее'],['Конституция','крепкая','хрупкая'],['Состояние','хорошее','ослабленное'],['Голос и дыхание','громкий голос, грубое дыхание','тихий голос, слабое дыхание'],['Пульс','сильный, переполненный','слабый, пустой, тонкий'],['Налёт на языке','толстый','тонкий или нет']];
+const INT_HC=[['Лицо','красное','бледное'],['Конечности','горячие','холодные'],['Не переносит','жару','холод'],['Хочется','холодного','тепла'],['Жажда','есть, хочется холодного','нет или пьёт понемногу тёплое'],['Стул','запор','мягкий стул, понос'],['Моча','жёлтая, концентрированная','светлая, обильная'],['Тело языка','красное','бледное'],['Налёт','жёлтый, сухой','белый, влажный'],['Пульс','частый','медленный']];
+const INT_SYM=[['nausea','Тошнота, рвота','PC-6','тошнота, рвота'],['chest','Стеснение в груди, ком в горле','PC-6','напряжение и стеснение в груди, ком в горле']];
+function TT(){return book.tools}
+function tKey(){return 'hk_tool_'+book.id+'_'+cur.tool}
+function tst(){try{return JSON.parse(localStorage.getItem(tKey())||'{}')}catch(_){return{}}}
+function tsave(st){localStorage.setItem(tKey(),JSON.stringify(st));renderToolBody();updateBar()}
+function tflip(path,val){const st=tst();const ks=path.split('.');let o=st;for(let i=0;i<ks.length-1;i++)o=o[ks[i]]=o[ks[i]]||{};const k=ks[ks.length-1];
+  if(val===undefined){if(o[k])delete o[k];else o[k]=1}else{o[k]=o[k]===val?undefined:val;if(o[k]===undefined)delete o[k]}tsave(st)}
+function tclear(){localStorage.removeItem(tKey());renderToolBody();updateBar();window.scrollTo(0,$('tool').offsetTop-70)}
+function opt(path,label,on,val){return `<button class="opt${on?' on':''}" onclick="tflip('${path}'${val!==undefined?`,'${val}'`:''})">${e(label)}</button>`}
+function stepH(n,t,sub){return `<div class="tstep"><span class="num">${n}</span><b>${e(t)}</b>${sub?`<div class="small" style="margin-top:4px">${e(sub)}</div>`:''}</div>`}
+// кандидаты в точки: [{code,note,def}] → выбранные с учётом переключателей
+function addPt(list,code,note,def){const x=list.find(p=>p.code===code);if(x){if(note&&!x.notes.includes(note))x.notes.push(note);if(def!==false)x.def=true}else list.push({code,notes:note?[note]:[],def:def!==false})}
+function ptOn(st,p){const x=(st.x||{})[p.code];return x===undefined?p.def:x===1}
+function ptFlip(code,def){const st=tst();st.x=st.x||{};const now=st.x[code]===undefined?def:st.x[code]===1;st.x[code]=now?0:1;tsave(st)}
+function openHkPt(code){const n=book.ptmap&&book.ptmap[code];if(n)openBookSec('hecker',n);else toast('Точки '+code+' нет в оригинале')}
+function ptsHtml(st,list,title){
+  if(!list.length)return `<div class="tcard muted">Точки появятся, когда вы отметите ответы выше.</div>`;
+  let h=`<div class="tcard"><div class="h3" style="margin-top:0">${e(title||'Точки')}</div><div class="small">Отметьте точки, которые ставите. Нажмите на номер, чтобы открыть описание точки в оригинале.</div>`;
+  for(const p of list){const on=ptOn(st,p);h+=`<div class="item pt${on?' done':''}"><span class="num ptl" onclick="openHkPt('${p.code}')">${e(p.code)}</span><div class="body">${e(p.notes.join('; '))}</div><button class="chk" onclick="ptFlip('${p.code}',${p.def})" aria-label="Взять">✓</button></div>`}
+  return h+'</div>';
+}
+function majority(o,keys){let a=0,b=0;for(const k of keys){if(o[k]==='a')a++;else if(o[k]==='b')b++}return {a,b,v:a>b?'a':b>a?'b':(a||b)?'mix':''}}
+function sideQ(prefix,rows,st,la,lb){const o=st[prefix]||{};let h='<div class="tw"><table><tr><td></td><td>'+e(la)+'</td><td>'+e(lb)+'</td></tr>';
+  rows.forEach((r,i)=>{h+=`<tr><td>${e(r[0])}</td><td>${opt(prefix+'.'+i,r[1],o[i]==='a','a')}</td><td>${opt(prefix+'.'+i,r[2],o[i]==='b','b')}</td></tr>`});return h+'</table></div>'}
+// ---------- 1. Подбор синдрома ----------
+function synParts(sy){const t=sy.tongue||'',i=t.search(/налёт/i);return {b:i>=0?t.slice(0,i):t,c:i>=0?t.slice(i):'',t,p:sy.pulse||'',s:sy.sign||''}}
+function synRank(st){const f=st.f||{},on=TT().feat.filter(x=>f[x.id]);if(!on.length)return {on,res:[]};
+  const res=[];for(const sy of book.syn){if(st.org&&sy.org!==st.org)continue;const P=synParts(sy);const hit=on.filter(x=>new RegExp(x.re,'i').test(P[x.f]));if(hit.length)res.push({sy,hit,sc:hit.length/on.length})}
+  res.sort((a,b)=>b.hit.length-a.hit.length||a.sy.n-b.sy.n);return {on,res:res.slice(0,8)}}
+function synTool(st){
+  let h=stepH(1,'Какой орган (если уже ясно)','Можно не выбирать: тогда поиск идёт по всем синдромам.');
+  h+='<div>'+TT().orgs.map(([k,l])=>opt('org',l,st.org===k,k)).join('')+'</div>';
+  h+=stepH(2,'Что видите у пациента','Язык, пульс и признаки. Отмечайте только то, в чём уверены.');
+  let g='';for(const x of TT().feat){if(x.g!==g){if(g)h+='</div>';g=x.g;h+=`<div class="tg">${e(g)}</div><div>`}h+=opt('f.'+x.id,x.x,(st.f||{})[x.id])}if(g)h+='</div>';
+  const {on,res}=synRank(st);
+  h+=stepH(3,'Похожие синдромы',on.length?'Сколько отмеченных признаков совпало. Это подсказка, синдром ставите вы.':'');
+  if(!on.length)h+='<div class="tcard muted">Отметьте хотя бы один признак выше.</div>';
+  else if(!res.length)h+='<div class="tcard muted">Нет синдромов с такими признаками. Снимите часть отметок или выбор органа.</div>';
+  for(const r of res){const sy=r.sy,sel=st.syn===sy.id;
+    h+=`<div class="tcard${sel?' sel':''}"><div class="book">${e(HKORG[sy.org]||'')} · совпало ${r.hit.length} из ${on.length}</div><div class="h3" style="margin:4px 0 6px">${e(sy.name)}</div>`
+     +`<div class="small" style="margin-bottom:6px">Совпало: ${e(r.hit.map(x=>x.x).join(', '))}</div>`
+     +`<div class="kv"><b>Язык:</b> ${e(sy.tongue||'—')}</div><div class="kv"><b>Пульс:</b> ${e(sy.pulse||'—')}</div>${sy.sign?`<div class="kv"><b>Признаки:</b> ${e(sy.sign)}</div>`:''}${sy.prin?`<div class="kv">${e(sy.prin)}</div>`:''}`
+     +`<div style="margin-top:8px">${opt('syn',sel?'Выбран ✓':'Выбрать этот синдром',sel,sy.id)}<button class="opt" onclick="openSec(${sy.n})">Открыть раздел</button></div></div>`}
+  const pts=[];const sy=st.syn&&book.syn.find(x=>x.id===st.syn);if(sy)sy.pts.forEach(([c,n])=>addPt(pts,c,n));
+  h+=ptsHtml(st,pts,sy?'Точки: '+sy.name:'Точки выбранного синдрома');
+  return {h,pts,sum:[on.length?'Отмечено: '+on.map(x=>x.x).join(', '):'',sy?'Синдром: '+sy.name+(sy.prin?' ('+sy.prin.replace(/^Принципы?:\s*/i,'').replace(/\.$/,'')+')':''):'']};
+}
+// ---------- 2. Боль, пять шагов ----------
+function painTool(st){const P=TT().pain,pts=[],sum=[];
+  let h=stepH(1,'Избыток или недостаток','Сравните боль и состояние пациента по таблице книги.');
+  h+=sideQ('q',PAIN_Q,st,'Избыток','Недостаток');
+  const m=majority(st.q||{},PAIN_Q.map((_,i)=>i));
+  if(m.v){const t=m.v==='a'?'Боль от избытка: седация (сильная, выводящая стимуляция), прежде всего дальних точек. Местные точки при очень острой боли стимулировать слабо или не колоть: сильный укол в месте боли может её усилить.'
+    :m.v==='b'?'Боль от недостатка: тонизация (слабая, восполняющая стимуляция) дальних и местных точек. Триггерные точки (местный избыток) — сильный местный стимул сухой иглой, если позволяет состояние пациента.'
+    :'Признаки и избытка, и недостатка: силу стимуляции выбирайте по состоянию и конституции пациента; ослабленный пациент обычно переносит только слабый стимул.';
+    h+=`<div class="tcard"><b>${m.v==='a'?'Избыток':m.v==='b'?'Недостаток':'Смешанная картина'}</b> (${m.a} : ${m.b}). ${e(t)}</div>`;
+    sum.push('Шаг 1: '+(m.v==='a'?'избыток, седация':m.v==='b'?'недостаток, тонизация':'смешанная картина')+' ('+m.a+':'+m.b+')')}
+  h+=stepH(2,'Где болит: канал и ось','Выберите область, затем место боли. Основа: сочетание местных и дальних точек на больной стороне; головную боль лечат с двух сторон.');
+  h+='<div>'+P.regions.map((r,i)=>opt('reg',r.label,st.reg==String(i),String(i))).join('')+'</div>';
+  const R=st.reg!==undefined&&P.regions[+st.reg];
+  if(R){h+=`<div style="margin-top:4px">`+R.locs.map((l,i)=>opt('loc.'+i,l.h,(st.loc||{})[i])).join('')+`</div><div><button class="opt" onclick="openSec(${R.n})">Открыть раздел «${e(R.label)}»</button></div>`;
+    const ls=R.locs.filter((_,i)=>(st.loc||{})[i]);ls.forEach(l=>l.pts.forEach(([c,n])=>addPt(pts,c,first(l.h.replace(/:.*/,''),40)+': '+n)));
+    if(ls.length)sum.push('Шаг 2: '+R.label+' — '+ls.map(l=>l.h).join('; '))}
+  h+=stepH(3,'Нарушенные мышцы','Пальпация и функциональные пробы. Для каждой мышцы — дальняя точка по Першке; триггерные точки ищите в самой мышце.');
+  h+='<div>'+P.muscles.map((mu,i)=>opt('mus.'+i,mu[0],(st.mus||{})[i])).join('')+'</div>';
+  const mus=P.muscles.filter((_,i)=>(st.mus||{})[i]);mus.forEach(([l,c])=>addPt(pts,c,'дальняя точка: '+l));if(mus.length)sum.push('Шаг 3: '+mus.map(x=>x[0]).join(', '));
+  h+=stepH(4,'Внешние факторы и застой','Качество боли и от чего она меняется.');
+  for(const f of P.factors){const on=(st.fac||{})[f.id];h+=`<div class="trow">${opt('fac.'+f.id,f.label,on)}<span class="small">${e(f.q||'')}</span></div>`;
+    if(on){h+=`<div class="tcard" style="margin-top:0"><b>${e(f.label)}:</b> ${e(f.stim||'')}</div>`;f.pts.forEach(([c,n])=>addPt(pts,c,f.label.toLowerCase()+': '+n))}}
+  const SG=[['qi','Застой ци',/ци/],['bl','Застой крови',/крови/]];
+  h+='<div>'+SG.map(([k,l])=>opt('stg.'+k,l,(st.stg||{})[k])).join('')+'</div>';
+  SG.forEach(([k,l,re])=>{if((st.stg||{})[k])P.stag.filter(x=>re.test(x[1])).forEach(([c,n])=>addPt(pts,c,n))});
+  const f4=P.factors.filter(f=>(st.fac||{})[f.id]).map(f=>f.label.toLowerCase()).concat(SG.filter(([k])=>(st.stg||{})[k]).map(x=>x[1].toLowerCase()));if(f4.length)sum.push('Шаг 4: '+f4.join(', '));
+  h+=stepH(5,'Эмоции и нарушение органа','Если боль поддерживается чрезмерной или долгой эмоцией: источник и спинная шу органа.');
+  h+='<div>'+P.emo.map((x,i)=>opt('emo.'+i,x.label,(st.emo||{})[i])).join('')+'</div>';
+  const em=P.emo.filter((_,i)=>(st.emo||{})[i]);em.forEach(x=>x.pts.forEach(([c,n])=>addPt(pts,c,n)));if(em.length)sum.push('Шаг 5: '+em.map(x=>x.label).join(', '));
+  h+=ptsHtml(st,pts,'Точки по пяти шагам');return {h,pts,sum};
+}
+// ---------- 3. Внутренние болезни, пять шагов ----------
+function intTool(st){const I=TT().int,pts=[],sum=[];
+  let h=stepH(1,'Восемь принципов','Внешнее или внутреннее, избыток или недостаток, жар или холод.');
+  h+=`<div>${opt('ext','Острая гриппоподобная инфекция (внешний синдром)',st.ext)}</div>`;
+  if(st.ext)h+=`<div class="tcard">Внешний синдром — внешняя болезнь лёгких. Отличить внешний жар от внешнего холода по пульсу и языку можно в разделе «Восемь принципов: синдромы с пульсом и языком» или в инструменте подбора синдрома.</div>`;
+  h+='<div class="tg">Избыток или недостаток</div>'+sideQ('ex',INT_EX,st,'Избыток','Недостаток');
+  h+='<div class="tg">Жар или холод</div>'+sideQ('hc',INT_HC,st,'Жар','Холод');
+  const a=majority(st.ex||{},INT_EX.map((_,i)=>i)),b=majority(st.hc||{},INT_HC.map((_,i)=>i));
+  if(a.v||b.v){const ex=a.v==='a'?'избыток':a.v==='b'?'недостаток':a.v==='mix'?'избыток и недостаток вместе':'',hc=b.v==='a'?'жар':b.v==='b'?'холод':b.v==='mix'?'жар и холод неясны':'';
+    let yy='';if(a.v==='a'&&b.v==='a')yy='избыток ян (жар + избыток)';if(a.v==='b'&&b.v==='a')yy='недостаток инь (жар + недостаток)';if(a.v==='a'&&b.v==='b')yy='избыток инь (холод + избыток)';if(a.v==='b'&&b.v==='b')yy='недостаток ян (холод + недостаток)';
+    let t='<b>'+e([ex,hc].filter(Boolean).join(', '))+'</b>'+(yy?' → '+e(yy):'')+'.';
+    if(a.v==='a')t+=' Сила стимуляции: сильная, выводящая (седация); вызвать сильное дэ-ци, коротко 1–5 (или 10) минут, можно каждый день.';
+    if(a.v==='b')t+=' Сила стимуляции: слабая, восполняющая (тонизация); вызвать дэ-ци и оставить иглу около 20 минут, 1–2 раза в неделю.';
+    if(a.v==='mix')t+=' Сила стимуляции зависит от состояния и конституции; обычно переносится только слабый стимул.';
+    if(b.v==='b')t+=' Холод: прижигание показано и часто даёт решающий прорыв.';if(b.v==='a')t+=' Жар: прижигание не показано.';
+    h+=`<div class="tcard">${t}</div>`;sum.push('Шаг 1: '+[ex,hc].filter(Boolean).join(', ')+(yy?' → '+yy:''))}
+  h+=stepH(2,'Нарушенный орган и синдром','Базовое сочетание точек органа и синдром из книги.');
+  h+='<div>'+Object.keys(HK_BASE).concat(['qx']).map(k=>opt('org',HKORG[k],st.org===k,k)).join('')+'</div>';
+  if(st.org){if(HK_BASE[st.org]){h+=`<div>${opt('base','Базовое сочетание: '+HK_BASE[st.org].map(x=>x[0]).join(' + '),st.base)}</div>`;if(st.base)HK_BASE[st.org].forEach(([c,n])=>addPt(pts,c,n))}
+    const ss=book.syn.filter(s=>s.org===st.org);h+=ss.map(s=>`<div class="trow">${opt('syn',s.name,st.syn===s.id,s.id)}<span class="small">${e([s.tongue&&('язык: '+s.tongue),s.pulse&&('пульс: '+s.pulse)].filter(Boolean).join('; '))}</span></div>`).join('')}
+  const sy=st.syn&&book.syn.find(x=>x.id===st.syn);
+  if(sy){h+=`<div class="tcard"><b>${e(sy.name)}.</b> ${e(sy.prin||'')} <button class="opt" onclick="openSec(${sy.n})">Открыть раздел</button></div>`;sy.pts.forEach(([c,n])=>addPt(pts,c,n))}
+  if(st.org||sy)sum.push('Шаг 2: '+(st.org?HKORG[st.org]:'')+(st.base?', базовое сочетание':'')+(sy?', '+sy.name:''));
+  h+=stepH(3,'Эмоции','Эмоцию соотносят с плотным органом: источник и спинная шу.');
+  h+='<div>'+I.emo.map((x,i)=>opt('emo.'+i,x.label,(st.emo||{})[i])).join('')+'</div>';
+  const em=I.emo.filter((_,i)=>(st.emo||{})[i]);em.forEach(x=>x.pts.forEach(([c,n])=>addPt(pts,c,n)));if(em.length)sum.push('Шаг 3: '+em.map(x=>x.label).join(', '));
+  h+=stepH(4,'Климатические факторы','Холод, ветер, жар, сырость, слизь, сухость.');
+  h+='<div>'+I.clim.map(x=>opt('cl.'+x.id,x.label,(st.cl||{})[x.id])).join('')+'</div>';
+  const cl=I.clim.filter(x=>(st.cl||{})[x.id]);for(const x of cl){if(x.stim)h+=`<div class="tcard" style="margin-top:0"><b>${e(x.label)}:</b> ${e(x.stim)}</div>`;x.pts.forEach(([c,n])=>addPt(pts,c,x.label.toLowerCase()+(n?': '+n:'')))}
+  if(cl.length)sum.push('Шаг 4: '+cl.map(x=>x.label.toLowerCase()).join(', '));
+  h+=stepH(5,'Отдельные симптомы','');
+  h+='<div>'+INT_SYM.map(x=>opt('sym.'+x[0],x[1],(st.sym||{})[x[0]])).join('')+'</div>';
+  const sm=INT_SYM.filter(x=>(st.sym||{})[x[0]]);sm.forEach(x=>addPt(pts,x[2],x[3]));if(sm.length)sum.push('Шаг 5: '+sm.map(x=>x[1].toLowerCase()).join(', '));
+  h+=ptsHtml(st,pts,'Точки по пяти шагам');return {h,pts,sum};
+}
+// ---------- 4. Психосоматика ----------
+function psyTool(st){const N=TT().psy.nets,pts=[],sum=[];const c=st.c||{};
+  const cnt=N.map((n,i)=>n.dis.filter((_,j)=>c[i+'d'+j]).length+n.som.filter((_,j)=>c[i+'s'+j]).length);
+  let h=stepH(1,'Что есть у пациента','Отмечайте и душевное, и телесное. Сети органов по Хекеру.');
+  N.forEach((n,i)=>{h+=`<div class="tcard"><div class="h3" style="margin-top:0">${e(n.label)}${cnt[i]?` · ${cnt[i]}`:''}</div><div class="tg" style="margin-top:2px">Душа и поведение</div><div>${n.dis.map((x,j)=>opt('c.'+i+'d'+j,x,c[i+'d'+j])).join('')}</div><div class="tg">Тело</div><div>${n.som.map((x,j)=>opt('c.'+i+'s'+j,x,c[i+'s'+j])).join('')}</div></div>`});
+  const order=N.map((n,i)=>i).filter(i=>cnt[i]).sort((a,b)=>cnt[b]-cnt[a]);
+  h+=stepH(2,'Какую сеть лечить',order.length?'Сначала самые совпадающие. Можно взять две сети.':'Отметьте признаки выше.');
+  for(const i of order){const n=N[i],on=(st.net||{})[i];h+=`<div class="trow">${opt('net.'+i,(on?'✓ ':'')+n.label+' — совпало '+cnt[i],on)}<button class="opt" onclick="openSec(${n.n})">Глава</button></div>`;
+    if(on){h+=`<div class="tcard" style="margin-top:0">${e(n.stim||'')} Основные точки отмечены сразу, дополнительные — по желанию.</div>`;
+      n.pts.forEach(([code,note])=>{const base=/^основа/.test(note);addPt(pts,code,note.replace(/^(основа|дополнительно)\s*·\s*/,(base?'':'доп.: ')),base)})}}
+  const nets=N.filter((_,i)=>(st.net||{})[i]);
+  if(order.length)sum.push('Совпадения: '+order.map(i=>N[i].label+' '+cnt[i]).join(', '));
+  const ch=[];N.forEach((n,i)=>{n.dis.forEach((x,j)=>{if(c[i+'d'+j])ch.push(x)});n.som.forEach((x,j)=>{if(c[i+'s'+j])ch.push(x)})});if(ch.length)sum.unshift('Отмечено: '+ch.join('; '));
+  if(nets.length)sum.push('Лечили сеть: '+nets.map(n=>n.label).join(', '));
+  h+=ptsHtml(st,pts,'Точки');return {h,pts,sum};
+}
+// ---------- 5. Контрольные точки ----------
+function palpTool(st){const R=TT().palp.rows,pts=[],sum=[];const t=st.t||{};
+  let h=stepH(1,'Прощупайте му и шу','Нажмите на точку, если она болезненна. Му (спереди) — скорее острое нарушение органа, шу (на спине) — хроническое, сегментарное.');
+  h+='<div class="tw"><table><tr><td>Орган</td><td>Му (спереди)</td><td>Шу (спина)</td></tr>'+R.map((r,i)=>`<tr><td>${e(r[0])}</td><td>${opt('t.'+i+'m',r[2],t[i+'m'])}</td><td>${opt('t.'+i+'s',r[3],t[i+'s'])}</td></tr>`).join('')+'</table></div>';
+  const hit=R.map((r,i)=>({r,i,m:t[i+'m'],s:t[i+'s']})).filter(x=>x.m||x.s);
+  h+=stepH(2,'На что указывают',hit.length?'':'Отметьте болезненные точки выше.');
+  for(const x of hit){const kind=x.m&&x.s?'му и шу: острое на фоне хронического':x.m?'му: скорее острое нарушение':'шу: скорее хроническое, сегментарное';
+    const ss=x.r[1]?book.syn.filter(s=>s.org===x.r[1]):[];
+    h+=`<div class="tcard"><b>${e(x.r[0])}</b> — ${e(kind)}.${ss.length?`<div class="small" style="margin:6px 0 4px">Синдромы органа в книге:</div>`+ss.map(s=>`<button class="opt" onclick="openSec(${s.n})">${e(s.name)}</button>`).join(''):''}</div>`;
+    addPt(pts,x.r[2],x.r[0].toLowerCase()+': передняя му (метод шу-му)');addPt(pts,x.r[3],x.r[0].toLowerCase()+': спинная шу (метод шу-му)');
+    sum.push(x.r[0]+': болезненна '+(x.m&&x.s?'му '+x.r[2]+' и шу '+x.r[3]:x.m?'му '+x.r[2]:'шу '+x.r[3]))}
+  if(hit.length)h+=`<div class="note">Метод шу-му по книге: спинная шу и передняя му одного органа, особенно при болезнях полых органов и при хронических нарушениях.</div>`;
+  h+=ptsHtml(st,pts,'Точки: метод шу-му');return {h,pts,sum};
+}
+const TOOLS_FN={syn:synTool,pain:painTool,int:intTool,psy:psyTool,palp:palpTool};
+function toolRun(){const st=tst();return {st,...TOOLS_FN[cur.tool](st)}}
+function toolSel(){const r=toolRun();return r.pts.filter(p=>ptOn(r.st,p))}
+function renderToolBody(){const el=$('tool');if(!el||!cur||!cur.tool)return;const y=window.scrollY;const r=toolRun();
+  el.innerHTML=r.h+`<div style="margin-top:14px"><button class="opt" onclick="tclear()">Очистить ответы</button></div>`;window.scrollTo(0,y);
+  el.querySelectorAll('.ptl').forEach(x=>{if(!(book.ptmap||{})[x.textContent])x.classList.remove('ptl')})}
+function renderTool(s){
+  fsBtns(true);view='sec';cur=s;$('title').textContent=first(s.title.replace(/^Инструмент:\s*/,''),26);
+  let h=`<div class="book" style="margin-bottom:4px">${e(s.ch||'')}</div><div class="st-h">${e(s.title.replace(/^Инструмент:\s*/,''))}</div><div class="txt">`;
+  for(const b of s.blocks)if(b.t==='p')h+=`<p>${e(b.x)}</p>`;
+  h+=`<div class="note">Ответы запоминаются на этом устройстве. Отметьте точки, внизу выберите пациента и сохраните сеанс в его карточку.</div></div><div id="tool" class="txt"></div>`;
+  const idx=book.sections.indexOf(s),pv=book.sections[idx-1],nx=book.sections[idx+1];
+  h+=`<div class="pager">${pv?`<button class="tb" onclick="openSec(${pv.n})">← ${e(first(pv.title.replace(/^Инструмент:\s*/,''),24))}</button>`:'<span style="flex:1"></span>'}${nx?`<button class="tb r" onclick="openSec(${nx.n})">${e(first(nx.title.replace(/^Инструмент:\s*/,''),24))} →</button>`:'<span style="flex:1"></span>'}</div>`;
+  $('main').innerHTML=h;window.scrollTo(0,0);renderToolBody();updateBar();
+}
+function toolNote(){const r=toolRun();const sel=r.pts.filter(p=>ptOn(r.st,p));
+  return B.label+', '+cur.title.replace(/^Инструмент:\s*/,'инструмент «')+(/^Инструмент/.test(cur.title)?'»':'')+':\n'+r.sum.filter(Boolean).map(l=>l+'\n').join('')+'Точки:\n'+sel.map(p=>'• '+p.code+(p.notes.length?' — '+first(p.notes.join('; '),90):'')).join('\n')}
+
 function zoomImg(ph){
   const im=ph.querySelector('img');if(!im)return;
   const fig=ph.closest('figure');const cap=fig&&fig.nextElementSibling&&fig.nextElementSibling.tagName==='FIGCAPTION'?fig.nextElementSibling.textContent:'';
