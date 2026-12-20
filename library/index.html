@@ -111,7 +111,7 @@ const BOOKS=[
   {id:'molostov-ch5',base:'molostov/ch5/',author:'В. Д. Молостов',title:'Иглотерапия и мануальная терапия',sub:'Глава 5. Мануальная терапия при остеохондрозах, § 60–74',label:'Мануальная терапия, Молостов',search:'Поиск по главе'},
   {id:'molostov-acupressure',base:'molostov/acupressure/',author:'В. Д. Молостов',title:'Акупрессура. Лечение 250 болезней',sub:'Топография точек, энергетическая диагностика, лечение по меридианам при избытке и недостатке энергии',label:'Акупрессура, Молостов',search:'Поиск по книге'},
   {id:'molostov-sciatica',base:'molostov/sciatica/',author:'В. Д. Молостов',title:'Лечение радикулита массажем',sub:'Остеохондроз и радикулит: причины, диагностика, массаж по отделам позвоночника, висцеральный массаж',label:'Массаж при радикулите, Молостов',search:'Поиск по книге',treat:/принципы лечения|Висцеральный|и лечение массажем/i},
-  {id:'hecker-ru',base:'hecker/ru/',author:'Хекер и соавт.',title:'Практика акупунктуры: русский разбор',sub:'Рабочие инструменты: синдром по языку и пульсу, боль и внутренние болезни по пяти шагам, психосоматика, контрольные точки. Главы о пульсе и языке, синдромы органов с точками, связь с замером Акабане',label:'Хекер, русский разбор',search:'Поиск по разбору',nosec:1,treat:/(?!)/},
+  {id:'hecker-ru',base:'hecker/ru/',fold:1,author:'Хекер и соавт.',title:'Практика акупунктуры: русский разбор',sub:'Рабочие инструменты: синдром по языку и пульсу, боль и внутренние болезни по пяти шагам, психосоматика, контрольные точки. Главы о пульсе и языке, синдромы органов с точками, связь с замером Акабане',label:'Хекер, русский разбор',search:'Поиск по разбору',nosec:1,treat:/(?!)/},
   {id:'hecker',base:'hecker/en/',author:'Hecker, Steveling, Peuker, Kastner, Liebchen',title:'Practice of Acupuncture (оригинал на английском)',sub:'Вся книга: 409 точек с рисунками, теория, топография, схемы лечения, синдромы ТКМ',label:'Хекер, оригинал',search:'Поиск по-английски или код точки, например LU-7',nosec:1,lazy:1,pdf:'hecker/original.pdf',treat:/(?!)/},
   {id:'molostov-laws',base:'molostov/laws/',author:'В. Д. Молостов',title:'Законы энергетического лечения',sub:'Из книги «Акупунктура. Мануальная терапия. Массаж», § 20–35: циклы энергии, специфические точки, правила «мать-сын», «муж-жена», «полдень-полночь», диагностика с таблицами',label:'Законы лечения, Молостов',search:'Поиск по главе',treat:/(?!)/}
 ];
@@ -153,10 +153,11 @@ async function loadBook(id){
   }
 }
 const urls={};
-async function imgUrl(f){const k=B.base+f;if(urls[k])return urls[k];const b=await getFile('img/'+f);return urls[k]=URL.createObjectURL(b)}
+async function imgUrl(f,base){base=base||B.base;const k=base+f;if(urls[k])return urls[k];const b=base===B.base?await getFile('img/'+f):await getFileAt(base,'img/'+f);return urls[k]=URL.createObjectURL(b)}
+async function getFileAt(base,name){const c=await cacheGetB(base,name);if(c)return c;const {data,error}=await sb.storage.from(BUCKET).download(base+name);if(error)throw error;try{const ca=await caches.open(CACHE);await ca.put(CKEY+base+name,new Response(data))}catch(_){}return data}
 async function prefetchImages(bk){
   if(!bk)return;
-  const all=[];bk.sections.forEach(s=>s.blocks.forEach(b=>{if(b.t==='img')all.push(b.f)}));
+  const all=[];bk.sections.forEach(s=>s.blocks.forEach(b=>{if(b.t==='img'&&!b.b)all.push(b.f)}));
   if(localStorage.getItem(savedKey(bk.id))==String(bk.version))return;
   if(B&&B.lazy)return;
   let n=0;
@@ -225,6 +226,7 @@ function renderShelf(){
 function openBook(id){query='';ptQuery='';history.pushState({book:id},'',urlFor(id));route();window.scrollTo(0,0)}
 function bText(b){return b.x||(b.rows?b.rows.map(r=>r.join(' ')).join(' '):'')}
 function secText(s){return s.blocks.map(bText).join(' ')}
+const tocOpen={};
 function renderToc(){
   view='toc';cur=null;$('title').textContent=B.title.split('.')[0];fsBtns(false);updateBar();
   const saved=localStorage.getItem(savedKey(book.id))==String(book.version);
@@ -232,9 +234,11 @@ function renderToc(){
   let list=book.sections;
   const hits={};
   if(q){list=list.filter(s=>{const t=(s.title+' '+secText(s)).toLowerCase();const i=t.indexOf(q);if(i<0)return false;hits[s.n]=(s.title+' '+secText(s)).slice(Math.max(0,i-50),i+90);return true})}
-  let lastCh=null,h='';
+  let lastCh=null,h='';const cnt={};list.forEach(s=>{cnt[s.ch||'']=(cnt[s.ch||'']||0)+1});
   for(const s of list){
-    const ch=s.ch||'';if(ch&&ch!==lastCh){h+=`<div class="chhead">${e(ch)}</div>`}lastCh=ch;
+    const ch=s.ch||'';const fold=!q&&B.fold&&cnt[ch]>40&&!tocOpen[ch];
+    if(ch&&ch!==lastCh){h+=`<div class="chhead">${e(ch)}</div>`;if(fold)h+=`<button class="sec" onclick="tocOpen[this.dataset.ch]=1;renderToc()" data-ch="${e(ch)}"><span class="n">${cnt[ch]}</span><span class="t">Показать список<span class="hit">Или найдите точку поиском: код (LU-7) или название</span></span></button>`}lastCh=ch;
+    if(fold)continue;
     h+=`<button class="sec" onclick="openSec(${s.n})"><span class="n">${secLabel(s.n)}</span><span class="t">${e(s.title)}${isTreat(s)?'<br><span class="tag">Порядок работы, отметки</span>':''}${hits[s.n]?`<span class="hit">…${e(hits[s.n])}…</span>`:''}</span></button>`;
   }
   $('main').innerHTML=`<div class="book">${e(book.book)}</div>${book.chapter?`<div class="chap">${e(book.chapter)}</div>`:''}
@@ -263,17 +267,18 @@ function renderSec(n,keepScroll){
     if(b.t==='step'){const f=first(b.x);h+=`<div class="step"><span class="num">${e(b.n)}.</span><b>${e(f)}</b> ${e(b.x.slice(f.length))}</div>`}
     else if(b.t==='item')h+=itemHtml(b,m,treat);
     else if(b.t==='img'){
-      h+=`<figure><span class="ph" onclick="zoomImg(this)"><span class="wait" data-f="${e(b.f)}" style="width:${Math.min(b.w||220,700)}px;height:${Math.round(Math.min(b.w||220,700)*(b.h||150)/(b.w||220))}px">Рисунок…</span></span></figure>`}
+      h+=`<figure><span class="ph" onclick="zoomImg(this)"><span class="wait" data-f="${e(b.f)}"${b.b?` data-b="${e(b.b)}"`:''} style="width:${Math.min(b.w||220,700)}px;height:${Math.round(Math.min(b.w||220,700)*(b.h||150)/(b.w||220))}px">Рисунок…</span></span></figure>`}
     else if(b.t==='tbl'){h+=`<div class="tw"><table>${b.rows.map(r=>'<tr>'+r.map(c=>`<td>${e(c)}</td>`).join('')+'</tr>').join('')}</table></div>`}
     else if(b.t==='cap'){h+=`<figcaption style="text-align:center;margin:-6px 0 14px">${e(b.x)}</figcaption>`}
     else if(b.t==='h'){h+=`<div class="h3">${e(b.x)}</div>`}
     else h+=`<p>${e(b.x)}</p>`;
   }
+  if(s.en)h+=`<button class="tb" style="margin-top:10px" onclick="openBookSec('hecker',${s.en})">Оригинал на английском</button>`;
   const idx=book.sections.indexOf(s),pv=book.sections[idx-1],nx=book.sections[idx+1];
   h+=`</div><div class="pager">${pv?`<button class="tb" onclick="openSec(${pv.n})">← ${B.nosec?e(first(pv.title,24)):secLabel(pv.n)}</button>`:'<span style="flex:1"></span>'}${nx?`<button class="tb r" onclick="openSec(${nx.n})">${B.nosec?e(first(nx.title,24)):secLabel(nx.n)} →</button>`:'<span style="flex:1"></span>'}</div>`;
   $('main').innerHTML=h;window.scrollTo(0,keepScroll?y:0);updateBar();
   document.querySelectorAll('.wait[data-f]').forEach(async el=>{
-    try{const u=await imgUrl(el.dataset.f);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}catch(_){el.textContent='Рисунок не загрузился'}
+    try{const u=await imgUrl(el.dataset.f,el.dataset.b);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}catch(_){el.textContent='Рисунок не загрузился'}
   });
   linkCodes();
 }
@@ -297,7 +302,7 @@ function stepH(n,t,sub){return `<div class="tstep"><span class="num">${n}</span>
 function addPt(list,code,note,def){const x=list.find(p=>p.code===code);if(x){if(note&&!x.notes.includes(note))x.notes.push(note);if(def!==false)x.def=true}else list.push({code,notes:note?[note]:[],def:def!==false})}
 function ptOn(st,p){const x=(st.x||{})[p.code];return x===undefined?p.def:x===1}
 function ptFlip(code,def){const st=tst();st.x=st.x||{};const now=st.x[code]===undefined?def:st.x[code]===1;st.x[code]=now?0:1;tsave(st)}
-function openHkPt(code){const n=book.ptmap&&book.ptmap[code];if(n)openBookSec('hecker',n);else toast('Точки '+code+' нет в оригинале')}
+function openHkPt(code){const r=book.rupt&&book.rupt[code];if(r)return openSec(r);const n=book.ptmap&&book.ptmap[code];if(n)openBookSec('hecker',n);else toast('Описания точки '+code+' нет в книге')}
 function ptsHtml(st,list,title){
   if(!list.length)return `<div class="tcard muted">Точки появятся, когда вы отметите ответы выше.</div>`;
   let h=`<div class="tcard"><div class="h3" style="margin-top:0">${e(title||'Точки')}</div><div class="small">Отметьте точки, которые ставите. Нажмите на номер, чтобы открыть описание точки в оригинале.</div>`;
@@ -431,7 +436,7 @@ function toolRun(){const st=tst();return {st,...TOOLS_FN[cur.tool](st)}}
 function toolSel(){const r=toolRun();return r.pts.filter(p=>ptOn(r.st,p))}
 function renderToolBody(){const el=$('tool');if(!el||!cur||!cur.tool)return;const y=window.scrollY;const r=toolRun();
   el.innerHTML=r.h+`<div style="margin-top:14px"><button class="opt" onclick="tclear()">Очистить ответы</button></div>`;window.scrollTo(0,y);
-  el.querySelectorAll('.ptl').forEach(x=>{if(!(book.ptmap||{})[x.textContent])x.classList.remove('ptl')})}
+  el.querySelectorAll('.ptl').forEach(x=>{if(!(book.ptmap||{})[x.textContent]&&!(book.rupt||{})[x.textContent])x.classList.remove('ptl')})}
 function renderTool(s){
   fsBtns(true);view='sec';cur=s;$('title').textContent=first(s.title.replace(/^Инструмент:\s*/,''),26);
   let h=`<div class="book" style="margin-bottom:4px">${e(s.ch||'')}</div><div class="st-h">${e(s.title.replace(/^Инструмент:\s*/,''))}</div><div class="txt">`;
@@ -598,11 +603,11 @@ function renderPt(k){
   h+=`<button class="tb" style="margin-top:12px" onclick="openBookSec('${ACU}',${p.sec})">Топография, § ${p.sec}</button>`;
   $('main').innerHTML=h;
   document.querySelectorAll('.wait[data-f]').forEach(async el=>{
-    try{const u=await imgUrl(el.dataset.f);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}catch(_){el.textContent='Рисунок не загрузился'}
+    try{const u=await imgUrl(el.dataset.f,el.dataset.b);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}catch(_){el.textContent='Рисунок не загрузился'}
   });
 }
 function linkCodes(){
-  document.querySelectorAll('.item.pt[data-hk] .num').forEach(el=>{const n=+el.closest('.item').dataset.hk;el.classList.add('ptl');el.onclick=()=>openBookSec('hecker',n)});
+  document.querySelectorAll('.item.pt[data-hk] .num').forEach(el=>{const n=+el.closest('.item').dataset.hk,c=el.textContent.trim(),r=book.rupt&&book.rupt[c];el.classList.add('ptl');el.onclick=()=>r&&book.id==='hecker-ru'?openSec(r):openBookSec('hecker',n)});
   if(B&&/^hecker/.test(B.id))return;
   ensureIndex().then(P=>{
     if(view!=='sec')return;
