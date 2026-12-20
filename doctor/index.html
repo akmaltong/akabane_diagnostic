@@ -1591,7 +1591,7 @@ function heckerTreatHTML(analysis) {
   const items = bookTreatItems(analysis || {});
   if (!items.length) return '';
   let h = `<div class="results-section"><div class="results-section-title"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-book"/></svg> Точки по Хекеру</div>
-    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Базовые сочетания из книги «Practice of Acupuncture». Связь с замером Акабане моя, по правилам книги: сверьте с признаками пациента.</div>`;
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Базовые сочетания из книги «Practice of Acupuncture». В книге метода Акабане нет, связь с замером составлена по её правилам: сверяйте с признаками пациента.</div>`;
   for (const it of items) {
     const i = HK_ORG.findIndex(o => o[0] === it.organ); if (i < 0) continue;
     const o = HK_ORG[i], ex = it.kind === 'ex', fu = !!o[4];

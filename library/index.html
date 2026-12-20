@@ -243,7 +243,7 @@ function renderSec(n,keepScroll){
   fsBtns(true);const y=window.scrollY;view='sec';cur=s;$('title').textContent=B.nosec?first(s.title,26):'§ '+s.n;
   const m=marks(n),treat=isTreat(s);
   let h=`${s.ch?`<div class="book" style="margin-bottom:4px">${e(s.ch)}</div>`:''}<div class="st-h">${e(s.title)}</div><div class="txt">`;
-  if(treat)h+=`<div class="note">Этапы идут строго по порядку книги. Отмечайте выполненное, внизу выберите пациента и сохраните сеанс в его карточку.</div>`;
+  if(treat)h+=`<div class="note">${B.nosec?'Отмечайте точки, которые поставили, внизу выберите пациента и сохраните сеанс в его карточку.':'Этапы идут строго по порядку книги. Отмечайте выполненное, внизу выберите пациента и сохраните сеанс в его карточку.'}</div>`;
   for(const b of s.blocks){
     if(b.t==='step'){const f=first(b.x);h+=`<div class="step"><span class="num">${e(b.n)}.</span><b>${e(f)}</b> ${e(b.x.slice(f.length))}</div>`}
     else if(b.t==='item')h+=itemHtml(b,m,treat);
@@ -255,7 +255,7 @@ function renderSec(n,keepScroll){
     else h+=`<p>${e(b.x)}</p>`;
   }
   const idx=book.sections.indexOf(s),pv=book.sections[idx-1],nx=book.sections[idx+1];
-  h+=`</div><div class="pager">${pv?`<button class="tb" onclick="openSec(${pv.n})">← ${secLabel(pv.n)}</button>`:'<span style="flex:1"></span>'}${nx?`<button class="tb r" onclick="openSec(${nx.n})">${secLabel(nx.n)} →</button>`:'<span style="flex:1"></span>'}</div>`;
+  h+=`</div><div class="pager">${pv?`<button class="tb" onclick="openSec(${pv.n})">← ${B.nosec?e(first(pv.title,24)):secLabel(pv.n)}</button>`:'<span style="flex:1"></span>'}${nx?`<button class="tb r" onclick="openSec(${nx.n})">${B.nosec?e(first(nx.title,24)):secLabel(nx.n)} →</button>`:'<span style="flex:1"></span>'}</div>`;
   $('main').innerHTML=h;window.scrollTo(0,keepScroll?y:0);updateBar();
   document.querySelectorAll('.wait[data-f]').forEach(async el=>{
     try{const u=await imgUrl(el.dataset.f);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}catch(_){el.textContent='Рисунок не загрузился'}
