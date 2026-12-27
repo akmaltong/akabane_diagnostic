@@ -94,6 +94,8 @@ th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em
 .offer h2{margin:8px 0;font-size:24px;line-height:1.1}
 .price{color:var(--gold);font-size:30px;font-weight:900;margin-top:12px}
 .caret{color:var(--gold);font-size:20px;font-weight:900}
+.offer-note{margin-top:10px;padding:9px 11px;border:1px solid rgba(201,164,92,.28);border-radius:12px;background:rgba(201,164,92,.07);font-size:13px;line-height:1.45}
+.offer-note .k-ic{width:15px;height:15px;vertical-align:-2px;color:var(--gold)}
 .offer-body{display:none;border-top:1px solid rgba(201,164,92,.22);margin-top:16px;padding-top:16px}
 .offer.open .offer-body{display:block}
 .pay-card{border:1px solid rgba(201,164,92,.38);border-radius:18px;padding:18px;background:radial-gradient(circle at 85% 10%,rgba(201,164,92,.25),transparent 35%),linear-gradient(135deg,#1c1915,#0e0d0b);min-height:140px}
@@ -414,10 +416,12 @@ function renderOffer(){
     <div class="mut small">4 сеанса по 200 сомони · 90 минут каждый</div>
     <div class="mut small">Диагностика Акабане — на первом сеансе, входит в стоимость курса</div>
     <div class="mut small">Дальше — курс на месяц: 1200 сомони</div>
+    <div class="offer-note"><b>До 1 января — по 200 сомони за сеанс.</b> С 1 января разовый сеанс 400 сомони, в курсе при оплате сразу — по 300 (4 сеанса — 1200, 6 — 1800).</div>
+    <div class="offer-note"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ki-gift"/></svg> <b>Подарочный сертификат</b> — на курс из 4 или 6 сеансов. До 1 января: 800 или 1200 сомони, с января: 1200 или 1800. Действует до 31 марта 2027.</div>
   </div><div class="caret" id="offerCaret">∨</div></div>
   <div class="offer-body">
     <div class="pay-card"><div class="chip"></div><div class="card-number" id="cardNumber">11 404 60 50</div><div class="card-owner">Ходжаев Абдулло Абдуллоевич</div></div>
-    <div class="mut small" style="margin-top:10px">Перевод по номеру телефона на привязанную карту</div>
+    <div class="mut small" style="margin-top:10px">Перевод по номеру телефона на привязанную карту или наличными. Сертификат оплачивается так же.</div>
     <div class="row2"><button class="btn btn2" onclick="copyCard()">${esc(t('copy'))}</button><button class="btn btn2" onclick="document.getElementById('s-chat').scrollIntoView({behavior:'smooth'})">${esc(t('sendCheck'))}</button></div>
     <div class="mut small" style="margin-top:14px">Приведите друга: после его первого платного визита — бесплатный сеанс 60 минут для вас.</div>
   </div></div>`;
